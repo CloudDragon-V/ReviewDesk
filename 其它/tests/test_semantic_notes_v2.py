@@ -104,7 +104,7 @@ class SemanticNotesTests(unittest.TestCase):
         self.assertEqual(["main", "child"], [n["symbol"]["name"] for n in routes[0]["chain"]])
         text = build_manual(p, [], "示例")
         self.assertIn("入口到主要调用的阅读路线", text)
-        self.assertIn("不是运行轨迹", text)
+        self.assertIn("沿项目内调用关系", text)
         self.assertIn("sample.py:L3", text)
 
     def test_recursive_route_terminates(self):

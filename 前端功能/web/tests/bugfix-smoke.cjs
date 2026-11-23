@@ -1,5 +1,5 @@
 /* Use an isolated Workbench with credentials mocked and paid completions disabled. */
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/hq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
@@ -40,6 +40,7 @@ async function main() {
     const snapshot = await api(`/api/revisions/${oldRevision}`)
     assert.ok(snapshot.findings.length > 0, 'fixture must produce actual static findings')
     await page.reload({ waitUntil: 'networkidle' })
+    await page.getByRole('navigation').getByRole('button', { name: '阅读总览', exact: false }).click()
     await page.locator('.finding').first().waitFor()
     const actualFinding = snapshot.findings[0]
     assert.ok((await page.locator('.finding').first().innerText()).includes(actualFinding.recommendation))
@@ -47,7 +48,8 @@ async function main() {
     actions.push('real static finding displays backend evidence and recommendation')
 
     await page.getByRole('navigation').getByRole('button', { name: '详细说明书', exact: false }).click()
-    await page.getByRole('button', { name: '生成本地完整说明', exact: false }).click()
+    await page.getByLabel('说明深度', { exact: true }).selectOption('detailed')
+    await page.getByRole('button', { name: '生成本地说明', exact: false }).click()
     await page.locator('.source-reference').first().waitFor({ timeout: 30000 })
     await page.locator('.source-reference').first().click()
     assert.ok(await page.locator('.source-panel .code-line.selected').count() > 0)

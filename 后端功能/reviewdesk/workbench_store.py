@@ -1,7 +1,8 @@
 """Durable work states and beginner manuals, separate from legacy reports."""
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import json
+import re
 from pathlib import Path
 import sqlite3
 import threading
@@ -9,6 +10,13 @@ from typing import Any, Iterator
 from uuid import uuid4
 
 from .models import utc_now
+
+
+_JOBS_WITH_RECEIPTS = """
+    SELECT j.*, r.usage, coalesce(r.status, 'not_sent') AS request_status,
+           EXISTS(SELECT 1 FROM job_checkpoints c WHERE c.job_id=j.id) AS has_checkpoint
+    FROM jobs j LEFT JOIN usage_receipts r ON r.job_id=j.id
+"""
 
 
 class WorkbenchStore:
@@ -20,6 +28,15 @@ class WorkbenchStore:
         self.path = self.directory / "workbench.db"
         self.documents = self.directory / "manuals"
         self._export_lock = threading.RLock()
+        if self.path.exists():
+            with closing(sqlite3.connect(self.path)) as existing:
+                upgraded = existing.execute("SELECT 1 FROM sqlite_master WHERE name='job_submissions'").fetchone()
+                if not upgraded:
+                    backup_dir = self.directory / "backups"
+                    backup_dir.mkdir(exist_ok=True)
+                    backup = backup_dir / ("workbench-before-v5-" + uuid4().hex[:12] + ".db")
+                    with closing(sqlite3.connect(backup)) as destination:
+                        existing.backup(destination)
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
@@ -37,6 +54,24 @@ class WorkbenchStore:
                 CREATE INDEX IF NOT EXISTS manuals_revision ON manuals(revision_id, created_at);
                 CREATE TABLE IF NOT EXISTS usage_receipts (
                     job_id TEXT PRIMARY KEY, status TEXT NOT NULL, usage TEXT NOT NULL, updated_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS job_submissions (
+                    request_id TEXT PRIMARY KEY, kind TEXT NOT NULL, fingerprint TEXT NOT NULL,
+                    job_id TEXT NOT NULL UNIQUE);
+                CREATE TABLE IF NOT EXISTS job_events (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT NOT NULL,
+                    stage TEXT NOT NULL, message TEXT NOT NULL, created_at TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS job_events_owner ON job_events(job_id,sequence);
+                CREATE TABLE IF NOT EXISTS job_checkpoints (
+                    job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, payload TEXT NOT NULL,
+                    created_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS manual_parts (
+                    id TEXT PRIMARY KEY, manual_id TEXT NOT NULL, position INTEGER NOT NULL,
+                    title TEXT NOT NULL, markdown TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS manual_parts_parent ON manual_parts(manual_id,position);
+                CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS fishing_save (
+                    id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, state TEXT NOT NULL);
+                INSERT OR IGNORE INTO fishing_save VALUES(1, 0, '{"biteAt":null,"records":{},"lastCatch":null}');
             """)
             # Additive migration preserves existing manuals and their immutable text.
             columns = {row["name"] for row in db.execute("PRAGMA table_info(manuals)")}
@@ -65,6 +100,9 @@ class WorkbenchStore:
     def recover_jobs(self) -> None:
         """Mark interrupted work honestly; never silently repeat charged calls."""
         with self.connect() as db:
+            for row in db.execute("SELECT id FROM jobs WHERE status IN ('queued','running')"):
+                db.execute("INSERT INTO job_events(job_id,stage,message,created_at) VALUES(?,?,?,?)",
+                           (row['id'], 'interrupted', '运行已中断；保存的阶段与用量回执保留。', utc_now()))
             db.execute("UPDATE jobs SET status='interrupted',message=?,error=?,updated_at=? "
                        "WHERE status IN ('queued','running')",
                        ("上次运行已中断，请检查结果后手动重新开始。",
@@ -72,16 +110,129 @@ class WorkbenchStore:
 
     def create_job(self, kind: str) -> str:
         """Queue one durable task and return an opaque ID."""
+        return self.reserve_job(kind)[0]
+
+    @staticmethod
+    def _request_key(request_id: str | None, fingerprint: str | None) -> None:
+        if request_id is not None and (not isinstance(request_id, str)
+                or not re.fullmatch(r'[A-Za-z0-9_.:-]{8,100}', request_id)
+                or not isinstance(fingerprint, str) or not re.fullmatch(r'[a-f0-9]{64}', fingerprint)):
+            raise ValueError('提交标识无效，请重新提交。')
+
+    def find_submission(self, kind: str, request_id: str | None, fingerprint: str | None) -> str | None:
+        """A repeated client request resolves to the original durable task."""
+        self._request_key(request_id, fingerprint)
+        if request_id is None:
+            return None
+        with self.connect() as db:
+            row = db.execute('SELECT * FROM job_submissions WHERE request_id=?', (request_id,)).fetchone()
+        if row and (row['kind'] != kind or row['fingerprint'] != fingerprint):
+            raise ValueError('同一个提交标识不能用于不同内容，请重新发起任务。')
+        return row['job_id'] if row else None
+
+    def reserve_job(self, kind: str, request_id: str | None = None,
+                    fingerprint: str | None = None) -> tuple[str, bool]:
+        """Atomically reserve a task and its optional idempotency key."""
+        self._request_key(request_id, fingerprint)
         identifier, now = uuid4().hex, utc_now()
         with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if request_id:
+                row = db.execute('SELECT * FROM job_submissions WHERE request_id=?', (request_id,)).fetchone()
+                if row:
+                    if row['kind'] != kind or row['fingerprint'] != fingerprint:
+                        raise ValueError('同一个提交标识不能用于不同内容，请重新发起任务。')
+                    return row['job_id'], False
             db.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?)",
                        (identifier, kind, "queued", 0, "等待处理", None, None, now, now))
-        return identifier
+            if request_id:
+                db.execute('INSERT INTO job_submissions VALUES(?,?,?,?)',
+                           (request_id, kind, fingerprint, identifier))
+            db.execute('INSERT INTO job_events(job_id,stage,message,created_at) VALUES(?,?,?,?)',
+                       (identifier, 'queued', '等待处理', now))
+        return identifier, True
+
+    def record_stage(self, identifier: str, stage: str, message: str) -> None:
+        """Persist bounded progress labels, never raw source or exception payloads."""
+        allowed = {'queued', 'started', 'analyzing', 'prepared', 'request_submitted', 'response_received',
+                   'result_ready', 'saving_report', 'report_saved', 'complete', 'failed', 'cancelled',
+                   'interrupted', 'recovering'}
+        if stage not in allowed or not isinstance(message, str) or len(message) > 1000:
+            raise ValueError('任务阶段无效。')
+        with self.connect() as db:
+            if not db.execute('SELECT 1 FROM jobs WHERE id=?', (identifier,)).fetchone():
+                raise ValueError('任务不存在。')
+            db.execute('INSERT INTO job_events(job_id,stage,message,created_at) VALUES(?,?,?,?)',
+                       (identifier, stage, message, utc_now()))
+
+    def save_checkpoint(self, identifier: str, kind: str, payload: dict) -> None:
+        """Keep completed review output so persistence can resume without an API retry."""
+        if kind != 'review_result' or not isinstance(payload, dict):
+            raise ValueError('恢复记录格式无效。')
+        raw = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+        if len(raw.encode('utf-8')) > 4 * 1024 * 1024:
+            raise ValueError('审查结果超过恢复记录上限。')
+        with self.connect() as db:
+            if not db.execute('SELECT 1 FROM jobs WHERE id=?', (identifier,)).fetchone():
+                raise ValueError('任务不存在。')
+            db.execute('INSERT INTO job_checkpoints VALUES(?,?,?,?) ON CONFLICT(job_id) DO UPDATE '
+                       'SET kind=excluded.kind,payload=excluded.payload,created_at=excluded.created_at',
+                       (identifier, kind, raw, utc_now()))
+
+    def get_checkpoint(self, identifier: str) -> dict | None:
+        """Return local output only; no credentials or request replay instructions exist here."""
+        with self.connect() as db:
+            row = db.execute('SELECT kind,payload FROM job_checkpoints WHERE job_id=?', (identifier,)).fetchone()
+        return {'kind': row['kind'], 'payload': json.loads(row['payload'])} if row else None
+
+    def delete_revision_checkpoints(self, revision_ids: list[str]) -> None:
+        """Project deletion removes recoverable report/spec content, retaining billing receipts."""
+        identifiers = set(revision_ids)
+        with self.connect() as db:
+            rows = db.execute("SELECT job_id,payload FROM job_checkpoints WHERE kind='review_result'").fetchall()
+            for row in rows:
+                if json.loads(row['payload']).get('revision_id') in identifiers:
+                    db.execute('DELETE FROM job_checkpoints WHERE job_id=?', (row['job_id'],))
+
+    def delete_project_job_content(self, project_id: str, revision_ids: list[str]) -> None:
+        """Remove Git diffs and recoverable report content when their project is deleted."""
+        revisions, owned = set(revision_ids), set()
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            for row in db.execute("SELECT job_id,payload FROM job_checkpoints WHERE kind='review_result'").fetchall():
+                if json.loads(row['payload']).get('revision_id') in revisions:
+                    owned.add(row['job_id'])
+            for row in db.execute('SELECT id,result FROM jobs WHERE result IS NOT NULL').fetchall():
+                result = json.loads(row['result'])
+                if (result.get('project_id') == project_id or any(result.get(key) in revisions for key in
+                        ('revision_id', 'target_revision_id', 'base_revision_id'))):
+                    owned.add(row['id'])
+            for identifier in owned:
+                db.execute('DELETE FROM job_checkpoints WHERE job_id=?', (identifier,))
+                db.execute('UPDATE jobs SET result=?,error=NULL,message=?,updated_at=? WHERE id=?',
+                           (json.dumps({'project_deleted': True}), '关联项目已删除，源码和报告恢复内容已清理。',
+                            utc_now(), identifier))
+
+    @staticmethod
+    def _job_details(db: sqlite3.Connection, item: dict) -> dict:
+        checkpoint = item.pop('has_checkpoint')
+        item['result'] = json.loads(item['result']) if item['result'] else None
+        if item['usage'] is not None:
+            item['usage'] = json.loads(item['usage'])
+        events = db.execute('SELECT stage,message,created_at FROM job_events WHERE job_id=? '
+                            'ORDER BY sequence DESC LIMIT 64', (item['id'],)).fetchall()
+        item['events'] = [dict(event) for event in reversed(events)]
+        item['stage'] = item['events'][-1]['stage'] if item['events'] else item['status']
+        item['recovery_action'] = (None if (item.get('result') or {}).get('project_deleted') else
+                                   'save_review' if checkpoint and item['status'] in {'failed', 'interrupted'}
+                                   else 'inspect_request' if item['status'] in {'failed', 'interrupted'}
+                                   and item.get('request_status') != 'not_sent' else None)
+        return item
 
     def update_job(self, identifier: str, status: str, progress: int, message: str,
                    result: dict | None = None, error: str | None = None) -> None:
         """Persist a bounded, safe state update without source or credentials."""
-        if status not in {"queued", "running", "succeeded", "failed", "interrupted"}:
+        if status not in {"queued", "running", "succeeded", "failed", "interrupted", "cancelled"}:
             raise ValueError("未知任务状态。")
         with self.connect() as db:
             db.execute("UPDATE jobs SET status=?,progress=?,message=?,result=?,error=?,updated_at=? WHERE id=?",
@@ -92,15 +243,11 @@ class WorkbenchStore:
     def get_job(self, identifier: str) -> dict:
         """Load one task for UI polling."""
         with self.connect() as db:
-            row = db.execute("SELECT * FROM jobs WHERE id=?", (identifier,)).fetchone()
-            receipt = db.execute("SELECT status,usage FROM usage_receipts WHERE job_id=?", (identifier,)).fetchone()
-        if row is None:
-            raise ValueError("任务不存在。")
-        result = dict(row)
-        result["result"] = json.loads(result["result"]) if result["result"] else None
-        result["usage"] = json.loads(receipt["usage"]) if receipt else None
-        result["request_status"] = receipt["status"] if receipt else "not_sent"
-        return result
+            db.execute("BEGIN")
+            row = db.execute(_JOBS_WITH_RECEIPTS + "WHERE j.id=?", (identifier,)).fetchone()
+            if row is None:
+                raise ValueError("任务不存在。")
+            return self._job_details(db, dict(row))
 
     def record_usage(self, identifier: str, status: str, usage: dict) -> None:
         """Preserve billing facts independently of Markdown rendering or export."""
@@ -108,33 +255,31 @@ class WorkbenchStore:
             db.execute("INSERT INTO usage_receipts VALUES(?,?,?,?) ON CONFLICT(job_id) DO UPDATE "
                        "SET status=excluded.status,usage=excluded.usage,updated_at=excluded.updated_at",
                        (identifier, status, json.dumps(usage, ensure_ascii=False), utc_now()))
+        stage = 'request_submitted' if status == 'submitted' else 'response_received'
+        self.record_stage(identifier, stage, '模型请求已发送；中断后不会自动重发。' if status == 'submitted'
+                          else '模型请求状态与实际用量（或未知状态）已记录。')
 
     def list_jobs(self, limit: int = 50) -> list[dict]:
         """Expose bounded durable task history, including interrupted call receipts."""
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("任务查询数量必须为 1 到 100。")
         with self.connect() as db:
-            rows = db.execute(
-                "SELECT j.*,r.usage AS receipt_usage,r.status AS request_status FROM jobs j "
-                "LEFT JOIN usage_receipts r ON r.job_id=j.id ORDER BY j.created_at DESC,j.id DESC LIMIT ?",
-                (limit,)).fetchall()
-        results = []
-        for row in rows:
-            item = dict(row)
-            item["result"] = json.loads(item["result"]) if item["result"] else None
-            usage = item.pop("receipt_usage")
-            item["usage"] = json.loads(usage) if usage else None
-            item["request_status"] = item["request_status"] or "not_sent"
-            results.append(item)
-        return results
+            db.execute("BEGIN")
+            rows = db.execute(_JOBS_WITH_RECEIPTS + "ORDER BY j.created_at DESC,j.id DESC LIMIT ?", (limit,))
+            return [self._job_details(db, dict(row, usage=row['usage'] or None,
+                                               request_status=row['request_status'] or 'not_sent')) for row in rows]
 
     def save_manual(self, revision_id: str, project_name: str, markdown: str,
-                    mode: str, usage: dict, limitations: list[str]) -> dict:
+                    mode: str, usage: dict, limitations: list[str], parts: list[dict] | None = None) -> dict:
         """Commit the complete report before attempting an optional file export."""
         from .manual import count_characters
         if not markdown.strip() or len(markdown) > 2_000_000:
             raise ValueError("说明书为空或超过 200 万字符限制，请分模块生成。")
         identifier = uuid4().hex
+        parts = parts or []
+        if (len(parts) > 1000 or sum(len(p['markdown']) for p in parts) > 20_000_000
+                or any(len(p['markdown']) > 1_600_000 for p in parts)):
+            raise ValueError("分卷说明超出容量，请选择更小范围。")
         count = count_characters(markdown)
         automatic = count > 5000
         with self.connect() as db:
@@ -146,6 +291,9 @@ class WorkbenchStore:
                         json.dumps(limitations, ensure_ascii=False), utc_now(),
                         "failed" if automatic else "not_required",
                         "正文已保存，自动导出尚未完成；可下载正文或重试导出。" if automatic else ""))
+            db.executemany("INSERT INTO manual_parts VALUES(?,?,?,?,?)", [
+                (uuid4().hex, identifier, position, part['title'], part['markdown'])
+                for position, part in enumerate(parts)])
         if automatic:
             return self.export_manual(identifier)
         return self.get_manual(identifier)
@@ -192,6 +340,8 @@ class WorkbenchStore:
         self.document_path(identifier)
         with self.connect() as db:
             row = db.execute("SELECT * FROM manuals WHERE id=?", (identifier,)).fetchone()
+            parts = db.execute("SELECT id,title,length(markdown) AS character_count FROM manual_parts "
+                               "WHERE manual_id=? ORDER BY position", (identifier,)).fetchall()
         if row is None:
             raise ValueError("说明书不存在。")
         result = dict(row)
@@ -200,7 +350,61 @@ class WorkbenchStore:
         result["auto_exported"] = bool(result["auto_exported"])
         result["download_url"] = f"/api/manuals/{identifier}/download"
         result["document_path"] = str(self.document_path(identifier)) if result["auto_exported"] else None
+        result["parts"] = [{**dict(p), "download_url": f"/api/manuals/{identifier}/parts/{p['id']}"} for p in parts]
+        result["bundle_download_url"] = f"/api/manuals/{identifier}/bundle" if parts else None
         return result
+
+    def manual_part(self, identifier: str, part_id: str) -> dict:
+        """Require the volume to belong to the requested immutable report."""
+        self.get_manual(identifier)
+        with self.connect() as db:
+            part = db.execute("SELECT * FROM manual_parts WHERE manual_id=? AND id=?",
+                              (identifier, part_id)).fetchone()
+        if part is None:
+            raise ValueError("分卷不存在。")
+        return dict(part)
+
+    def manual_bundle(self, identifier: str) -> bytes:
+        """Create an in-memory portable ZIP with numbered safe filenames."""
+        import io
+        import zipfile
+        manual = self.get_manual(identifier)
+        with self.connect() as db:
+            parts = db.execute("SELECT title,markdown FROM manual_parts WHERE manual_id=? ORDER BY position",
+                               (identifier,)).fetchall()
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('00-概览.md', manual['markdown'])
+            for i, part in enumerate(parts, 1):
+                archive.writestr(f'{i:03d}-详细说明.md', '# ' + part['title'] + '\n\n' + part['markdown'])
+        return stream.getvalue()
+
+    def get_preferences(self) -> dict:
+        """Return only local non-secret display and budget preferences."""
+        with self.connect() as db:
+            row = db.execute("SELECT value FROM preferences WHERE id=1").fetchone()
+        return json.loads(row['value']) if row else {}
+
+    def fishing_save(self, revision: int | None = None, state: dict | None = None) -> dict:
+        """Read the local pond, or replace the version the player last saw."""
+        with self.connect() as db:
+            conflict = False
+            if revision is not None:
+                updated = db.execute("UPDATE fishing_save SET state=?, revision=revision+1 WHERE id=1 AND revision=?",
+                                     (json.dumps(state, ensure_ascii=False), revision))
+                conflict = updated.rowcount == 0
+            row = db.execute("SELECT revision, state FROM fishing_save WHERE id=1").fetchone()
+            return {"revision": row["revision"], "state": json.loads(row["state"]), "conflict": conflict}
+
+    def save_preferences(self, preferences: dict) -> dict:
+        """Store already validated non-secret preferences, preserving earlier fields."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT value FROM preferences WHERE id=1").fetchone()
+            merged = {**(json.loads(row['value']) if row else {}), **preferences}
+            db.execute("INSERT INTO preferences VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value",
+                       (json.dumps(merged, ensure_ascii=False),))
+        return merged
 
     def list_manuals(self, revision_id: str) -> list[dict]:
         """List recent manuals without sending the full prose repeatedly."""
@@ -223,4 +427,5 @@ class WorkbenchStore:
             # Keep database identities so a locked Windows file can be retried.
             raise ValueError("说明书文件正在被其他程序占用，项目尚未删除；请关闭文档后重试。") from None
         with self.connect() as db:
+            db.executemany("DELETE FROM manual_parts WHERE manual_id=?", [(identifier,) for identifier in ids])
             db.executemany("DELETE FROM manuals WHERE revision_id=?", [(revision,) for revision in revision_ids])

@@ -1,0 +1,35 @@
+{
+  "version": "0.4",
+  "development": 10,
+  "holdout": 20,
+  "seed": 11042026,
+  "model": "deepseek-flash",
+  "model_at_freeze": "DeepSeek-V4.1-Flash-1017",
+  "timing": "wall time for each stage, includes HTTP overhead",
+  "generation_max_tokens": 700,
+  "context_byte_budget": 6000,
+  "full_context_byte_cap": 64000,
+  "top_k": 5,
+  "conditions": [
+    "static",
+    "fixed",
+    "keyword",
+    "hybrid",
+    "rewritten",
+    "full"
+  ],
+  "human_n_tasks": 8,
+  "human_score": "two independent readers, balanced order/project/truth; compare judgement accuracy and time for single vs linked second span",
+  "source": "PyPI colorama 0.4.6 / iniconfig 2.3.0 top-level runtime source with license, development project snapshots are offline only",
+  "metrics": {
+    "Hit@5": "at least one complete required interval contained by any of the first five retrieved units (before budget)",
+    "all_key_lines": "all required line numbers present in the actual transmitted context after budget, union across spans",
+    "static": "deterministic local overview, no generated answer; report separately; no retrieval or sent-source metrics",
+    "full": "send all runtime Python files only if every numbered line fits 64000 bytes, separate high-budget reference",
+    "human_answer": "correct / partial / unsupported, two blind independent scorers; no automated claim of factual correctness"
+  },
+  "cost_cap_cny": "3.88",
+  "rewrites_per_case": 1,
+  "retry": "No automatic retry; unknown charges reserve the full preflight bound.",
+  "classification": "Held-out from this project’s tuning, not guaranteed unseen during pretraining. All labels authored from versioned source by the evaluator, not by two independent humans."
+}

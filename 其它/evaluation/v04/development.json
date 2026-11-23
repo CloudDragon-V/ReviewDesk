@@ -1,0 +1,187 @@
+[
+  {
+    "id": "D01",
+    "project": "shop",
+    "question": "购物订单 main 准备的用户怎样触发会员折扣？",
+    "key": "member=True；原价达到30才打九折。",
+    "required": [
+      {
+        "path": "main.py",
+        "start_line": 10,
+        "end_line": 11
+      },
+      {
+        "path": "pricing.py",
+        "start_line": 22,
+        "end_line": 23
+      }
+    ]
+  },
+  {
+    "id": "D02",
+    "project": "shop",
+    "question": "calculate_order 碰到负单价时会走哪条路径？",
+    "key": "逐项调用 validate_item；负单价抛出 ValueError。",
+    "required": [
+      {
+        "path": "pricing.py",
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "path": "pricing.py",
+        "start_line": 6,
+        "end_line": 7
+      }
+    ]
+  },
+  {
+    "id": "D03",
+    "project": "shop",
+    "question": "订单明细中的商品名和行金额如何出现在收据中？",
+    "key": "计价时追加 name/amount；展示时逐项格式化为两位小数。",
+    "required": [
+      {
+        "path": "pricing.py",
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "path": "presentation.py",
+        "start_line": 7,
+        "end_line": 8
+      }
+    ]
+  },
+  {
+    "id": "D04",
+    "project": "shop",
+    "question": "format_receipt 的实付从哪里取得，保留几位？",
+    "key": "计价将扣减后的金额 round 到两位；展示读 total 并格式化为两位。",
+    "required": [
+      {
+        "path": "pricing.py",
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "path": "presentation.py",
+        "start_line": 11,
+        "end_line": 11
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "project": "shop",
+    "question": "订单程序直接运行时，输出与返回分别是什么？",
+    "key": "执行 main，打印 receipt，返回 order。",
+    "required": [
+      {
+        "path": "main.py",
+        "start_line": 12,
+        "end_line": 14
+      },
+      {
+        "path": "main.py",
+        "start_line": 17,
+        "end_line": 18
+      }
+    ]
+  },
+  {
+    "id": "D06",
+    "project": "reviewdesk-import",
+    "question": "上传项目中 build 目录何时被忽略？",
+    "key": "build 在共享排除集，逐个检查父目录。",
+    "required": [
+      {
+        "path": "reviewdesk/analysis.py",
+        "start_line": 28,
+        "end_line": 31
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 60,
+        "end_line": 61
+      }
+    ]
+  },
+  {
+    "id": "D07",
+    "project": "reviewdesk-import",
+    "question": "面板导入 local_settings.py 时的规则与反馈在哪里？",
+    "key": "共享敏感文件名包括 local_settings.py，导入时归为敏感配置并累计跳过。",
+    "required": [
+      {
+        "path": "reviewdesk/analysis.py",
+        "start_line": 32,
+        "end_line": 35
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 79,
+        "end_line": 81
+      }
+    ]
+  },
+  {
+    "id": "D08",
+    "project": "reviewdesk-import",
+    "question": "只上传非 Python 文本时，为什么没有源码可用？",
+    "key": "按后缀跳过，最终空结果抛出错误。",
+    "required": [
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 85,
+        "end_line": 88
+      }
+    ]
+  },
+  {
+    "id": "D09",
+    "project": "reviewdesk-import",
+    "question": "上传 text 超过单文件限制后，还会被加入 result 吗？",
+    "key": "超过 MAX_FILE_BYTES 记为原因，继续下一个文件。",
+    "required": [
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 79,
+        "end_line": 84
+      }
+    ]
+  },
+  {
+    "id": "D10",
+    "project": "reviewdesk-import",
+    "question": "上传文件的同名检查是否区分大小写，检查发生在过滤前还是后？",
+    "key": "先 casefold 查重，再开始排除文件。",
+    "required": [
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 52,
+        "end_line": 56
+      },
+      {
+        "path": "reviewdesk/project_sources.py",
+        "start_line": 58,
+        "end_line": 61
+      }
+    ]
+  }
+]

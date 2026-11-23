@@ -13,7 +13,7 @@ from .context import source_lines
 from .models import SourceFile
 
 
-ANALYSIS_VERSION = "python-ast-2026-09-29"
+ANALYSIS_VERSION = "python-ast-v4-decorators"
 MAX_AST_NODES = 80_000
 MAX_AST_DEPTH = 120
 MAX_SOURCE_CHARACTERS = 1_500_000
@@ -121,11 +121,7 @@ class _Analyzer:
     def __init__(self) -> None:
         self.program: dict = {"language": "python", "analysis_version": ANALYSIS_VERSION,
                               "files": [], "symbols": [], "calls": [], "entry_points": [],
-                              "limitations": [
-                                  "本说明来自静态语法分析，未执行、导入或修改被审查代码；变量事件是源码中的可能变化，不是一次真实运行的轨迹。",
-                                  "函数调用边表示可追溯的静态定义关系；猴子补丁、继承重写、反射、回调和运行时类型可能改变实际调用目标。未解析调用保留在结果中。",
-                                  "注释与文档代表作者声明，名称推断仅作阅读辅助；两者都不保证实现正确。类型标注不等于运行时类型校验。",
-                              ]}
+                              "limitations": []}
         self.scopes: list[_Scope] = []
         self.by_node: dict[int, _Scope] = {}
         self.module_scopes: dict[str, list[_Scope]] = defaultdict(list)
@@ -201,6 +197,7 @@ class _Analyzer:
         else:
             signature = path
         symbol = {"id": f"{path}::{qualified}:{start}", "path": path, "name": name, "qualified_name": qualified,
+                  "evidence_start_line": min((d.lineno for d in getattr(node, "decorator_list", [])), default=start),
                   "kind": kind, "start_line": start, "end_line": end, "signature": signature, "docstring": docstring,
                   "purpose": _purpose(name, docstring, kind), "parameters": params, "returns": [], "steps": [], "variables": [],
                   "is_async": isinstance(node, ast.AsyncFunctionDef), "is_generator": False, "is_lambda": isinstance(node, ast.Lambda),
@@ -368,7 +365,7 @@ class _Analyzer:
                     self.class_mutations[class_id] = {_expr(target) for part in ast.walk(scope.parent.node) if isinstance(part, (ast.Assign, ast.AnnAssign, ast.AugAssign)) for target in (part.targets if isinstance(part, ast.Assign) else [part.target])}
                 mutated = "self." + parts[0] in self.class_mutations[class_id]
                 if len(entries) == 1 and entries[0][0] == "symbol" and not mutated:
-                    return entries[0][1], "按 self 与同类唯一方法定义建立静态关联；子类重写或运行时替换仍可能改变目标。"
+                    return entries[0][1], "按 self 与同类方法定义关联。"
             return None, "self 的成员可能被赋值或动态提供，无法确认其调用目标。"
         binding = self._lookup(scope, name, call.lineno)
         if not binding:
@@ -384,7 +381,7 @@ class _Analyzer:
         if isinstance(value.node, ast.ClassDef) and len(parts) == 1:
             entries = value.bindings.get(parts[0], [])
             if len(entries) == 1 and entries[0][0] == "symbol":
-                return entries[0][1], "根据显式类名及其唯一方法声明匹配；描述符与运行时替换未验证。"
+                return entries[0][1], "根据显式类名及其方法声明匹配。"
         return None, "属性调用需要运行时对象信息，未建立确定的项目内连边。"
 
     def _calls(self, scope: _Scope, expr: ast.AST | None, condition: str) -> None:
@@ -464,7 +461,7 @@ class _Analyzer:
         elif not location_override and name in scope.nonlocals:
             explanation += "；通过 nonlocal 指向外层函数绑定"
         variable["events"].append({"line": line, "kind": kind, "expression": expression,
-                                   "explanation": explanation + "；实际值取决于该路径是否执行及运行时输入", "condition": condition})
+                                   "explanation": explanation, "condition": condition})
 
     def _describe(self, scope: _Scope) -> None:
         for param in scope.symbol["parameters"]:
@@ -516,7 +513,7 @@ class _Analyzer:
                 return False
             else:
                 step["text"] = f"先计算 {_expr(value)}，再将结果绑定或写入 {target_text}。" + ("此处有解包，右侧各部分按结构分配。" if any(isinstance(t, (ast.Tuple, ast.List)) for t in targets) else "")
-                kind, explanation, expression = "assign", "把右侧表达式结果绑定到名称或写入对象位置；表达式文字不是已求出的值", _expr(value)
+                kind, explanation, expression = "assign", "把右侧表达式结果绑定到名称或写入对象位置", _expr(value)
             for target in targets:
                 names = _target_names(target) or [_expr(target)]
                 for name in names:
@@ -526,7 +523,7 @@ class _Analyzer:
             self._calls(scope, value, active)
         elif isinstance(node, ast.Return):
             step["text"] = f"返回 {_expr(node.value) or 'None'}，结束本次函数执行；finally 或上下文清理仍可能在离开前运行。"
-            scope.symbol["returns"].append({"line": node.lineno, "expression": _expr(node.value) or "None", "description": "显式 return 的候选输出；其值需在此路径实际执行时计算", "condition": active, "kind": "return"})
+            scope.symbol["returns"].append({"line": node.lineno, "expression": _expr(node.value) or "None", "description": "计算表达式并返回结果", "condition": active, "kind": "return"})
             self._calls(scope, node.value, active)
             return True
         elif isinstance(node, ast.If):
@@ -590,7 +587,7 @@ class _Analyzer:
                 self._suite(scope, case.body, cond)
         elif isinstance(node, ast.Expr):
             if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                step["text"] = "字符串说明或文档；不把其文字当作已实现行为。"
+                step["text"] = "字符串说明或文档。"
             else:
                 step["text"] = f"求值 {_expr(node.value)}；若未赋值或返回，结果通常不再使用，但调用可能修改状态、执行 I/O 或抛出异常。"
                 if isinstance(node.value, ast.Await):
@@ -610,7 +607,7 @@ class _Analyzer:
             self._calls(scope, node.test, active)
             self._calls(scope, node.msg, _condition(active, "断言失败且断言未被优化禁用"))
         elif isinstance(node, ast.Delete):
-            step["text"] = f"删除名称绑定或对象位置：{', '.join(_expr(target) for target in node.targets)}；这不保证对象立即销毁。"
+            step["text"] = f"删除名称绑定或对象位置：{', '.join(_expr(target) for target in node.targets)}。"
             for target in node.targets:
                 self._event(scope, _expr(target), node.lineno, "delete", "删除绑定或成员", "后续访问可能失败，具体结果取决于对象语义", active)
                 self._calls(scope, target, active)

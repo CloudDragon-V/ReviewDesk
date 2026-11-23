@@ -64,7 +64,40 @@ def parse_usage(data: Any, model: str, at: datetime) -> Usage:
                  note="API 真实 token × 请求开始时段单价；估算人民币费用，以平台账单为准。")
 
 
-class DeepSeekClient:
+class JsonApiClient:
+    """Shared JSON transport for model providers."""
+
+    def _redact_tree(self, value: Any) -> Any:
+        """Mask the active key after decoding, including keys and nested values."""
+        if isinstance(value, str):
+            return value.replace(self._key, "[REDACTED]")
+        if isinstance(value, list):
+            return [self._redact_tree(item) for item in value]
+        if isinstance(value, dict):
+            return {self._redact_tree(key): self._redact_tree(item) for key, item in value.items()}
+        return value
+
+    def _read_json_response(self, request: urllib.request.Request, size_error: str) -> dict:
+        with urllib.request.build_opener(_NoRedirect()).open(request, timeout=self.timeout) as response:
+            raw = response.read(2_000_001)
+        if len(raw) > 2_000_000:
+            raise ApiError("format", size_error)
+        result = json.loads(raw.decode("utf-8"))
+        if not isinstance(result, dict):
+            raise ValueError("object required")
+        return self._redact_tree(result)
+
+    def _parse_report(self, text: str, usage: Usage, list_field: str) -> tuple[dict, Usage]:
+        try:
+            result = self._redact_tree(json.loads(text))
+            if not isinstance(result, dict) or not isinstance(result.get(list_field), list):
+                raise ValueError("report")
+        except (ValueError, RecursionError):
+            raise ApiError("format", "模型结果不符合报告格式；已保留返回的用量。", usage) from None
+        return result, usage
+
+
+class DeepSeekClient(JsonApiClient):
     """TLS requests only to the official host; no automatic paid retries."""
 
     def __init__(self, api_key: str, timeout: float = 45):
@@ -79,15 +112,7 @@ class DeepSeekClient:
             "Authorization": "Bearer " + self._key,
             "Content-Type": "application/json", "User-Agent": "ReviewDesk/0.1"})
         try:
-            with urllib.request.build_opener(_NoRedirect()).open(request, timeout=self.timeout) as response:
-                raw = response.read(2_000_001)
-            if len(raw) > 2_000_000:
-                raise ApiError("format", "API 响应超过安全大小限制。")
-            # Model output can echo input; remove the active credential before parsing.
-            result = json.loads(raw.decode("utf-8"))
-            if not isinstance(result, dict):
-                raise ValueError("object required")
-            return self._redact_tree(result)
+            return self._read_json_response(request, "API 响应超过安全大小限制。")
         except urllib.error.HTTPError as exc:
             code = exc.code
             exc.close()
@@ -113,31 +138,33 @@ class DeepSeekClient:
         except (UnicodeError, ValueError, RecursionError):
             raise ApiError("format", "DeepSeek 返回的内容不是有效 JSON 对象。") from None
 
-    def _redact_tree(self, value: Any) -> Any:
-        """Redact after JSON decoding so Unicode escapes cannot bypass masking."""
-        if isinstance(value, str):
-            return value.replace(self._key, "[REDACTED]")
-        if isinstance(value, list):
-            return [self._redact_tree(item) for item in value]
-        if isinstance(value, dict):
-            return {self._redact_tree(key): self._redact_tree(item) for key, item in value.items()}
-        return value
-
     def check_connection(self) -> dict:
         """Read balance without creating a charged completion."""
         return self._request("/user/balance")
 
     def complete(self, system_prompt: str, context: str, model: str = "deepseek-flash",
-                 max_tokens: int = 2500, *, reasoning: bool = False) -> tuple[dict, Usage]:
+                 max_tokens: int = 2500, *, reasoning: bool = False,
+                 list_field: str = "findings") -> tuple[dict, Usage]:
         """Request constrained JSON and retain usage even if the output is invalid."""
+        text, usage = self._answer(system_prompt, [{"role": "user", "content": context}], model, max_tokens,
+                                   reasoning=reasoning, json_output=True)
+        return self._parse_report(text, usage, list_field)
+
+    def chat(self, instructions: str, messages: list[dict], model: str, max_tokens: int) -> tuple[str, Usage]:
+        """Return the assistant's final text for the editor conversation."""
+        return self._answer(instructions, messages, model, max_tokens)
+
+    def _answer(self, instructions: str, messages: list[dict], model: str, max_tokens: int, *,
+                reasoning: bool = False, json_output: bool = False) -> tuple[str, Usage]:
         if model not in MODELS:
             raise ApiError("model", "请选择已核验价格的 DeepSeek 模型。")
         started = datetime.now(timezone.utc)
         request = {
-            "model": model, "messages": [{"role": "system", "content": system_prompt},
-                                        {"role": "user", "content": context}],
-            "response_format": {"type": "json_object"}, "thinking": {"type": "enabled" if reasoning else "disabled"},
+            "model": model, "messages": [{"role": "system", "content": instructions}, *messages],
+            "thinking": {"type": "enabled" if reasoning else "disabled"},
             "max_tokens": max_tokens, "stream": False}
+        if json_output:
+            request["response_format"] = {"type": "json_object"}
         if reasoning:
             request["reasoning_effort"] = "high"
         data = self._request("/chat/completions", request)
@@ -154,9 +181,6 @@ class DeepSeekClient:
             content = choice["message"]["content"]
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("empty")
-            result = self._redact_tree(json.loads(content))
-            if not isinstance(result, dict) or not isinstance(result.get("findings"), list):
-                raise ValueError("schema")
-        except (KeyError, IndexError, TypeError, ValueError, RecursionError):
-            raise ApiError("format", "模型结果为空、被截断或不符合报告格式；已保留返回的用量。", usage) from None
-        return result, usage
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise ApiError("format", "模型回复为空或未完成；已保留返回的用量。", usage) from None
+        return self._redact_tree(content), usage

@@ -73,7 +73,7 @@ test('usage displays actual tokens only with an API receipt and reads estimated_
   assert.equal(describeUsage({ actual: false, prompt_tokens: 0, completion_tokens: 0, estimated_cost_cny: '0', note: '离线静态讲解，未调用模型 API。' }), '离线静态讲解，未调用模型 API。')
   assert.equal(describeUsage({ actual: false, prompt_tokens: 0 }).includes('输入 0'), false)
   assert.match(describeUsage({ actual: true, prompt_tokens: 120, completion_tokens: 40, estimated_cost_cny: '0.012' }), /输入 120 \/ 输出 40 token；费用估算 ¥0.012/)
-  assert.match(describeUsage({}), /未知/)
+  assert.match(describeUsage({}), /用量待返回/)
 })
 
 test('source references validate decoded relative paths and integer line ranges', () => {
@@ -131,9 +131,9 @@ test('source viewer and report locator use physical Python lines without a phant
 
 test('interrupted submissions distinguish unknown charges, real usage and requests not sent', () => {
   const unknown = describeJobUsage({ status: 'interrupted', request_status: 'submitted', usage: { actual: false, prompt_tokens: 0, estimated_cost_cny: '0' } })
-  assert.match(unknown, /请先核对平台账单/)
+  assert.match(unknown, /账单请在平台查看/)
   assert.ok(!unknown.includes('0'))
-  assert.match(describeJobUsage({ request_status: 'outcome_unknown' }), /用量尚未确认/)
-  assert.match(describeJobUsage({ request_status: 'not_sent' }), /尚未发送模型请求/)
+  assert.match(describeJobUsage({ request_status: 'outcome_unknown' }), /用量待返回/)
+  assert.match(describeJobUsage({ request_status: 'not_sent' }), /未发送模型请求/)
   assert.match(describeJobUsage({ request_status: 'failed_with_usage', usage: { actual: true, prompt_tokens: 120, completion_tokens: 40, estimated_cost_cny: '0.012' } }), /输入 120 \/ 输出 40/)
 })

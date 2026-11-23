@@ -37,10 +37,43 @@ QUERY_ALIASES: dict[str, tuple[str, ...]] = {
     "函数": ("function", "method", "def"),
     "参数": ("parameter", "argument", "args", "kwargs"),
     "数据库": ("database", "sqlite", "connection", "sql"),
+    "审查": ("review",),
+    "意见": ("comment", "finding"),
+    "状态": ("state", "status"),
+    "标记": ("state", "status"),
+    "忽略": ("ignore", "ignored", "skip"),
+    "接口": ("route", "endpoint", "get", "post"),
+    "提交": ("submit", "post", "update"),
 }
 
 _WORDS = re.compile(r"[A-Za-z_][A-Za-z_0-9]*|\d+|[\u3400-\u9fff]+")
 _CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+")
+
+# These observable operations answer different halves of questions such as
+# "which endpoint receives the change, and where does it get saved?".
+_OPERATION_LINES = (
+    (re.compile(r"接口|路由|endpoint|\broute\b", re.I),
+     re.compile(r"^\s*@[\w.]+\.(?:get|put|patch|post|delete|route)\s*\("), "接口声明"),
+    (re.compile(r"保存|写入|存放|存储|存在哪|存到|落库|persist|database|storage", re.I),
+     re.compile(r"\b(?:UPDATE\s+\w+\s+SET|INSERT\s+(?:OR\s+\w+\s+)?INTO|(?:write_text|write_bytes|executemany)\s*\()", re.I), "实际写入"),
+)
+
+
+def operation_hits(query: str, ranked: list[dict]) -> list[dict]:
+    """Pin the best matching function with an observable line for each requested operation."""
+    selected = []
+    for intent, pattern, label in _OPERATION_LINES:
+        if not intent.search(query):
+            continue
+        for hit in ranked:
+            if hit["kind"] in ("module", "class"):
+                continue
+            offset = next((i for i, line in enumerate(hit["content"].splitlines()) if pattern.search(line)), None)
+            if offset is not None:
+                selected.append({**hit, "anchor_line": hit["start_line"] + offset,
+                                 "reason": label + " · " + hit["reason"]})
+                break
+    return selected
 
 
 def tokenize(text: str) -> list[str]:

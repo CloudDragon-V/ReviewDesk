@@ -1,0 +1,369 @@
+/* Code-first workspace with quiet surfaces, readable panels and compact navigation. */
+:root{--blue:#356a62;--ink:#292a2d;--muted:#777870;--line:#e7e7e2;--soft:#f6f6f3;--radius:6px;color:var(--ink);background:#fff;font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
+body{min-width:360px;font-size:13px;overflow:hidden}
+button,input,select,textarea{font-family:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2488cf;outline-offset:-2px}
+.ide-shell{display:grid;grid-template-columns:60px var(--explorer-width) 4px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px;grid-template-areas:"activity explorer splitter main" "status status status status";height:100dvh;min-height:0;overflow:hidden;background:#fff}
+.ide-shell.explorer-hidden{grid-template-columns:60px 0 0 minmax(0,1fr)}
+.activity-bar{grid-area:activity;display:flex;flex-direction:column;align-items:stretch;background:#f3f3f0;border-right:0;min-height:0;overflow-y:auto;overflow-x:hidden}
+.activity-brand{height:48px;min-height:48px;display:grid;place-items:center;color:var(--ink);font-size:22px;font-weight:750;text-decoration:none}
+.activity-button{position:relative;min-height:48px;width:46px;margin:2px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:9px;background:transparent;color:#777870;padding:6px;line-height:1}
+.activity-button:hover{color:#292a2d;background:#e8e8e3}
+.activity-button.active{color:var(--ink);background:#e4e4de}
+.activity-settings{margin-top:auto}
+.ide-shell .sidebar{grid-area:explorer;position:relative;inset:auto;width:auto;min-width:0;padding:0;display:flex;flex-direction:column;background:#f3f3f0;border:0;z-index:1;overflow:hidden}
+.explorer-title{min-height:48px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:0;font-size:14px;letter-spacing:0;flex:none}
+.explorer-title strong{font-weight:650}
+.explorer-title .icon-button{font-size:22px;width:26px;height:28px}
+.explorer-project-tools{display:flex;gap:6px;padding:10px 10px 8px;flex:none}
+.ide-shell .sidebar .import-button{margin:0;flex:1;width:auto;padding:5px 8px;font-size:12px}
+.explorer-project-tools>.button{padding:5px 9px;font-size:12px}
+.explorer-projects{border-bottom:1px solid var(--line);flex:none;max-height:210px;overflow:auto}
+.explorer-projects>summary{padding:8px 10px;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.explorer-projects>summary>span{margin:0 8px 0 4px;color:var(--muted)}
+.explorer-projects>summary>strong{font-weight:500}
+.ide-shell .sidebar .project-list{max-height:156px;min-height:0;overflow:auto;margin:0 5px 7px;display:block}
+.ide-shell .project-select{padding:7px 23px 7px 8px;gap:8px}
+.ide-shell .project-select strong{font-size:12px;line-height:1.5}
+.ide-shell .project-select small{font-size:11px}
+.ide-shell .project-row.active{background:#e7e7e1}
+.ide-shell .sidebar-empty{font-size:12px;margin:10px;color:var(--muted)}
+.explorer-welcome{padding:24px 15px;font-size:13px;line-height:1.9;color:var(--muted)}
+.explorer-welcome p{margin:9px 0 16px}
+.pane-resizer{background:#eeeee9;cursor:col-resize;touch-action:none;z-index:3;min-height:0}
+.pane-resizer:hover,.pane-resizer:active,.pane-resizer:focus-visible{background:#b5c4bf}
+.explorer-resizer{grid-area:splitter}
+.ide-shell .main-shell{grid-area:main;margin:0;width:auto;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.ide-shell .topbar{height:48px;min-height:48px;padding:0 20px;gap:12px;flex:none}
+.ide-shell .breadcrumb{min-width:0;white-space:nowrap;overflow:hidden;gap:8px;flex-wrap:nowrap}
+.ide-shell .breadcrumb>strong{font-weight:500}
+.ide-shell .breadcrumb .icon-button{width:24px;height:26px;font-size:16px;flex:none}
+.ide-shell .top-actions{gap:8px;flex:none}
+.ide-shell .top-actions .button{padding:4px 7px;font-size:12px;background:transparent}
+.ide-shell .button{border-radius:8px;box-shadow:none;font-size:12px;font-weight:500;min-height:32px;padding:6px 12px;line-height:1.5}
+.ide-shell input,.ide-shell select{border-radius:7px;font-size:12px;min-height:32px;padding:6px 9px;max-width:100%}
+.ide-shell .text-button{font-size:12px}
+.ide-shell .global-notice{margin:0;padding:7px 14px;border-radius:0;border-left:0;border-right:0;flex:none;font-size:12px;max-height:78px;overflow:auto}
+.ide-shell .task-progress{margin:0;padding:7px 14px;border-radius:0;flex:none;font-size:12px}
+.ide-shell .task-progress progress{height:3px}
+.ide-shell .project-heading{padding:5px 20px 13px;gap:10px;display:flex;flex-direction:row;align-items:center;border-bottom:0;flex:none;background:#fafaf8}
+.project-context{display:flex;align-items:center;gap:12px;min-width:0;white-space:nowrap}
+.project-context strong{font-size:18px;font-weight:650;letter-spacing:-.4px}
+.project-context>span{font-size:11px;color:var(--muted)}
+.ide-shell .project-heading>.button-row{max-width:none;gap:6px;margin-left:auto;flex-wrap:nowrap}
+.ide-shell .project-heading select{width:auto;font-size:11px;min-height:27px}
+.ide-shell .project-heading .button{font-size:11px;padding:4px 7px;min-height:27px;white-space:nowrap}
+.ide-shell .workspace-content{margin:0 12px 10px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr);padding:0;gap:0;align-items:stretch;flex:1;min-height:0;min-width:0;overflow:hidden}
+.ide-shell .workspace-content.with-source{grid-template-columns:minmax(0,1fr) 4px minmax(260px,var(--details-width));flex-direction:row}
+.ide-shell .primary-content{grid-column:1;grid-row:1;padding:20px;min-height:0;min-width:0;width:auto;overflow:auto;overscroll-behavior:contain;background:#fafaf8}
+.ide-shell .primary-content>*+*{margin-top:15px}
+.ide-shell .detail-resizer{grid-column:2;grid-row:1}
+.ide-shell .source-panel{grid-column:3;grid-row:1;position:relative;top:auto;width:auto;min-width:0;max-width:none;min-height:0;border:0;border-radius:0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.ide-shell .source-panel-top{padding:7px 12px;min-height:32px;flex:none;background:#f3f3f0;font-size:11px;border-bottom:1px solid var(--line)}
+.ide-shell .source-panel-top strong{font-weight:500}
+.editor-readonly{font-size:11px;color:#727d89}
+.ide-shell .editor-panel>.source-panel-top,.ide-shell .editor-panel>.source-file-picker{display:none}
+.ide-shell .code-first{grid-template-columns:minmax(280px,1fr) 4px minmax(300px,var(--details-width))}
+.ide-shell .code-first>.source-panel{grid-column:1}
+.ide-shell .code-first>.primary-content{grid-column:3;background:#fff;padding:20px;overflow:auto}
+.ide-shell .editor-only{grid-template-columns:minmax(0,1fr)!important}
+.ide-shell .editor-only>.source-panel{grid-column:1}
+.ide-shell .editor-tabs{display:flex;min-height:40px;min-width:0;flex:none;background:#f8f8f6;border-bottom:1px solid var(--line)}
+.editor-tab-list{display:flex;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.editor-add-file{flex:none;align-self:center;margin:0 2px;padding:3px 7px;border-radius:5px;font-size:17px;color:#60645b}
+.editor-add-file:hover:not(:disabled),.editor-add-file:focus-visible{background:#e9ebe5}
+.editor-tab{display:flex;align-items:center;border-right:0;border-top:0;border-bottom:2px solid transparent;flex:none;max-width:260px;color:#777870}
+.editor-tab.active{background:#fff;color:#292a2d;border-bottom-color:#70736b}
+.editor-tab>button:first-child{display:flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor-file-icon{color:#777870;font:10px Consolas,monospace;flex:none}
+.editor-tab-close{padding:6px 8px;font-size:15px;color:#8b8d86;flex:none}
+.editor-tab-close:hover{background:#eeeee9;color:#292a2d}
+.editor-empty-tab{padding:6px 12px;font-size:12px;color:var(--muted)}
+.ide-shell .source-file-picker{display:block;flex:none;padding:0;border-bottom:1px solid #eeeee9}
+.ide-shell .source-file-picker select{width:100%;max-width:none;margin:0;border:0;border-radius:0;font-size:11px;padding:5px 11px;color:#777870;background:#fff;min-height:27px}
+.ide-shell .source-version{margin:0;padding:7px 12px;font-size:11px;background:#f8f6eb;flex:none}
+.ide-shell .source-view{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
+.ide-shell .source-heading{padding:8px 16px;border-bottom:1px solid #eeeee9;min-height:38px;flex:none;font-size:12px}
+.ide-shell .source-heading strong{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ide-shell .source-view .code-scroll{flex:1;min-height:0;max-height:none;height:auto;overflow:auto;padding:16px 0 30px;background:#fff;font-size:13px;line-height:1.85;scrollbar-width:thin}
+.ide-shell .code-line{min-height:23px}
+.ide-shell .code-line code{font:13px/23px Consolas,"Cascadia Code","Microsoft YaHei",monospace}
+.ide-shell .line-number{font-size:12px;color:#91938c;min-width:44px}
+.ide-shell .code-line.selected{background:#fff2ce;box-shadow:inset 2px 0 #d79b25}
+.ide-shell .card{padding:20px;border-radius:12px;box-shadow:none;border-color:#e7e7e2}
+.ide-shell .card-heading{gap:10px;margin-bottom:13px}
+.ide-shell .card h2{font-size:16px}
+.ide-shell .card h3{font-size:14px}
+.ide-shell .card-heading p,.ide-shell .section-intro p{font-size:13px;color:#777870}
+.ide-shell .review-dimensions{padding:8px 10px;background:#f6f6f3;border-radius:4px}
+.review-dimensions>summary{font-size:12px;cursor:pointer;line-height:1.7}
+.review-dimensions>summary>span{display:block;margin-left:13px;color:#777870;font-size:11px}
+.ide-shell .review-dimensions .button-row{margin-top:9px;gap:6px}
+.ide-shell .review-options{padding:9px 10px;background:#f6f6f3}
+.ide-shell .review-options .manual-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ide-shell .review-options .manual-options>label{min-width:0;width:auto}
+.ide-shell .review-options input,.ide-shell .review-options select{width:100%}
+.ide-shell .badge{font-weight:400;font-size:11px;padding:2px 5px}
+.ide-shell .content{padding:25px 30px;flex:1;min-height:0;overflow:auto}
+.ide-shell .settings-page .page-title h1{font-size:26px}
+.ide-shell .settings-page .page-title p{font-size:13px}
+.ide-shell .welcome h1{line-height:1.4}
+.ide-shell .welcome-flow{margin-top:38px}
+.ide-shell .welcome .large{padding:9px 15px;font-size:13px}
+.output-panel{flex:none;border-top:1px solid var(--line);background:#fff;min-height:31px}
+.output-tabs{display:flex;align-items:stretch;padding:0 13px}
+.output-tabs>button{font-size:11px;display:flex;align-items:center;gap:5px;border-bottom:2px solid transparent;color:#777870;padding:6px 0 4px;white-space:nowrap}
+.output-tabs>button>span{padding:0 5px;border-radius:8px;background:#efefea;color:#666861;font-size:10px}
+.output-tabs>.output-toggle{margin-left:auto;padding:3px 7px;font-size:16px}
+.output-body{height:190px;max-height:32dvh;overflow:auto;overscroll-behavior:contain;border-top:1px solid #eeeee9}
+.output-body.journal-output{height:260px;max-height:38dvh}
+.external-evidence:focus{outline:2px solid #48756c;outline-offset:2px}
+.ide-shell .output-body .job-history{margin:0;border:0;border-radius:0;padding:0 15px;font-size:12px}
+.ide-shell .job-history.embedded>summary{display:none}
+.ide-shell .job-history-tools{margin:9px 0}
+.ide-shell .job-history-list{max-height:none;overflow:visible}
+.ide-shell .job-history-list>li{padding:8px 0}
+.read-output{padding:10px 16px;font:12px/1.8 Consolas,"Microsoft YaHei",monospace;color:#666861}
+.read-output p{margin:2px 0;overflow-wrap:anywhere}
+.workbench-status{grid-area:status;display:flex;align-items:center;gap:14px;padding:0 12px;background:#f3f3f0;color:#6b6d65;font-size:11px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;z-index:5}
+.workbench-status button{color:#666861;font-size:11px;height:25px;padding:0 5px}
+.workbench-status button:hover{background:#e8e8e3}
+.status-connection{display:flex;align-items:center;gap:6px}
+.workbench-status .status-dot{background:#f5b3a3;width:6px;height:6px}
+.workbench-status .status-dot.ready{background:#62947b}
+.status-spacer{flex:1}
+.status-job{max-width:34%;overflow:hidden;text-overflow:ellipsis}
+.status-path{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.ide-shell .fishing{bottom:64px}
+.ide-shell .modal{border-radius:9px}
+.file-delete-dialog{border:1px solid var(--line);color:var(--ink)}
+.file-delete-dialog h2{overflow-wrap:anywhere}
+.file-delete-dialog::backdrop{background:#17211f55}
+.ide-shell .production-panel{gap:14px}
+.ide-shell .manual-layout{min-width:0}
+.ide-shell .manual-options{flex-wrap:wrap}
+.ide-shell .manual-options>label{min-width:120px}
+.ide-shell .metric-grid{gap:12px}
+.ide-shell .metric-card{padding:15px}
+.ide-shell .metric-card strong{font-size:27px}
+.ide-shell .overview-hero{border-radius:6px;padding:24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Visual hierarchy: soft navigation, a white reading surface, and one strong action. */
+.workbench-icon{display:block;flex-shrink:0}
+.activity-label{font-size:10px;line-height:1.2;letter-spacing:.5px}
+.activity-settings{margin-bottom:8px}
+.explorer-title strong>span{display:block;font-size:10px;font-weight:400;color:var(--muted);line-height:1.2;margin-top:3px}
+.ide-shell .explorer-title .icon-button{display:grid;place-items:center;color:var(--muted)}
+.ide-shell .explorer-title .workbench-icon{width:16px;height:16px}
+.ide-shell .sidebar .import-button{border-radius:8px;min-height:33px}
+.ide-shell .project-row{border-radius:8px;margin:3px 0}
+.ide-shell .project-icon{width:17px;height:17px;background:transparent;color:#777870}
+.ide-shell .project-row.active strong{color:var(--ink)}
+.ide-shell .project-row.active .project-icon{color:var(--muted)}
+.ide-shell .project-delete{opacity:0;color:var(--muted)}
+.ide-shell .project-row:hover .project-delete,.ide-shell .project-row:focus-within .project-delete{opacity:1}
+.ide-shell .topbar{border-bottom:0;background:#fafaf8}
+.ide-shell .main-shell{background:#fafaf8}
+.ide-shell .breadcrumb{color:var(--ink);font-size:13px}
+.ide-shell .breadcrumb .workspace-caption{color:var(--muted);font-size:11px}
+.ide-shell .breadcrumb .icon-button{color:#666861;opacity:1;display:grid;place-items:center;margin-right:4px}
+.ide-shell .top-actions .button{display:inline-flex;align-items:center;gap:6px;color:#666861;border:0;border-radius:7px;min-height:30px}
+.ide-shell .top-actions .button:hover{background:#eeeee9}
+.ide-shell .top-actions .workbench-icon{width:15px;height:15px}
+.ide-shell .button{border-color:#deded7;background:#fff;color:var(--ink)}
+.ide-shell .button:hover:not(:disabled){background:#f0f0eb;border-color:#c9cac2}
+.ide-shell .button.primary{background:#30312e;border-color:#30312e;color:#fff}
+.ide-shell .button.primary:hover:not(:disabled){background:#484a43;border-color:#484a43}
+.ide-shell .button.subtle{background:transparent}
+.ide-shell input,.ide-shell select,.ide-shell textarea{border-color:#deded7;color:var(--ink)}
+.ide-shell input:focus,.ide-shell select:focus,.ide-shell textarea:focus{border-color:#929b90;box-shadow:0 0 0 2px #e9ede7}
+.ide-shell input::placeholder,.ide-shell textarea::placeholder{color:#93958d}
+.ide-shell label{color:#63665d}
+.ide-shell .project-heading select{background:transparent;border-color:transparent;color:var(--muted);max-width:180px}
+.ide-shell .project-heading .button{border-color:var(--line);border-radius:7px;background:transparent}
+.ide-shell .project-heading .button:hover{background:#eeeee9}
+.ide-shell .source-heading{background:#fff;color:var(--muted)}
+.ide-shell .source-heading strong{color:#666861;font-size:12px}
+.ide-shell .source-heading small{color:#8b8d86;font-size:11px}
+.ide-shell .source-wrap{color:#777870;border-radius:5px}
+.ide-shell .source-wrap[aria-pressed=true]{background:#eaf0e8;color:#42604b}
+.ide-shell .source-view .code-line.selected{background:#eef2e9;box-shadow:inset 2px 0 #8b9c7e}
+.ide-shell .source-view .line-number:hover,.ide-shell .source-view .line-number[aria-pressed=true]{color:#4e6955}
+.ide-shell .code-line code{line-height:25px}
+.ide-shell .source-view .code-line{min-height:25px}
+.ide-shell .output-panel{margin:0 12px;border-top:0;background:#fafaf8}
+.output-tabs{gap:20px;min-height:32px}
+.output-tabs>button.active{color:var(--ink);border-bottom-color:#6e7368}
+.output-body{background:#fff;border:1px solid var(--line);border-radius:10px 10px 0 0}
+.ide-shell .review-dimensions,.ide-shell .review-options{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:14px 0}
+.ide-shell .review-options summary,.ide-shell .review-dimensions>summary{color:#777870}
+.ide-shell .badge{border-radius:5px;background:#f1f1ec;color:#686b62}
+.ide-shell .badge.green{background:#edf3ec;color:#4d7353}
+.ide-shell .badge.amber{background:#f7f1e5;color:#927344}
+.ide-shell .welcome{max-width:1040px;width:100%;margin:auto;padding:70px 52px}
+.ide-shell .welcome h1{font-size:40px;font-weight:600;letter-spacing:-1.4px}
+.ide-shell .welcome h1>span,.ide-shell .eyebrow{color:#7c8175}
+.ide-shell .welcome-subtitle{color:#777870;font-size:14px;margin-top:22px}
+.ide-shell .welcome-flow{gap:24px}
+.ide-shell .welcome-flow>div>span{color:#a0a397;background:#eeeee8;border-color:#e7e7e2}
+.ide-shell .welcome-foot{color:#8b8d86;border-top-color:var(--line)}
+.ide-shell .settings-page{max-width:1060px;width:100%;margin:0 auto}
+.ide-shell .overview-hero{background:#f0f2eb;border-color:#e0e4d9}
+.ide-shell .metric-card{border-radius:12px;border-color:var(--line)}
+@media(max-height:750px){.activity-button{min-height:43px;margin:1px auto;gap:3px}.activity-settings{margin-top:auto;margin-bottom:8px}.activity-brand{min-height:46px;height:46px}}
+@media(max-width:1250px){
+  .ide-shell{grid-template-columns:54px minmax(180px,min(var(--explorer-width),205px)) 4px minmax(0,1fr)}
+  .ide-shell.explorer-hidden{grid-template-columns:54px 0 0 minmax(0,1fr)}
+  .ide-shell .workspace-content.with-source{grid-template-columns:minmax(0,1fr) 4px minmax(260px,min(var(--details-width),320px))}
+  .ide-shell .code-first.with-source{grid-template-columns:minmax(260px,1fr) 4px minmax(290px,min(var(--details-width),320px))}
+  .project-context>span{display:none}
+  .ide-shell .project-heading{padding:7px 10px}
+  .ide-shell .primary-content{padding:16px}
+  .ide-shell .code-first>.primary-content{padding:10px}
+}
+@media(max-width:1050px){
+  .ide-shell{grid-template-columns:50px 180px 4px minmax(0,1fr)}
+  .ide-shell .topbar{padding:0 9px;gap:6px}
+  .ide-shell .top-actions{gap:3px}
+  .ide-shell .project-heading select{max-width:140px}
+  .ide-shell .project-heading>.button-row{gap:4px}
+  .ide-shell .workspace-content.with-source:not(.code-first){display:flex;flex-direction:column;overflow:auto}
+  .ide-shell .workspace-content.with-source:not(.code-first)>.primary-content{overflow:visible;flex:none}
+  .ide-shell .workspace-content.with-source:not(.code-first)>.source-panel{flex:none;min-height:360px;max-height:500px}
+  .ide-shell .workspace-content.with-source:not(.code-first)>.detail-resizer{display:none}
+}
+@media(max-width:880px){
+  .ide-shell .workspace-content.code-first.with-source:not(.editor-only){display:flex;flex-direction:column;overflow:auto}
+  .ide-shell .code-first>.source-panel{order:0;min-height:340px;flex:none;height:48dvh}
+  .ide-shell .code-first>.primary-content{order:1;overflow:visible;flex:none;border-top:1px solid var(--line)}
+  .ide-shell .code-first>.detail-resizer{display:none}
+  .ide-shell .editor-only>.source-panel{height:auto;min-height:0;flex:1}
+  .ide-shell .topbar .breadcrumb{font-size:11px}
+  .ide-shell .project-heading{gap:5px}
+  .ide-shell .project-heading>.button-row{margin:0;width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .ide-shell .project-heading select{width:auto}
+  .ide-shell .overview-columns,.ide-shell .metric-grid{grid-template-columns:1fr 1fr}
+  .status-path,.status-job{display:none}
+}
+@media(max-width:650px){
+  .ide-shell,.ide-shell.explorer-hidden{grid-template-columns:46px minmax(0,1fr);grid-template-areas:"activity main" "status status"}
+  .ide-shell .sidebar{position:fixed;left:46px;top:48px;bottom:28px;width:min(270px,calc(100vw - 56px));z-index:25;border-right:1px solid #c9d0da;box-shadow:4px 0 16px #253f591f}
+  .ide-shell .explorer-resizer{display:none}
+  .ide-shell .activity-button{min-height:39px;font-size:21px}
+  .ide-shell .topbar{min-height:48px;height:48px;flex-wrap:nowrap}
+  .ide-shell .top-actions>.button{font-size:11px;padding:3px}
+  .ide-shell .top-actions>.button:first-child{max-width:72px}
+  .ide-shell .topbar .breadcrumb{gap:5px}
+  .ide-shell .content{padding:22px 16px}
+  .ide-shell .welcome h1{font-size:28px}
+  .ide-shell .welcome-flow{display:grid;grid-template-columns:1fr;gap:20px;margin-top:30px}
+  .ide-shell .welcome-flow>i{display:none}
+  .ide-shell .primary-content{padding:14px}
+  .ide-shell .card{padding:13px}
+  .ide-shell .overview-columns,.ide-shell .metric-grid{grid-template-columns:1fr}
+  .ide-shell .output-tabs{gap:11px;padding:0 10px}
+  .ide-shell .project-context{font-size:12px}
+  .workbench-status{gap:9px;padding:0 8px;font-size:10px}
+  .workbench-status>span:last-child{display:none}
+  .ide-shell .fishing{bottom:64px;right:9px}
+  .activity-label{display:none}
+  .ide-shell .activity-button{width:36px}
+  .ide-shell .workspace-content{margin:0 6px 6px;border-radius:9px}
+  .ide-shell .output-panel{margin:0 6px}
+  .ide-shell .welcome{padding:30px 20px}
+}
+
+/* Progressive disclosure: only frequent controls stay on the first level. */
+.activity-secondary{display:contents}
+.ide-shell .review-primary-actions{gap:8px}
+.ide-shell .review-primary-actions .review-provider{width:auto;min-width:0;flex:1;padding:6px 8px;font-size:12px}
+.ide-shell .review-primary-actions .button.primary{flex:none;white-space:nowrap}
+.key-provider-tabs{margin:10px 0 18px}
+.key-provider-tabs>button{display:flex;align-items:center;gap:8px}
+.key-configured-dot{width:6px;height:6px;border-radius:50%;background:#c2c5bd}
+.key-configured-dot.ready{background:#4a7b53}
+.key-setting-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.preview-model{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.activity-more{color:#878b80;margin-top:8px}
+.project-manager>summary{min-height:38px;margin:0 8px 8px;padding:8px!important;border-radius:7px;background:#eaeae4}
+.project-manager[open]>summary{margin-bottom:0;background:transparent}
+.ide-shell .project-manager{max-height:260px;border-bottom:0;padding-top:3px}
+.ide-shell .project-manager .project-list{max-height:160px}
+.toolbar-disclosure{position:relative;flex:none;font-size:12px;color:var(--muted)}
+.toolbar-disclosure>summary{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:30px;cursor:pointer;border-radius:7px;list-style:none;white-space:nowrap}
+.toolbar-disclosure>summary::-webkit-details-marker{display:none}
+.toolbar-disclosure>summary::after{content:'⌄';font-size:13px;color:#92968a}
+.toolbar-disclosure[open]>summary,.toolbar-disclosure>summary:hover{background:#eeeee9;color:var(--ink)}
+.toolbar-disclosure[open]>summary::after{transform:rotate(180deg)}
+.toolbar-popover{position:absolute;right:0;top:calc(100% + 5px);width:250px;max-width:calc(100vw - 76px);max-height:calc(100dvh - 150px);overflow:auto;z-index:45;display:flex;flex-direction:column;gap:5px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 26px #24281e16}
+.ide-shell .toolbar-popover>button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:8px 10px;border:0;background:transparent;color:var(--ink);font-size:12px;border-radius:6px}
+.ide-shell .toolbar-popover>button:hover{background:#f1f2ec}
+.ide-shell .toolbar-popover>button[aria-pressed=true]::before{content:'✓';color:var(--blue);margin-right:7px}
+.toolbar-popover kbd{margin-left:auto;font:10px 'Segoe UI',sans-serif;color:#91958a}
+.ide-shell .project-heading .project-tools{margin-left:auto}
+.right-pane-toggle,.pane-heading-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:28px;min-height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.right-pane-toggle{margin-left:auto;flex:none;white-space:nowrap}
+.pane-heading-toggle{margin-left:auto}
+.right-pane-icon{width:16px;height:16px;transform:scaleX(-1)}
+.right-pane-toggle:hover,.pane-heading-toggle:hover{background:#eeeee9;color:var(--ink)}
+.ide-shell .project-heading .right-pane-toggle+.project-tools{margin-left:0}
+.ide-shell .project-heading .toolbar-popover select{width:100%;max-width:none;border:1px solid var(--line);background:#fafaf8;padding:8px;color:var(--ink)}
+.ide-shell .project-heading{min-height:48px;padding-bottom:9px}
+.ide-shell.focus-mode,.ide-shell.focus-mode.explorer-hidden{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0;grid-template-areas:"main" "status"}
+.focus-mode>.activity-bar,.focus-mode>.workbench-status{display:none}
+.ide-shell.focus-mode .topbar{height:48px;min-height:48px;padding:0 22px}
+.ide-shell.focus-mode .workspace-content{margin:0 14px 14px}
+.ide-shell .focus-toggle[aria-pressed=true]{background:#e9ede4;color:#42563c}
+@media(max-width:880px){.ide-shell .project-heading{flex-direction:row;align-items:center}.ide-shell .project-heading .project-context{min-width:0}.ide-shell .project-context strong{white-space:nowrap}.ide-shell .top-actions .button{gap:4px;font-size:11px}.ide-shell .top-actions .workbench-icon{width:13px;height:13px}}
+@media(max-width:650px){.ide-shell .topbar{padding:0 7px}.ide-shell .topbar .breadcrumb{flex:1}.ide-shell .workspace-caption{display:none}.ide-shell .top-actions{gap:0}.ide-shell .top-actions .button{max-width:none!important;white-space:nowrap;padding:4px 5px}.ide-shell .top-actions .workbench-icon{display:none}.toolbar-disclosure>summary{padding:5px}.ide-shell .project-context strong{font-size:16px}.ide-shell.focus-mode .topbar{padding:0 12px}}
+
+/* Editing keeps its frequent actions visible, with secondary tools tucked away. */
+.ide-shell .review-primary-actions{flex-wrap:wrap}
+.review-model-choice{display:flex;gap:6px;width:100%;min-width:0}
+.ide-shell .review-model-choice .review-provider{flex:0 0 108px;width:108px}
+.ide-shell .review-model-choice .review-model{flex:1;min-width:0;width:0;padding:6px 8px;font-size:12px;text-overflow:ellipsis}
+.ide-shell .review-primary-actions>.button.primary{margin-left:auto}
+.dirty-dot{font-size:8px;color:#c18a39;margin-left:5px;flex:none}
+.editable-source{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.editor-toolbar{display:flex;align-items:center;flex:none;gap:7px;min-height:43px;padding:6px 12px;border-bottom:1px solid var(--line);background:#fafaf7}
+.ide-shell .editor-toolbar .button{min-height:28px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.editor-save-target{margin-right:auto;color:var(--muted);font-size:11px}
+.editor-more{position:relative;font-size:12px;flex:none}
+.editor-more>summary{cursor:pointer;list-style:none;padding:5px;color:var(--muted)}
+.editor-more>div{position:absolute;right:0;top:100%;z-index:20;width:150px;display:flex;flex-direction:column;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 20px #24281e18}
+.editor-more button{border:0;background:transparent;text-align:left;padding:8px;color:var(--ink);font-size:12px;border-radius:5px}
+.editor-more button:hover{background:#f0f1ea}
+.editor-document{position:relative;flex:1;min-height:0;overflow:hidden}
+.editor-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fbfbf8eb;color:var(--muted);font-size:13px;z-index:4}
+.editor-status{display:flex;justify-content:space-between;gap:10px;flex:none;padding:5px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#fafaf7}
+.latest-editor-link{margin:8px 12px;text-align:left}
+.scratch-workspace{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;margin:0 13px 13px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.scratch-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.scratch-heading strong{font-size:14px}
+.scratch-heading span{font-size:11px;margin-left:12px;color:var(--muted)}
+.scratch-toolbar{flex-wrap:wrap}
+.ide-shell .scratch-toolbar>input{width:170px;min-width:80px;min-height:30px;padding:5px 9px;font-size:12px;margin-right:auto}
+.scratch-hint{margin:0;padding:8px 12px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}
+.scratch-hint>span{float:right}
+.scratch-workspace>.code-editor{flex:1;height:auto;min-height:0}
+.editor-side-choices,.scratch-actions{display:flex;align-items:center;gap:3px;margin-left:auto}
+.editor-side-choices{padding:2px;border:1px solid var(--line);border-radius:7px;background:#f3f4ef}
+.dock-choice{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:27px;padding:3px 9px;border-radius:5px;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.dock-choice:hover{color:var(--ink);background:#eaede7}
+.dock-choice[aria-pressed=true],.dock-choice[aria-expanded=true]{color:#2e5144;background:#fff;box-shadow:0 1px 3px #2428201f}
+.dock-choice .workbench-icon{width:14px;height:14px}
+.editor-side-choices+.right-pane-toggle{margin-left:0}
+.ide-shell .chat-dock{display:flex;grid-area:1 / 3;min-width:0;min-height:0;overflow:hidden;border-left:1px solid var(--line);background:white}
+.ide-shell .scratch-grid>.scratch-workspace{grid-area:1 / 1;margin:0;border:0;border-radius:0}
+.ide-shell .scratch-grid.with-source{column-gap:0;grid-template-columns:minmax(0,1fr) 0 var(--details-width)}
+@media(max-width:880px){
+  .ide-shell .workspace-content.code-first.chat-active{display:grid;position:relative;grid-template-columns:minmax(0,1fr);overflow:hidden}
+  .ide-shell .chat-active>.source-panel{height:100%;min-height:0}
+  .ide-shell .chat-active>.chat-dock{grid-area:auto;position:absolute;inset:0 0 0 auto;width:min(100%,var(--details-width));z-index:4;box-shadow:-6px 0 18px #252a2414}
+  .editor-side-choices .workbench-icon{display:none}
+}
+@media(max-width:650px){
+  .ide-shell .project-heading:has(.editor-side-choices){gap:3px}
+  .editor-side-choices .dock-choice{font-size:11px;padding:2px 5px}
+}
+@media(max-width:880px){.scratch-hint>span{display:none}.scratch-toolbar{gap:5px}.ide-shell .scratch-toolbar>input{width:130px}.editor-toolbar{padding:5px 8px}.editor-save-target{font-size:10px}.new-code-button{white-space:nowrap}}

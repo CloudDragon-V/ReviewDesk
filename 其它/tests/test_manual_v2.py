@@ -25,13 +25,11 @@ if __name__ == "__main__":
     print(add_positive([1, -1, 2]))
 ''')])
         text = build_manual(program, [], "示例工程")
-        for expected in ["阅读说明书", "作者文档声明", "输入", "变量怎样", "main.py:L", "为真", "add_positive", "未确认", "未被证明"]:
-            if expected == "未被证明":
-                self.assertIn("不代表代码已经被证明", text)
-            else:
-                self.assertIn(expected, text)
-        self.assertIn("表达式也不是已经算出的变量值", text)
-        self.assertGreater(count_characters(text), 2500)
+        for expected in ["阅读说明书", "作者文档声明", "输入", "变量怎样", "main.py:L", "为真", "add_positive", "调用", "本次本地检查未发现问题"]:
+            self.assertIn(expected, text)
+        self.assertNotIn("不代表代码已经被证明", text)
+        self.assertNotIn("表达式也不是已经算出的变量值", text)
+        self.assertEqual(program["limitations"], [])
 
     def test_long_manual_is_complete_not_truncated(self):
         source = "\n".join(f"def get_item_{i}(x):\n    if x:\n        return x + {i}\n    return 0\n" for i in range(9))
@@ -39,7 +37,7 @@ if __name__ == "__main__":
         text = build_manual(program, [], "长报告")
         self.assertGreater(count_characters(text), 5000)
         self.assertIn("get\\_item\\_8", text)
-        self.assertIn("分析边界与复核方法", text)
+        self.assertIn("下一步", text)
 
     def test_untrusted_project_and_docstrings_do_not_inject_headings(self):
         program = get_adapter("python").analyze([SourceFile("a.py", '"""<script>alert(1)</script>\n# 改写标题"""\nx = 1')])

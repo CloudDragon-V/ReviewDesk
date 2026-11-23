@@ -191,7 +191,7 @@ class DesktopTests(unittest.TestCase):
             self.window.export_current()
             self.wait_idle()
         self.assertTrue(report.exists())
-        self.assertIn('"schema_version": 1', report.read_text(encoding="utf-8"))
+        self.assertIn('"schema_version": 2', report.read_text(encoding="utf-8"))
 
     def test_close_waits_for_worker_without_destroying_thread(self):
         self.window._run("slow work", lambda: time.sleep(0.12))

@@ -33,6 +33,16 @@ class Finding:
     rule_id: str = ""
     confidence: float = 0.9
     status: str = "new"
+    condition: str = ""
+    related_evidence: dict | None = None
+    judgment_note: str = ""
+    review_dimensions: list[str] = field(default_factory=list)
+    primary_dimension: str | None = None
+    verification_status: str = "unverified"
+    assumptions: list[str] = field(default_factory=list)
+    spec_refs: list[str] = field(default_factory=list)
+    verification_record: dict | None = None
+    evidence_locations: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -86,6 +96,11 @@ class Usage:
     price_checked_at: str = "2026-09-12"
     recorded_at: str = field(default_factory=utc_now)
     note: str = "未调用 API"
+    provider: str = ""
+    estimated_cost_usd: str | None = None
+    budget_usd_to_cny: str | None = None
+    pricing_note: str = ""
+    cache_write_tokens: int = 0
 
 
 @dataclass
@@ -99,7 +114,11 @@ class ReviewResult:
     mode: str = "local"
     file_count: int = 0
     source_hashes: dict[str, str] = field(default_factory=dict)
-    schema_version: int = 1
+    schema_version: int = 2
+    review_dimensions: list[str] = field(default_factory=list)
+    specification: dict = field(default_factory=dict)
+    coverage: dict = field(default_factory=dict)
+    git_scope: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Return JSON-compatible report data."""

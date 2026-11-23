@@ -144,5 +144,23 @@ class ManualSourceLinkTests(unittest.TestCase):
         self.assertNotRegex(prose, r"(?i)reviewdesk(?:&#45;|\\-)?source")
 
 
+class TargetedBudgetTests(unittest.TestCase):
+    def test_long_competing_hits_keep_each_query_anchor_within_budget(self):
+        sources, hits = [], []
+        for number in range(3):
+            path, keyword = f"module{number}.py", f"signal{number}"
+            rows = ["value = 1234  # ordinary line"] * 80
+            rows[65] = f"{keyword} = lookup()"
+            sources.append({"path": path, "content": "\n".join(rows)})
+            hits.append({"id": str(number), "path": path, "start_line": 1, "end_line": 80,
+                         "matched_queries": [keyword]})
+        result = prepare_context({"sources": sources, "program": {}, "project_name": "test",
+                                  "revision_id": "r"}, hits, "查询", 2000, targeted=True)
+        self.assertEqual(len(result["evidence"]), 3)
+        self.assertTrue(all(e["start_line"] <= 66 <= e["end_line"] for e in result["evidence"]))
+        self.assertLessEqual(len(result["context"].encode()), 2000)
+        self.assertEqual(result["estimated_tokens"], len(result["context"].encode()))
+
+
 if __name__ == "__main__":
     unittest.main()

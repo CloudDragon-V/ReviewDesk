@@ -79,6 +79,28 @@ class KnowledgeTests(unittest.TestCase):
         self.assertIn("alpha", snapshot["sources"][0]["content"])
         self.assertEqual(snapshot["program"], fixture()[1])
 
+    def test_library_route_and_sql_are_pinned_once_across_repeated_query_groups(self) -> None:
+        from reviewdesk.languages import get_adapter
+        books = [
+            SourceFile("route.py", "from store import save_loan\n\n@api.post('/loans')\ndef accept_loan(db, book):\n    return save_loan(db, book)\n"),
+            SourceFile("store.py", "TABLE = 'loans'\n\ndef save_loan(db, book):\n    with db:\n        db.execute('INSERT INTO loans VALUES (?)', (book,))\n"),
+        ]
+        revision = self.store.save_revision("借书登记", books, get_adapter("python").analyze(books))["revision_id"]
+        question = "借书通过哪个接口提交，又在哪里保存？"
+        groups = ["save_loan", "accept_loan"]
+        ranked = self.store.search_grouped(revision, question, groups)
+        heads = [(h["path"], h["anchor_line"], h["reason"].split(" · ")[0]) for h in ranked[:2]]
+        self.assertEqual(heads, [("route.py", 3, "接口声明"), ("store.py", 5, "实际写入")])
+        self.assertEqual(ranked, self.store.search_grouped(revision, question, groups + ["save_loan"]))
+        spans = [(h["path"], h["start_line"], h["end_line"]) for h in ranked]
+        self.assertEqual(len(spans), len(set(spans)))
+        self.assertEqual([h["rank"] for h in ranked], list(range(1, len(ranked) + 1)))
+        for hit in ranked[:2]:
+            self.assertIn(question, hit["matched_queries"])
+            self.assertIn("save_loan", hit["matched_queries"])
+        keyword = self.store.search_grouped(revision, question, groups, strategy="keyword")
+        self.assertTrue(all("anchor_line" not in hit for hit in keyword))
+
     def test_same_content_is_idempotent_and_immutable(self) -> None:
         first = self.save()
         sources, program = fixture()

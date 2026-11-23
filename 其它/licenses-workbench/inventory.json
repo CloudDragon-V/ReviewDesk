@@ -131,6 +131,16 @@
   },
   {
     "ecosystem": "python",
+    "name": "ruff",
+    "version": "0.17.2",
+    "role": "runtime",
+    "license": "MIT",
+    "files": [
+      "python-packages/ruff/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "python",
     "name": "setuptools",
     "version": "84.0.0",
     "role": "runtime",
@@ -257,12 +267,152 @@
   },
   {
     "ecosystem": "npm",
+    "name": "@codemirror/autocomplete",
+    "version": "6.20.4",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__autocomplete-6.20.4/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/commands",
+    "version": "6.11.1",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__commands-6.11.1/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/lang-python",
+    "version": "6.2.1",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__lang-python-6.2.1/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/language",
+    "version": "6.13.1",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__language-6.13.1/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/lint",
+    "version": "6.9.8",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__lint-6.9.8/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/search",
+    "version": "6.7.2",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__search-6.7.2/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/state",
+    "version": "6.7.6",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__state-6.7.6/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/streamparser",
+    "version": "6.0.0",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__streamparser-6.0.0/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/view",
+    "version": "6.43.15",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__view-6.43.15/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
     "name": "@jridgewell/sourcemap-codec",
     "version": "1.6.0",
     "role": "production dependency closure; tree shaking may omit unused modules",
     "license": "MIT",
     "files": [
       "frontend-packages/jridgewell__sourcemap-codec-1.6.0/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@lezer/common",
+    "version": "1.5.5",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/lezer__common-1.5.5/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@lezer/highlight",
+    "version": "1.2.5",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/lezer__highlight-1.2.5/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@lezer/lr",
+    "version": "1.4.12",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/lezer__lr-1.4.12/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@lezer/python",
+    "version": "1.1.19",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/lezer__python-1.1.19/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@marijn/find-cluster-break",
+    "version": "1.0.4",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/marijn__find-cluster-break-1.0.4/LICENSE"
     ]
   },
   {
@@ -373,6 +523,26 @@
     "license": "PSF-2.0",
     "files": [
       "frontend-packages/argparse-3.0.2/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "codemirror",
+    "version": "6.0.2",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror-6.0.2/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "crelt",
+    "version": "1.0.7",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/crelt-1.0.7/LICENSE"
     ]
   },
   {
@@ -497,6 +667,16 @@
   },
   {
     "ecosystem": "npm",
+    "name": "style-mod",
+    "version": "4.1.4",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/style-mod-4.1.4/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
     "name": "uc.micro",
     "version": "3.0.0",
     "role": "production dependency closure; tree shaking may omit unused modules",
@@ -513,6 +693,16 @@
     "license": "MIT",
     "files": [
       "frontend-packages/vue-3.5.43/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "w3c-keyname",
+    "version": "2.2.8",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/w3c-keyname-2.2.8/LICENSE"
     ]
   }
 ]

@@ -15,10 +15,12 @@ from pathlib import Path, PurePosixPath
 import stat
 import tokenize
 import warnings
+from collections.abc import Iterable, Sequence
 
 from .models import Analysis, Finding, GraphEdge, GraphNode, SourceFile
 
 
+MAX_FILES = 1500
 MAX_FILE_BYTES = 256 * 1024
 MAX_TOTAL_BYTES = 8 * 1024 * 1024
 MAX_ENTRIES = 20_000
@@ -33,10 +35,6 @@ _SENSITIVE_FILES = {
     "secrets.py", "credentials.py", "private_key.py", "api_keys.py",
     "local_settings.py", "settings_local.py", "secret.py", "passwords.py",
 }
-_GRAPH_NOTE = (
-    "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；"
-    "不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。"
-)
 
 
 def _is_link(info: os.stat_result) -> bool:
@@ -44,6 +42,38 @@ def _is_link(info: os.stat_result) -> bool:
         getattr(info, "st_file_attributes", 0)
         & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
     )
+
+
+def _build_package_dirs(paths: Iterable[str]) -> set[str]:
+    """Recognize build packages from direct __init__.py file paths, not descendants."""
+    result = set()
+    for path in paths:
+        parts = path.replace("\\", "/").casefold().split("/")
+        if len(parts) >= 2 and parts[-2:] == ["build", "__init__.py"]:
+            result.add("/".join(parts[:-1]))
+    return result
+
+
+def _excluded_source_directory(parts: Sequence[str], build_packages: set[str]) -> bool:
+    """Allow a build package without bypassing any other excluded ancestor."""
+    lower = [part.casefold() for part in parts]
+    return any(
+        (name in _EXCLUDED_DIRS and not (
+            name == "build" and "/".join(lower[:index + 1]) in build_packages
+        )) or name.endswith(".egg-info")
+        for index, name in enumerate(lower)
+    )
+
+
+def _has_package_marker(directory: Path) -> bool:
+    """Inspect only file metadata; never import a package or follow its marker link."""
+    try:
+        info = (directory / "__init__.py").lstat()
+    except OSError:
+        return False
+    return (stat.S_ISREG(info.st_mode) and not _is_link(info)
+            and not (getattr(info, "st_file_attributes", 0)
+                     & getattr(stat, "FILE_ATTRIBUTE_HIDDEN", 2)))
 
 
 def _valid_path(path: str) -> str | None:
@@ -59,7 +89,7 @@ def _valid_path(path: str) -> str | None:
     return value.as_posix()
 
 
-def scan_project(root: Path, max_files: int = 500) -> Analysis:
+def scan_project(root: Path, max_files: int = MAX_FILES, *, analyze: bool = True) -> Analysis:
     """Read a bounded snapshot without following symlinks or Windows junctions.
 
     Input errors raise ValueError/OSError. Individual unreadable, oversized or
@@ -119,7 +149,8 @@ def scan_project(root: Path, max_files: int = 500) -> Analysis:
                     skip("隐藏文件或目录")
                     continue
                 if stat.S_ISDIR(info.st_mode):
-                    if name in _EXCLUDED_DIRS or name.endswith(".egg-info"):
+                    package_build = name == "build" and _has_package_marker(Path(entry.path))
+                    if (name in _EXCLUDED_DIRS and not package_build) or name.endswith(".egg-info"):
                         skip("生成文件或依赖目录")
                     elif depth >= MAX_DEPTH:
                         skip("超过目录深度限制")
@@ -173,13 +204,12 @@ def scan_project(root: Path, max_files: int = 500) -> Analysis:
             except (OSError, UnicodeError, SyntaxError, LookupError):
                 skip("读取失败或编码不支持的文件")
         stack.extend(reversed(children))
-    result = analyze_sources(files)
+    result = analyze_sources(files) if analyze else Analysis(files=files)
     if len(files) >= max_files:
         result.limitations.append(f"扫描达到 {max_files} 个 Python 文件上限，后续文件未读取。")
     if seen_entries >= MAX_ENTRIES:
         result.limitations.append(f"扫描达到 {MAX_ENTRIES} 个目录项上限，后续目录项未读取。")
     result.limitations.extend(f"已跳过{reason}：{count} 项。" for reason, count in sorted(counts.items()))
-    result.limitations.append("仅扫描 .py 文件；扫描时请保持项目目录稳定，文件链接检查不替代操作系统沙箱。")
     return result
 
 
@@ -196,7 +226,7 @@ def _definition_id(path: str, qualifier: str = "") -> str:
 
 def analyze_sources(files: list[SourceFile]) -> Analysis:
     """Analyze validated in-memory Python files, without running or importing them."""
-    result = Analysis(limitations=[_GRAPH_NOTE])
+    result = Analysis()
     trees: dict[str, ast.Module] = {}
     paths: set[str] = set()
     total_bytes = 0
@@ -227,6 +257,9 @@ def analyze_sources(files: list[SourceFile]) -> Analysis:
                 compile(tree, path, "exec")
             trees[path] = tree
             _Rules(snapshot, result).visit(tree)
+            from .quality_rules import quality_findings
+            remaining = max(0, MAX_FINDINGS - len(result.findings))
+            result.findings.extend(quality_findings(snapshot, tree)[:remaining])
         except SyntaxError as error:
             from .context import source_lines
             line = min(max(1, error.lineno or 1), max(1, len(source_lines(source.content))))
@@ -279,10 +312,11 @@ class _Rules(ast.NodeVisitor):
         self.emitted.add(identity)
         evidence = "\n".join(self.lines[start - 1:min(end, start + 2)])
         evidence = evidence[:600]
-        self.result.findings.append(Finding(
+        from .quality_dimensions import annotate_static_finding
+        self.result.findings.append(annotate_static_finding(Finding(
             self.source.path, start, end, category, severity, title, evidence,
             recommendation, rule_id=rule, confidence=confidence,
-        ))
+        )))
 
     def report(self, node: ast.AST, rule: str, category: str, severity: str,
                title: str, recommendation: str, confidence: float = 0.95) -> None:

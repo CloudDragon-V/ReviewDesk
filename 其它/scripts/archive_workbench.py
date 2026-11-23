@@ -1,4 +1,4 @@
-"""Archive v0.2 with explicit source allowlists and no local databases or secrets."""
+"""Archive v0.5.12 with explicit source allowlists and no local databases or secrets."""
 
 import argparse
 import hashlib
@@ -6,26 +6,26 @@ import json
 import os
 from pathlib import Path
 import marshal
+import re
 import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 OTHER = ROOT / "其它"
 RELEASE = OTHER / "安装包"
-RUNTIME = OTHER / "运行文件"
-PREFIX = "ReviewDeskReading-0.2.0"
+RUNTIME = OTHER / "运行文件" / "v0512"
+PREFIX = "ReviewDeskReading-0.5.12"
 EXCLUDED_DIRECTORIES = {
     "node_modules", ".venv", ".tools", ".idea", ".git", "__pycache__", ".pytest_cache", ".mypy_cache",
     ".vite-temp", ".cache", "安装包", "运行文件", "构建缓存", "manuals", "userdata",
 }
 EXCLUDED_NAMES = {".env", "key.json", "keys.json", "credentials.json", "secrets.json", "settings.json",
                   "workbench-instance.json", "workbench.lock"}
-# These release records include archive hashes and are published next to the ZIPs.
-# Embedding them in Source.zip would make the manifest refer to an earlier archive.
-RELEASE_ONLY_RECORDS = {"v02-packaging-status.json", "v02-archive-validation.json"}
 SOURCE_METADATA = ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "WORKBENCH_THIRD_PARTY_NOTICES.md",
                    "pyproject.toml", "requirements.txt", "requirements-build.txt", ".gitignore",
-                   "requirements-v02-lock.txt",
+                   "requirements-v02-lock.txt", "requirements-v03-lock.txt", "requirements-v04-lock.txt", "requirements-v041-lock.txt", "requirements-v05-lock.txt", "requirements-v051-lock.txt", "requirements-v052-lock.txt", "requirements-v053-lock.txt", "requirements-v054-lock.txt", "requirements-v055-lock.txt", "requirements-v056-lock.txt", "requirements-v057-lock.txt",
+                   "requirements-v058-lock.txt", "requirements-v059-lock.txt", "requirements-v0510-lock.txt", "requirements-v0511-lock.txt",
+                   "requirements-v0512-lock.txt", "requirements-classic.txt", "requirements-dev.txt",
                    "IMPLEMENTATION_CONTRACT.md", "目录说明.md")
 SOURCE_FOLDERS = {
     "前端功能": {".py", ".pyi", ".md", ".txt", ".json", ".vue", ".js", ".mjs", ".cjs", ".css",
@@ -55,18 +55,81 @@ def source_paths(root: Path = ROOT) -> list[Path]:
     """Walk a narrow allowlist, pruning node_modules before recursion."""
     root = root.resolve()
     candidates = {root / "其它" / name for name in SOURCE_METADATA}
+    candidates.update((root / "README.md", root / ".gitignore"))
     for folder, suffixes in SOURCE_FOLDERS.items():
         for directory, children, filenames in os.walk(root / folder, followlinks=False):
             children[:] = [name for name in children if name not in EXCLUDED_DIRECTORIES
                            and not (Path(directory) / name).is_symlink()]
+            if Path(directory) == root / "其它/evaluation":
+                children[:] = [name for name in children if name not in {"v04", "online_evidence"}]
             for filename in filenames:
                 path = Path(directory) / filename
                 if allowed(path, root, suffixes):
                     candidates.add(path)
-    # Verification subfolders hold installed executables and app databases: never recurse.
-    candidates.update(path for path in (root / "其它" / "verification").glob("*")
-                      if path.name not in RELEASE_ONLY_RECORDS
-                      and allowed(path, root, {".md", ".json", ".txt", ".png"}))
+    # Distribute reproducible tasks, scripts and licensed source, separate from live runs or student responses.
+    evaluation = root / "其它/evaluation/v04"
+    candidates.update(evaluation / name for name in ("README.md", "sources.json", "sources.zip",
+                      "PROTOCOL.json", "COMMITMENT.json", "development.json",
+                      "sealed/holdout.json", "sealed/human_cases.json", "trial_template.html"))
+    candidates.update(evaluation.glob("*.py"))
+    evidence = root / "其它/verification"
+    candidates.update(evidence / name for name in ("0.4验收与实验说明.md", "v04-final-test-summary.txt",
+                      "v4-ui/v4-results.json", "v04-bundle-inspection.json", "v04-installer-verification.json",
+                      "v04-packaged-rag.json"))
+    candidates.update(evidence / name for name in ("0.5验收与实验说明.md", "v05-release-python-tests.txt",
+                      "v05-release-frontend-tests.txt", "v05-bundle-inspection.json", "v05-installer-verification.json",
+                      "v05-upgrade-verification.json", "v05-ui/v5-results.json",
+                      "v05-frozen-ui/frozen-browser-validation.json", "v05-supplemental-python-tests-r2.txt",
+                      "v05-final-summary.json"))
+    candidates.update(evidence / name for name in ("v051-release-python-tests.txt", "v051-release-frontend-tests.txt",
+                      "v051-bundle-inspection.json", "v051-installer-verification.json",
+                      "v051-import-verification.json", "v051-import-boundary-tests.txt",
+                      "v051-application-changes.diff"))
+    candidates.update(evidence / name for name in ("v052-release-python-tests.txt", "v052-release-frontend-tests.txt",
+                      "v052-bundle-inspection.json", "v052-installer-verification.json",
+                      "v052-inventree-import.json", "v052-build-import-verification.json",
+                      "v052-application-changes.diff"))
+    candidates.update(evidence / name for name in (
+        "v053-release-python-tests.txt", "v053-release-frontend-tests.txt",
+        "v053-bundle-inspection.json", "v053-installer-verification.json",
+        "v053-live-validation.json", "v053-application-changes.diff",
+        "v053-backend-final-copy-tests.txt", "v053-performance-ui.png"))
+    candidates.update(evidence / name for name in (
+        "v054-release-python-tests.txt", "v054-release-frontend-tests.txt",
+        "v054-bundle-inspection.json", "v054-installer-verification.json",
+        "v054-layout-validation.json", "v054-layout-workspace.jpg"))
+    candidates.update(evidence / name for name in (
+        "v055-release-python-tests.txt", "v055-release-frontend-tests.txt",
+        "v055-bundle-inspection.json", "v055-installer-verification.json",
+        "v055-layout-validation.json", "v055-layout-workspace.jpg"))
+    candidates.update(evidence / name for name in (
+        "v056-release-python-tests.txt", "v056-release-frontend-tests.txt",
+        "v056-bundle-inspection.json", "v056-installer-verification.json",
+        "v056-layout-validation.json", "v056-layout-workspace.jpg", "v056-focus-workspace.jpg"))
+    candidates.update(evidence / name for name in (
+        "v057-release-python-tests.txt", "v057-release-frontend-tests.txt",
+        "v057-bundle-inspection.json", "v057-installer-verification.json",
+        "v057-gpt-validation.json", "v057-gpt-settings.jpg", "v057-gpt-preview.jpg",
+        "v057-gpt-regression-tests.txt"))
+    candidates.update(evidence / name for name in (
+        "v058-release-python-tests.txt", "v058-release-frontend-tests.txt",
+        "v058-bundle-inspection.json", "v058-installer-verification.json",
+        "v058-editor-validation.json", "v058-editor-workspace.jpg", "v058-editor-blank.jpg",
+        "v058-job-completion-regression.txt", "v058-ui-server.py", "v058-seed-ui.py",
+        "v058-validate-editor-state.py"))
+    candidates.update(evidence / name for name in (
+        "v059-release-python-tests.txt", "v059-release-frontend-tests.txt",
+        "v059-bundle-inspection.json", "v059-installer-verification.json"))
+    candidates.update(evidence / name for name in (
+        "v0510-release-python-tests.txt", "v0510-release-frontend-tests.txt",
+        "v0510-bundle-inspection.json", "v0510-installer-verification.json",
+        "v0510-real-lab-journal.json", "v0510-journal-workspace.jpg",
+        "v0511-release-python-tests.txt", "v0511-release-frontend-tests.txt",
+        "v0511-bundle-inspection.json", "v0511-installer-verification.json", "v0511-tab-add.jpg"))
+    candidates.update(evidence / name for name in (
+        "v0512-release-python-tests.txt", "v0512-release-frontend-tests.txt",
+        "v0512-bundle-inspection.json", "v0512-installer-verification.json",
+        "v0512-code-chat.jpg", "v0512-chat-browser.json"))
     return sorted(path for path in candidates if allowed(path, root) and path.stat().st_size <= 12 * 1024 * 1024)
 
 
@@ -78,22 +141,47 @@ def write_archive(target: Path, paths: list[Path], base: Path) -> int:
     return len(paths)
 
 
-def credential_bytes() -> bytes:
-    """Read the current OS credential into memory only; never print or persist it."""
+def credential_bytes() -> tuple[bytes, ...]:
+    """Read provider credentials into memory only; never print or persist them."""
     sys.path.insert(0, str(ROOT / "后端功能"))
     from reviewdesk.storage import CredentialStore
-    key = CredentialStore().get_key()
-    if not key:
-        raise RuntimeError("无法完成精确凭据扫描：Windows 凭据管理器中没有当前应用的密钥。")
-    return key.encode("utf-8")
+    keys = [CredentialStore(target).get_key() for target in ("ReviewDesk/DeepSeek", "ReviewDesk/OpenAI")]
+    return tuple(key.encode("utf-8") for key in keys if key)
 
 
-def credential_hits(data: bytes, key: bytes) -> int:
+def generic_secret_hits(data: bytes) -> int:
+    """Count high-confidence token/key forms without returning matched values."""
+    patterns = (
+        rb"(?<![A-Za-z0-9_-])sk-(?:proj-)?[A-Za-z0-9_-]{32,200}",
+        rb"(?<![A-Za-z0-9_])(?:ghp_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9]{36,255}",
+        rb"(?<![A-Z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])",
+    )
+    # Decode UTF-16 representations too; exact known-key scanning additionally
+    # checks escaped JSON. Low-diversity dummy fixture keys are not credentials.
+    payloads = [data]
+    if b"\x00" in data:
+        payloads += [data.decode(encoding, errors="ignore").encode("utf-8")
+                     for encoding in ("utf-16-le", "utf-16-be")]
+    for payload in payloads:
+        if any(len(set(match.group())) >= 12 for pattern in patterns
+               for match in re.finditer(pattern, payload)):
+            return 1
+        if re.search(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s+[A-Za-z0-9+/=\r\n]{64,}", payload):
+            return 1
+    return 0
+
+
+def credential_hits(data: bytes, key: bytes | tuple[bytes, ...]) -> int:
     """Recognize plain UTF-8/UTF-16 and escaped JSON without reporting any value."""
-    text = key.decode("utf-8")
-    alternatives = (key, text.encode("utf-16-le"), text.encode("utf-16-be"),
-                    "".join(f"\\u{ord(character):04x}" for character in text).encode("ascii"))
-    return int(any(value in data for value in alternatives))
+    if not key:
+        return generic_secret_hits(data)
+    for value in (key,) if isinstance(key, bytes) else key:
+        text = value.decode("utf-8")
+        alternatives = (value, text.encode("utf-16-le"), text.encode("utf-16-be"),
+                        "".join(f"\\u{ord(character):04x}" for character in text).encode("ascii"))
+        if any(encoded in data for encoded in alternatives):
+            return 1
+    return generic_secret_hits(data)
 
 
 def embedded_credential_scan(executable: Path, key: bytes) -> dict:
@@ -114,7 +202,9 @@ def preflight_credential_scan(source: list[Path], portable: list[Path], executab
     paths = sorted(set(source + portable))
     raw_hits = sum(credential_hits(path.read_bytes(), key) for path in paths)
     embedded = embedded_credential_scan(executable, key)
-    result = {"credential_available": True, "files_checked": len(paths), "credential_hits": raw_hits,
+    result = {"credential_available": bool(key),
+              "scan_mode": "exact-current-key-and-high-confidence-patterns" if key else "high-confidence-patterns-no-stored-key",
+              "files_checked": len(paths), "credential_hits": raw_hits,
               **embedded, "api_called": False}
     if raw_hits or embedded["embedded_credential_hits"]:
         raise RuntimeError(f"凭据扫描拒绝打包；文件命中数={raw_hits}，内嵌模块命中数={embedded['embedded_credential_hits']}。")
@@ -139,7 +229,7 @@ def main() -> None:
     RELEASE.mkdir(parents=True, exist_ok=True)
     portable = sorted(path for path in bundle.rglob("*") if allowed(path, RUNTIME))
     scan = preflight_credential_scan(source, portable, bundle / "ReviewDeskReading.exe")
-    (OTHER / "verification" / "v02-prearchive-secret-scan.json").write_text(
+    (OTHER / "verification" / "v0512-prearchive-secret-scan.json").write_text(
         json.dumps(scan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if arguments.check_secrets:
         print(json.dumps(scan, ensure_ascii=False, indent=2))
@@ -154,11 +244,12 @@ def main() -> None:
     (RELEASE / f"{PREFIX}-SHA256SUMS.txt").write_text("\n".join(rows) + "\n", encoding="ascii")
     all_rows = [hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name
                 for path in sorted(RELEASE.glob("*")) if path.is_file() and path.suffix in {".exe", ".zip"}]
-    (RELEASE / "SHA256SUMS.txt").write_text("\n".join(all_rows) + "\n", encoding="ascii")
+    # Keep historical manifests untouched; each release has its own manifest.
     if any(hashlib.sha256((RELEASE / name).read_bytes()).hexdigest() != digest for name, digest in previous.items()):
         raise RuntimeError("An existing legacy artifact changed during packaging; release verification stopped.")
     print(json.dumps({"portable_files": portable_count, "source_files": source_count, "checksums": rows,
-                      "all_release_checksums": len(all_rows), "legacy_artifacts_preserved": len(previous),
+                      "release_files_hashed": len(all_rows), "checksum_manifest": f"{PREFIX}-SHA256SUMS.txt",
+                      "legacy_artifacts_preserved": len(previous),
                       "credential_scan": scan}, ensure_ascii=False, indent=2))
 
 

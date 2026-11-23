@@ -1,0 +1,33 @@
+{
+  "versions": {
+    "colorama": "0.4.6",
+    "iniconfig": "2.3.0",
+    "shop": "project demo",
+    "reviewdesk-import": "project import module extract"
+  },
+  "sources": {
+    "shop": {
+      "main.py": "bdb477b18a60c9bc31204866cd7227b287e01ba6b853ddb582cae52c8c784701",
+      "pricing.py": "649924658db70864240b3e600505bc171f91d746e5a8837f6466bdbcd73d1688",
+      "presentation.py": "a8a49e9168ab5272625c6536d67d219a6c28e37877146ec4d703ecf862d22cc3"
+    },
+    "reviewdesk-import": {
+      "reviewdesk/analysis.py": "88e0d6d397c0e9829b883308fc78e20087382263662a0192e936626a0ef50b3c",
+      "reviewdesk/project_sources.py": "362f374606bbc425af30c3d41ff893708057ad7ad2f8b0eae1932fa82a51bda4"
+    },
+    "colorama": {
+      "colorama/__init__.py": "c1e3d0038536d2d2a060047248b102d38eee70d5fe83ca512e9601ba21e52dbf",
+      "colorama/ansi.py": "4e8a7811e12e69074159db5e28c11c18e4de29e175f50f96a3febf0a3e643b34",
+      "colorama/ansitowin32.py": "bcf3586b73996f18dbb85c9a568d139a19b2d4567594a3160a74fba1d5e922d9",
+      "colorama/initialise.py": "fa1227cbce82957a37f62c61e624827d421ad9ffe1fdb80a4435bb82ab3e28b5",
+      "colorama/win32.py": "61038ac0c4f0b4605bb18e1d2f91d84efc1378ff70210adae4cbcf35d769c59b",
+      "colorama/winterm.py": "5c24050c78cf8ba00760d759c32d2d034d87f89878f09a7e1ef0a378b78ba775"
+    },
+    "iniconfig": {
+      "iniconfig/__init__.py": "5cbe5ea94623e26b2400ea2b6798df4408a726f2734c8f9f271a4fe317d7b5ac",
+      "iniconfig/_parse.py": "e6770197b30042268f367a51aecf45478b7a1ba0e480e52ce39f0e63fd42476f",
+      "iniconfig/_version.py": "28d1587be56d76ded9fa81f297c8e60c043da97a0234c0045e2823e814754142",
+      "iniconfig/exceptions.py": "9a2a50fda3310fd0af4af156375a135d8e10b919ca00c6757f7b027668c34d4d"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "browser": "Microsoft Edge",
+  "viewports": [
+    "1440x900",
+    "390x840"
+  ],
+  "provider_transport": "mocked locally",
+  "external_requests": 0,
+  "sent_messages": 4,
+  "code_edit_unsaved": true,
+  "followup_history": true,
+  "file_switch": true,
+  "model_switch": true,
+  "collapse_reopen": true,
+  "scratch_chat": true,
+  "mobile_dismiss": true
+}

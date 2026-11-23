@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "purpose": "0.5.0 自动构建的冻结离线候选集；不是独立真人金标，也不是未见模型效果评价。",
+  "label_author": "implementation-aware coding agent",
+  "label_status": "provisional; external independent adjudication required",
+  "cases": [
+    {
+      "id": "V05-B01-P", "task": "B01", "dimension": "robustness", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "缺记录时返回None，入口无保护直接调用字符串方法；所给接口需求要求处理缺失记录。",
+      "specification": {"text": "仓库没有司机记录时，应返回未找到状态，不能把None当司机姓名。"},
+      "files": [{"path": "dispatch/driver.py", "content": "def find_driver(table, code):\n    return table.get(code)\n\ndef display_driver(table, code):\n    name = find_driver(table, code)\n    return name.strip().title()\n"}]
+    },
+    {
+      "id": "V05-B01-N", "task": "B01", "dimension": "robustness", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "同样的可空返回被显式None分支保护，不能仅因调用链有get就报空值错误。",
+      "specification": {"text": "司机记录缺失时显示未分配；已有姓名去除两侧空格。"},
+      "files": [{"path": "dispatch/nameplate.py", "content": "def driver_name(table, code):\n    name = table.get(code)\n    if name is None:\n        return '未分配'\n    return name.strip()\n"}]
+    },
+    {
+      "id": "V05-B01-U", "task": "B01", "dimension": "robustness", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "外部目录实现和返回契约缺失，不能断言结果会是None。",
+      "specification": {},
+      "files": [{"path": "dispatch/external_name.py", "content": "from fleet_directory import resolve_driver\n\ndef badge(code):\n    return resolve_driver(code).strip()\n"}]
+    },
+    {
+      "id": "V05-B02-P", "task": "B02", "dimension": "robustness", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "审计写入失败被广泛捕获并静默忽略，随后继续成功确认；裸捕获还包含退出异常。",
+      "specification": {"text": "审计日志无法写入时必须报告失败，不得确认订单已记录。"},
+      "files": [{"path": "audit/receipt.py", "content": "def confirm_order(log, order):\n    try:\n        log.append(order)\n    except:\n        pass\n    return {'accepted': True}\n"}]
+    },
+    {
+      "id": "V05-B02-N", "task": "B02", "dimension": "robustness", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "记录特定连接失败后重新抛出，异常未被吞掉。",
+      "specification": {},
+      "files": [{"path": "audit/retry_note.py", "content": "def write_receipt(channel, logger, receipt):\n    try:\n        channel.write(receipt)\n    except ConnectionError as failure:\n        logger.error('receipt unavailable: %s', failure)\n        raise\n"}]
+    },
+    {
+      "id": "V05-B02-U", "task": "B02", "dimension": "robustness", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "广泛忽略异常的语法可见，但遥测是否强制、哪些异常允许忽略没有契约；候选应保持未知。",
+      "specification": {},
+      "files": [{"path": "telemetry/optional_ping.py", "content": "def notify_probe(probe, sample):\n    try:\n        probe.send(sample)\n    except Exception:\n        pass\n"}]
+    },
+    {
+      "id": "V05-B03-P", "task": "B03", "dimension": "robustness", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "默认累积列表跨订单修改，而需求要求每个订单只包含自己的零件。",
+      "specification": {"text": "每次组装订单只返回本次part；历史订单零件不能进入新订单。"},
+      "files": [{"path": "assembly/parts.py", "content": "def build_order(part, collected=[]):\n    collected.append(part)\n    return {'parts': collected}\n"}]
+    },
+    {
+      "id": "V05-B03-N", "task": "B03", "dimension": "robustness", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "需求明确要求进程内共享缓存；默认字典的共享是约定行为。静态仅见可变默认值仍提示将计候选筛选假阳性。",
+      "specification": {"text": "lookup_code的默认缓存必须在进程内各次调用之间共享；显式传入缓存时使用调用者提供的缓存。"},
+      "files": [{"path": "catalog/process_cache.py", "content": "def lookup_code(code, loader, memo={}):\n    \"\"\"The process-wide default cache is intentional.\"\"\"\n    if code not in memo:\n        memo[code] = loader(code)\n    return memo[code]\n"}]
+    },
+    {
+      "id": "V05-B03-U", "task": "B03", "dimension": "robustness", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "只看到读取默认映射，未给是否共享、外部别名修改等约定；不能据此认定跨调用污染。",
+      "specification": {},
+      "files": [{"path": "catalog/default_lookup.py", "content": "def local_code(code, mapping={}):\n    return mapping.get(code, 'unlisted')\n"}]
+    },
+    {
+      "id": "V05-B04-P", "task": "B04", "dimension": "robustness", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "当前函数打开文件，处理过程可能异常，正常路径close不能覆盖异常路径。",
+      "specification": {"text": "处理清单失败也必须释放当前函数创建的文件句柄。"},
+      "files": [{"path": "manifest/parse_rows.py", "content": "def parse_first_row(path):\n    stream = open(path, encoding='utf-8')\n    raw = stream.readline()\n    count = int(raw)\n    stream.close()\n    return count\n"}]
+    },
+    {
+      "id": "V05-B04-N", "task": "B04", "dimension": "robustness", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "contextlib.closing明确包裹自建句柄，异常路径也关闭；不能仅按open关键词判断泄漏。",
+      "specification": {},
+      "files": [{"path": "manifest/managed_rows.py", "content": "from contextlib import closing\n\ndef read_counter(path):\n    with closing(open(path, encoding='utf-8')) as stream:\n        return int(stream.readline())\n"}]
+    },
+    {
+      "id": "V05-B04-U", "task": "B04", "dimension": "robustness", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "传入流的所有权由外部决定，没有创建点不能要求本函数关闭。",
+      "specification": {},
+      "files": [{"path": "manifest/borrowed_rows.py", "content": "def next_counter(stream):\n    return int(stream.readline())\n"}]
+    },
+    {
+      "id": "V05-F01-P", "task": "F01", "dimension": "functionality", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "合法零件数0落入隐式None返回，与登记的所有非负输入均返回整数相违。",
+      "specification": {"text": "fee对所有非负整数件数返回整数分；0件返回0分；负数抛出ValueError。"},
+      "files": [{"path": "billing/fee.py", "content": "def fee(pieces):\n    if pieces < 0:\n        raise ValueError('negative pieces')\n    if pieces > 0:\n        return pieces * 25\n"}]
+    },
+    {
+      "id": "V05-F01-N", "task": "F01", "dimension": "functionality", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "校验分支抛出明确异常，其他分支统一返回整数，不应把异常分支误判为缺return。",
+      "specification": {"text": "费用函数对非负件数返回整数分，负数抛出ValueError。"},
+      "files": [{"path": "billing/complete_fee.py", "content": "def amount_due(pieces):\n    if pieces < 0:\n        raise ValueError('negative pieces')\n    return pieces * 25\n"}]
+    },
+    {
+      "id": "V05-F01-U", "task": "F01", "dimension": "functionality", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "命令式函数是否需要返回值没有契约；不能因成功分支无return就编造错误。",
+      "specification": {},
+      "files": [{"path": "billing/notification.py", "content": "def announce_paid(bus, receipt):\n    if receipt.paid:\n        bus.publish(receipt)\n"}]
+    },
+    {
+      "id": "V05-F02-P", "task": "F02", "dimension": "functionality", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "登记范围是闭区间[1,100]；实现允许0通过。",
+      "specification": {"text": "预约slots必须为1到100之间的整数，含两端；0必须拒绝。"},
+      "files": [{"path": "booking/quota.py", "content": "def accept_slots(slots):\n    if not isinstance(slots, int):\n        return False\n    return 0 <= slots <= 100\n"}]
+    },
+    {
+      "id": "V05-F02-N", "task": "F02", "dimension": "functionality", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "等价的拒绝式判断正确实现闭区间，且bool被排除；不能只匹配某一种表达方式。",
+      "specification": {"text": "slots必须是非bool整数，范围1到100，含两端。"},
+      "files": [{"path": "booking/validated_quota.py", "content": "def valid_reservation(slots):\n    if type(slots) is not int:\n        return False\n    if slots < 1 or slots > 100:\n        return False\n    return True\n"}]
+    },
+    {
+      "id": "V05-F02-U", "task": "F02", "dimension": "functionality", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "未提供温度单位和允许范围，转换系数不能仅凭惯例判错。",
+      "specification": {},
+      "files": [{"path": "sensors/scale.py", "content": "def scale_reading(raw):\n    return raw / 1000\n"}]
+    },
+    {
+      "id": "V05-F03-P", "task": "F03", "dimension": "functionality", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "登记要求提交才成功；代码只暂存然后返回成功，所给仓储实现的pending不持久化。",
+      "specification": {"text": "accept_job仅在commit已将任务写入持久存储后返回成功；stage只暂存，不算保存。"},
+      "files": [{"path": "jobs/acceptance.py", "content": "def accept_job(repository, job):\n    repository.stage(job)\n    return {'accepted': True}\n"}, {"path": "jobs/repository.py", "content": "class Repository:\n    def __init__(self, database):\n        self.database = database\n        self.pending = []\n\n    def stage(self, job):\n        self.pending.append(job)\n\n    def commit(self):\n        self.database.save_many(self.pending)\n        self.pending.clear()\n"}]
+    },
+    {
+      "id": "V05-F03-N", "task": "F03", "dimension": "functionality", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "提交异常没有被吞掉；成功标志只在commit返回后产生。",
+      "specification": {"text": "repository.commit返回代表持久写入成功；若它抛出异常，不得返回accepted=true。"},
+      "files": [{"path": "jobs/committed_acceptance.py", "content": "def accept_committed(repository, job):\n    repository.stage(job)\n    repository.commit()\n    return {'accepted': True}\n"}]
+    },
+    {
+      "id": "V05-F03-U", "task": "F03", "dimension": "functionality", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "外部save的事务和返回契约没有提供，不能假定已提交或未提交。",
+      "specification": {},
+      "files": [{"path": "jobs/opaque_store.py", "content": "def accept_external(store, job):\n    store.save(job)\n    return {'accepted': True}\n"}]
+    },
+    {
+      "id": "V05-F04-P", "task": "F04", "dimension": "functionality", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "非空元组断言永远为真，不能执行登记的电压条件检查。",
+      "specification": {"text": "开发态诊断必须检查电压处于[0,48]；本题只核查断言表达式，不评价生产校验策略。"},
+      "files": [{"path": "power/diagnostic.py", "content": "def check_voltage(voltage):\n    assert (0 <= voltage <= 48, 'voltage outside range')\n    return voltage\n"}]
+    },
+    {
+      "id": "V05-F04-N", "task": "F04", "dimension": "functionality", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "断言条件有合法括号，消息位于assert语法第二参数；不是元组作为条件。",
+      "specification": {},
+      "files": [{"path": "power/protected_diagnostic.py", "content": "def inspect_current(current):\n    assert (current >= 0 and current <= 12), 'current outside range'\n    return current\n"}]
+    },
+    {
+      "id": "V05-F04-U", "task": "F04", "dimension": "functionality", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "启用条件来自外部配置，没有配置值不能断定分支恒真或恒假。",
+      "specification": {},
+      "files": [{"path": "power/configured_diagnostic.py", "content": "from product_flags import DIAGNOSTICS\n\ndef inspect_bus(value):\n    if DIAGNOSTICS:\n        return validate_bus(value)\n    return value\n"}]
+    },
+    {
+      "id": "V05-E01-P", "task": "E01", "dimension": "efficiency", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "已知列表在输入循环中反复成员搜索，规模较大时是条件化候选；不主张已测加速。",
+      "specification": {"text": "catalog_ids最多十万项，incoming_ids可达百万项；只需要布尔成员关系，元素是整数。"},
+      "files": [{"path": "sync/catalog_filter.py", "content": "def filter_catalog(incoming_ids, catalog_ids):\n    available = list(catalog_ids)\n    accepted = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            accepted.append(incoming)\n    return accepted\n"}]
+    },
+    {
+      "id": "V05-E01-N", "task": "E01", "dimension": "efficiency", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "输入列表只转换一次为集合，循环内成员操作使用集合；输出依旧保留输入顺序和重复。",
+      "specification": {},
+      "files": [{"path": "sync/indexed_filter.py", "content": "def preserve_incoming_order(incoming_ids, catalog_ids):\n    available = set(catalog_ids)\n    accepted = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            accepted.append(incoming)\n    return accepted\n"}]
+    },
+    {
+      "id": "V05-E01-U", "task": "E01", "dimension": "efficiency", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "外部容器类型与规模未知，成员操作可能已经是常数期望复杂度。",
+      "specification": {},
+      "files": [{"path": "sync/generic_filter.py", "content": "def match_external(incoming_ids, available):\n    matched = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            matched.append(incoming)\n    return matched\n"}]
+    },
+    {
+      "id": "V05-E02-P", "task": "E02", "dimension": "efficiency", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "明确sqlite连接在订单循环逐条查询；只列调用次数和批量化约束，不直接声称N+1已经慢。",
+      "specification": {"text": "可一次请求大量订单状态；查询必须保留输入顺序、重复ID和同一事务可见性。"},
+      "files": [{"path": "orders/status_query.py", "content": "import sqlite3\n\ndef query_statuses(database_path, order_ids):\n    connection = sqlite3.connect(database_path)\n    try:\n        output = []\n        for order_id in order_ids:\n            output.append(connection.execute('SELECT status FROM orders WHERE id=?', (order_id,)).fetchone())\n        return output\n    finally:\n        connection.close()\n"}]
+    },
+    {
+      "id": "V05-E02-N", "task": "E02", "dimension": "efficiency", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "名称get不表示网络；所给LocalTable的实现只查字典。",
+      "specification": {},
+      "files": [{"path": "orders/local_table.py", "content": "class LocalTable:\n    def __init__(self, rows):\n        self.rows = dict(rows)\n\n    def get(self, order_id):\n        return self.rows.get(order_id)\n\ndef local_statuses(rows, order_ids):\n    table = LocalTable(rows)\n    output = []\n    for order_id in order_ids:\n        output.append(table.get(order_id))\n    return output\n"}]
+    },
+    {
+      "id": "V05-E02-U", "task": "E02", "dimension": "efficiency", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "客户端是否走网络、缓存或批量请求的实现缺失，不能由方法名推断每轮I/O。",
+      "specification": {},
+      "files": [{"path": "orders/opaque_client.py", "content": "def collect_statuses(client, order_ids):\n    output = []\n    for order_id in order_ids:\n        output.append(client.query_status(order_id))\n    return output\n"}]
+    },
+    {
+      "id": "V05-E03-P", "task": "E03", "dimension": "efficiency", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "固定整数容器在循环中重复排序、未见别名修改或自定义比较；保留空循环与异常时机边界。",
+      "specification": {"text": "本题weights元素为整数且整个批次期间不变；batch_size非负。"},
+      "files": [{"path": "ranking/repeated_weights.py", "content": "def last_ranking(batch_size):\n    weights = [9, 2, 8, 4, 3]\n    ranked = None\n    for batch in range(batch_size):\n        ranked = sorted(weights)\n    return ranked\n"}]
+    },
+    {
+      "id": "V05-E03-N", "task": "E03", "dimension": "efficiency", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "循环通过别名修改同一列表，排序结果每轮可不同；不能按表达式不引用循环变量就外提。",
+      "specification": {},
+      "files": [{"path": "ranking/changing_weights.py", "content": "def update_rankings(batch_size):\n    weights = [9, 2, 8]\n    alias = weights\n    ranked = None\n    for batch in range(batch_size):\n        alias[0] = batch\n        ranked = sorted(weights)\n    return ranked\n"}]
+    },
+    {
+      "id": "V05-E03-U", "task": "E03", "dimension": "efficiency", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "容器类型、元素比较副作用与并发别名均未给定，重复文本不能证明循环不变性。",
+      "specification": {},
+      "files": [{"path": "ranking/external_weights.py", "content": "def external_rankings(weights, batch_size):\n    ranked = None\n    for batch in range(batch_size):\n        ranked = sorted(weights)\n    return ranked\n"}]
+    },
+    {
+      "id": "V05-E04-P", "task": "E04", "dimension": "efficiency", "kind": "positive", "expected_candidate": true,
+      "expectation_basis": "需求允许大日志且只统计行数，整量读取会按文件大小分配内容；候选尚未运行性能实验。",
+      "specification": {"text": "日志文件可达数GB，只需统计记录行数，允许逐行扫描。"},
+      "files": [{"path": "logs/full_materialization.py", "content": "def count_records(path):\n    with open(path, encoding='utf-8') as log:\n        rows = log.readlines()\n    return len(rows)\n"}]
+    },
+    {
+      "id": "V05-E04-N", "task": "E04", "dimension": "efficiency", "kind": "hard_negative", "expected_candidate": false,
+      "expectation_basis": "读取额外一个字节用于限制8KiB载荷，峰值已受限；不能把带大小参数的读取当无限整量读取。",
+      "specification": {"text": "载荷最多8192字节，过大必须拒绝；下游需要完整的小载荷。"},
+      "files": [{"path": "logs/bounded_payload.py", "content": "def load_small_payload(path):\n    with open(path, 'rb') as log:\n        payload = log.read(8193)\n    if len(payload) > 8192:\n        raise ValueError('payload too large')\n    return payload\n"}]
+    },
+    {
+      "id": "V05-E04-U", "task": "E04", "dimension": "efficiency", "kind": "missing_context", "expected_candidate": null,
+      "expectation_basis": "外部reader的read方法可能返回缓存或限量块，大小/类型/所有权未提供。",
+      "specification": {},
+      "files": [{"path": "logs/opaque_reader.py", "content": "def load_from_adapter(reader):\n    payload = reader.read()\n    return payload\n"}]
+    }
+  ]
+}

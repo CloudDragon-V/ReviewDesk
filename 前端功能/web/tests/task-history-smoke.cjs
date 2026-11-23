@@ -1,5 +1,5 @@
 /* Browser regression against an isolated server; one explicit interrupted-job HTTP fixture. */
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/hq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -47,7 +47,7 @@ async function main() {
     assert.ok((await history.locator('summary').innerText()).includes('1 条失败 / 中断'))
     assert.equal(await history.locator('time').getAttribute('datetime'), fixture.updated_at)
     const text = await history.innerText()
-    assert.ok(text.includes('模型请求已提交，结果或用量尚未确认；请先核对平台账单，不会自动重试。'))
+    assert.ok(text.includes('模型请求已提交，用量待返回。账单请在平台查看。'))
     assert.ok(!text.includes('费用估算 ¥0'))
     assert.ok(!text.includes('输入 0'))
     await page.reload({ waitUntil: 'networkidle' })

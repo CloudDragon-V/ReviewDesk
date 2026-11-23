@@ -13,7 +13,7 @@ WEB = ROOT / "前端功能" / "web"
 PYTHON_RUNTIME = (
     "fastapi", "starlette", "pydantic", "pydantic_core", "annotated-types",
     "annotated-doc", "typing_extensions", "typing-inspection", "anyio", "idna",
-    "uvicorn", "click", "h11",
+    "uvicorn", "click", "h11", "ruff",
     "setuptools",
 )
 BUILD_TOOLS = ("PyInstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging",
@@ -70,14 +70,14 @@ def main() -> None:
     copy_license(python_license, DEST, "PYTHON-LICENSE.txt")
     copy_license(inno_license, DEST, "INNO-SETUP-LICENSE.txt")
     (DEST / "inventory.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    rows = ["# ReviewDesk Reading 0.2 — third-party notices", "",
+    rows = ["# ReviewDesk Reading 0.5.12 — third-party notices", "",
             "ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.",
             "Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.",
-            "This v0.2 application does not bundle PySide6 or Qt; the separate legacy v0.1 application is unchanged.", "",
+            "This application includes the Ruff executable and CodeMirror editor. It does not bundle PySide6 or Qt.", "",
             "- Python " + sys.version.split()[0] + ": PSF license and bundled third-party notices; see licenses/PYTHON-LICENSE.txt.",
             "- PyInstaller: GPL with its bootloader exception; its full installed license is included.",
             "- Inno Setup: installer compiler license in licenses/INNO-SETUP-LICENSE.txt.",
-            "- DeepSeek: optional external paid service, not a bundled model. No API key is shipped.", "",
+            "- DeepSeek and OpenAI: optional external paid services, not bundled models. No API key is shipped.", "",
             "The Vue/Markdown production dependency closure is conservatively listed even when tree shaking removes some code.",
             "The original license texts and machine-readable versions are in _internal/licenses/.", "",
             "| Component | Version | License | Role |", "| --- | --- | --- | --- |"]

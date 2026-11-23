@@ -123,7 +123,7 @@ class UnderstandingTests(unittest.TestCase):
         program = analyze("class A:\n    def first(self):\n        return self.second()\n    def second(self):\n        return 2\n    def other(self):\n        self = factory()\n        return self.second()")
         calls = [call for call in program["calls"] if call["callee"] == "self.second"]
         self.assertTrue(calls[0]["resolved"])
-        self.assertIn("重写", calls[0]["description"])
+        self.assertIn("同类方法", calls[0]["description"])
         self.assertFalse(calls[1]["resolved"])
 
     def test_bare_method_name_does_not_look_in_class_namespace(self):
@@ -163,7 +163,7 @@ class UnderstandingTests(unittest.TestCase):
         self.assertIn("为真", events[1]["condition"])
         self.assertIn("不可达", events[2]["condition"])
         self.assertIn("为假", events[3]["condition"])
-        self.assertIn("运行时", events[0]["explanation"])
+        self.assertIn("绑定", events[0]["explanation"])
 
     def test_both_branches_terminate(self):
         program = analyze("def f(flag):\n    if flag:\n        return 1\n    else:\n        raise ValueError()\n    print('unreachable')")

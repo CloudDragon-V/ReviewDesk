@@ -1,4 +1,24 @@
 import MarkdownIt from 'markdown-it'
+export { manualBundleUrl, manualPartUrl } from './v3-utils.js'
+
+/** Resolve old reports from their model ID when provider metadata is absent. */
+export function modelProvider(model = '') { return String(model).startsWith('gpt-') ? 'openai' : 'deepseek' }
+export function providerName(provider) { return provider === 'openai' ? 'GPT' : 'DeepSeek' }
+const chatMarkdown = new MarkdownIt({ html: false, linkify: false }).disable(['image', 'link', 'autolink'])
+export function renderChatReply(text) { return chatMarkdown.render(text) }
+export function reviewReportLabel(report) {
+  if (!report) return '本地检查'
+  if (report.mode === 'local') return '本地审查报告'
+  const provider = providerName(report.usage?.provider || modelProvider(report.usage?.model))
+  return `${provider} ${report.mode === 'partial' ? '部分审查结果' : '审查报告'}`
+}
+
+/** Key files contain a single credential; reading them never saves it automatically. */
+export function parseKeyFile(text) {
+  const key = String(text).replace(/^\uFEFF/, '').trim()
+  if (!key || key.length > 512 || /\s/.test(key)) throw new Error('请选择只包含一行 API Key 的文本文件。')
+  return key
+}
 
 /** Match Python physical source lines, including CR files and no phantom final line. */
 export function sourceLines(text = '') {
@@ -101,17 +121,21 @@ export function tokenizePython(line = '') {
 export function characterCount(text = '') { return [...text.replace(/\s/gu, '')].length }
 /** Unknown or local usage must never be rendered as an actual zero-token API receipt. */
 export function describeUsage(usage = {}) {
-  if (usage.actual !== true) return usage.note || '未获得 API 返回的实际用量，费用未知。'
+  if (usage.actual !== true) return usage.note || 'API 用量待返回。'
   const tokens = `API 实际用量：输入 ${usage.prompt_tokens ?? '未知'} / 输出 ${usage.completion_tokens ?? '未知'} token`
+  if (usage.estimated_cost_usd != null && (usage.provider === 'openai' || modelProvider(usage.model) === 'openai')) {
+    const budget = usage.estimated_cost_cny != null ? `；预算折合 ¥${usage.estimated_cost_cny}${usage.budget_usd_to_cny ? `（固定系数 ${usage.budget_usd_to_cny}）` : ''}` : ''
+    return `${usage.model || 'GPT'} · ${tokens}；费用估算 $${usage.estimated_cost_usd}${budget}。`
+  }
   const cost = usage.estimated_cost_cny != null ? `；费用估算 ¥${usage.estimated_cost_cny}，以平台账单为准。` : '；费用估算未知。'
   return tokens + cost
 }
 /** A persisted submission with no receipt is an unknown charge, never a free run. */
 export function describeJobUsage(job = {}) {
   if (job.usage?.actual === true) return describeUsage(job.usage)
-  if (['submitted', 'outcome_unknown'].includes(job.request_status)) return '模型请求已提交，结果或用量尚未确认；请先核对平台账单，不会自动重试。'
-  if (job.request_status === 'not_sent') return '本次尚未发送模型请求。'
-  return job.usage?.note || '未取得可核验的调用用量；不能按零费用理解。'
+  if (['submitted', 'outcome_unknown'].includes(job.request_status)) return '模型请求已提交，用量待返回。账单请在平台查看。'
+  if (job.request_status === 'not_sent') return '未发送模型请求。'
+  return job.usage?.note || '调用用量待更新。'
 }
 /** Limit each rendered page while retaining the complete report for navigation/download. */
 export function paginateManual(text = '', limit = 60000) {

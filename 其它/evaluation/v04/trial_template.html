@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>代码审查试用</title>
+<style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem}pre{overflow:auto;border:1px solid #bbb;max-height:44vh;padding:1em;background:#fafafa}pre span{display:block}mark{background:#ffdc86}button,select,input{font:inherit;padding:.35em;margin:.2em}textarea{width:95%;min-height:3em}label{display:block}#status{color:#254f70}h2{font-size:1.1rem}</style>
+<h1>代码审查意见核对</h1><p>参与编号 __PARTICIPANT__。请独自完成 8 道题，每题开始后计时。用意见及项目源码判断是否成立，并写一句理由。可用文件列表自由阅读所有源码。请勿向搭档透露题目或答案。</p><p>本包离线工作。请连续完成并在结束时下载匿名结果；中途关闭会丢失进度。</p>
+<div id="status"></div><button id="go">开始第 1 题</button><section hidden id="task"><h2 id="claim"></h2>
+<div id="links"></div><label>项目文件 <select id="files"></select></label><pre id="source"></pre>
+<label>你的判断 <select id="judgement"><option value="">请选择</option><option>成立</option><option>误报</option><option>不确定</option></select></label>
+<label>理由（指出支持或反对这条意见的代码行为） <textarea id="reason"></textarea></label>
+<button id="done">保存并结束本题</button></section><button id="download" hidden>下载试用结果</button>
+<script>
+const tasks=__TRIAL_DATA__, answers=[]; let startTime=0;
+const el=id=>document.getElementById(id);
+function display(path,line){
+  const files=tasks[answers.length].files;
+  el('files').value=path; el('source').replaceChildren();
+  files[path].split(/\r?\n/).forEach((s,i)=>{
+    const node=document.createElement('span'); node.textContent=(i+1)+'  '+s;
+    if(i+1===line){const highlight=document.createElement('mark');highlight.textContent=node.textContent;node.replaceChildren(highlight);node.id='focusLine';}
+    el('source').append(node);
+  });
+  const focus=el('focusLine');el('source').scrollTop=focus?focus.offsetTop-el('source').offsetTop-75:0;
+}
+function start(){
+  const task=tasks[answers.length];
+  el('task').hidden=false;el('go').hidden=true;
+  el('claim').textContent='请核对：'+task.opinion;
+  el('links').replaceChildren();el('files').replaceChildren();
+  Object.keys(task.files).sort().forEach(path=>el('files').add(new Option(path,path)));
+  for(const [name,pair] of [['主位置',task.primary],['关联位置',task.related]]){
+    if(!pair)continue;const b=document.createElement('button');
+    b.textContent=name+' '+pair[0]+':'+pair[1];b.onclick=()=>display(...pair);el('links').append(b);
+  }
+  el('judgement').value='';el('reason').value='';display(...task.primary);startTime=performance.now();
+}
+el('files').onchange=()=>display(el('files').value,1);
+el('go').onclick=start;
+el('done').onclick=()=>{
+ const judgement=el('judgement').value,reason=el('reason').value.trim();
+ if(!judgement||!reason){alert('请填写判断和理由');return;}
+ answers.push({code:tasks[answers.length].code,judgement,reason,seconds:Math.max(.001,(performance.now()-startTime)/1000)});
+ el('task').hidden=true;el('status').textContent='已完成 '+answers.length+' / '+tasks.length+' 题。';
+ if(answers.length===tasks.length){el('download').hidden=false;return;}
+ el('go').textContent='开始第 '+(answers.length+1)+' 题';el('go').hidden=false;
+};
+el('download').onclick=()=>{
+ const blob=new Blob([JSON.stringify({participant:'__PARTICIPANT__',answers},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download='__PARTICIPANT__-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+</script></html>

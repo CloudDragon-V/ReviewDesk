@@ -38,6 +38,10 @@ class WebWorkbenchTests(unittest.TestCase):
         self.temp.cleanup()
 
     def post(self, path, body):
+        # These v0.2 cases exercise complete long manuals and export recovery.
+        # The v0.3 default-summary contract is tested in test_integration_v3.
+        if path in {"/api/manual", "/api/manual/preview"}:
+            body = {"detail": "detailed", **body}
         return self.client.post(path, json=body, headers=self.headers)
 
     def get(self, path):
@@ -57,6 +61,20 @@ class WebWorkbenchTests(unittest.TestCase):
 
     def demo(self):
         return self.finished(self.post("/api/demo", {}))["revision_id"]
+
+    def test_fishing_save_survives_reopening_and_two_tabs_reeling_the_same_cast(self):
+        url = "/api/fishing"
+        empty = self.get(url).json()
+        self.assertEqual(empty["state"], {"biteAt": None, "records": {}, "lastCatch": None})
+        cast = self.post(url, {"revision": 0, "state": {**empty["state"], "biteAt": 1500}}).json()
+        self.assertEqual(cast["revision"], 1)
+        result = {"biteAt": None, "records": {"fish": {"count": 1, "best": 13}},
+                  "lastCatch": {"id": "fish", "size": 13}}
+        caught = self.post(url, {"revision": 1, "state": result}).json()
+        self.assertEqual(caught, {"conflict": False, "revision": 2, "state": result})
+        stale = self.post(url, {"revision": 1, "state": empty["state"]}).json()
+        self.assertEqual(stale, {**caught, "conflict": True})
+        self.assertEqual(WorkbenchStore(self.root / "data").fishing_save(), caught)
 
     def test_full_demo_read_search_manual_auto_document_download(self):
         revision = self.demo()
@@ -165,7 +183,7 @@ class WebWorkbenchTests(unittest.TestCase):
         self.app.state.workspace.session_key="test-key"
         request={"revision_id":revision,"use_ai":True}
         request["preview_id"]=self.post("/api/manual/preview",request).json()["preview_id"]
-        with patch("reviewdesk.manual.build_manual",return_value="字"*1_600_001), patch("reviewdesk.manual_ai.DeepSeekClient.complete") as paid:
+        with patch("reviewdesk.manual_scope.build_scoped_document",return_value=("字"*1_600_001, [])), patch("reviewdesk.manual_ai.DeepSeekClient.complete") as paid:
             identifier=self.post("/api/manual",request).json()["job_id"]
             deadline=time.monotonic()+10
             while time.monotonic()<deadline:

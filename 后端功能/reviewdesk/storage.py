@@ -9,6 +9,8 @@ from pathlib import Path
 import sqlite3
 
 from .models import Finding, ReviewResult, Usage
+from .quality_dimensions import (VERIFICATION_STATUSES, bounded_strings,
+                                 normalize_review_dimensions, normalize_specification)
 
 
 def app_data_dir() -> Path:
@@ -71,7 +73,7 @@ class CredentialStore:
         api = self._api()
         raw = key.strip().encode("utf-8")
         blob = (ctypes.c_ubyte * len(raw)).from_buffer_copy(raw)
-        credential = _Credential(Type=1, TargetName=self.target, UserName="DeepSeek",
+        credential = _Credential(Type=1, TargetName=self.target, UserName=self.target.rsplit('/', 1)[-1],
                                  CredentialBlobSize=len(raw), CredentialBlob=blob, Persist=2)
         try:
             if not api.CredWriteW(ctypes.byref(credential), 0):
@@ -88,12 +90,53 @@ class CredentialStore:
 
 def result_from_dict(data: dict) -> ReviewResult:
     """Restore an app-owned report with a known schema version."""
-    if data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] not in (1, 2):
         raise ValueError("此报告版本不受支持。")
     values = dict(data)
-    values["findings"] = [Finding(**item) for item in values.get("findings", [])]
-    values["usage"] = Usage(**values.get("usage", {}))
-    return ReviewResult(**values)
+    # v1 remains historically unclassified; do not infer tags from category or
+    # from today's rule map, and do not silently rewrite the stored original.
+    values["review_dimensions"] = normalize_review_dimensions(values.get("review_dimensions", []), allow_empty=True)
+    values["specification"] = normalize_specification(values.get("specification"))
+    registered = {values["specification"]["id"]} if values["specification"] else set()
+    for key in ("coverage", "git_scope"):
+        if not isinstance(values.get(key, {}), dict):
+            raise ValueError("报告元数据格式无效。")
+    findings = values.get("findings", [])
+    if not isinstance(findings, list) or len(findings) > 5000:
+        raise ValueError("报告问题列表格式或容量无效。")
+    restored = []
+    try:
+        for item in findings:
+            if not isinstance(item, dict):
+                raise ValueError("报告问题格式无效。")
+            finding = Finding(**item)
+            finding.review_dimensions = normalize_review_dimensions(finding.review_dimensions, allow_empty=True)
+            if finding.primary_dimension is not None and finding.primary_dimension not in finding.review_dimensions:
+                raise ValueError("报告主方向不在方向列表中。")
+            if finding.verification_status not in VERIFICATION_STATUSES:
+                raise ValueError("报告核查状态无效。")
+            finding.assumptions = bounded_strings(finding.assumptions)
+            finding.spec_refs = bounded_strings(finding.spec_refs, maximum=1, length=80)
+            if set(finding.spec_refs) - registered:
+                raise ValueError("报告需求引用未登记。")
+            if finding.verification_record is not None and not isinstance(finding.verification_record, dict):
+                raise ValueError("报告核查记录格式无效。")
+            if finding.verification_status in {"supported", "refuted"} and not finding.verification_record:
+                raise ValueError("已支持或已反驳的结论缺少核查记录。")
+            if not isinstance(finding.evidence_locations, list) or len(finding.evidence_locations) > 8:
+                raise ValueError("报告多位置证据格式无效。")
+            for location in finding.evidence_locations:
+                if (not isinstance(location, dict) or not isinstance(location.get("path"), str)
+                        or not isinstance(location.get("evidence"), str)
+                        or type(location.get("start_line")) is not int or type(location.get("end_line")) is not int
+                        or not 1 <= location["start_line"] <= location["end_line"]):
+                    raise ValueError("报告多位置证据格式无效。")
+            restored.append(finding)
+        values["findings"] = restored
+        values["usage"] = Usage(**values.get("usage", {}))
+        return ReviewResult(**values)
+    except (TypeError, KeyError) as exc:
+        raise ValueError("报告含未知字段或无效数据，未静默丢弃内容。") from exc
 
 
 class ReportStore:

@@ -1,22 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import { parse, compileScript } from '@vue/compiler-sfc'
 import * as Vue from 'vue'
 import * as VueSSR from 'vue/server-renderer'
-import * as utils from '../src/utils.js'
-
-// Compile the actual SFC templates, so field-name regressions cannot hide in fixtures.
-function component(name, ssr = true) {
-  const { descriptor } = parse(fs.readFileSync(new URL(`../src/components/${name}.vue`, import.meta.url), 'utf8'))
-  let source = compileScript(descriptor, { id: name, inlineTemplate: ssr, templateOptions: { ssr } }).content
-  source = source.replace(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g, (_, bindings, module) => {
-    const target = ({ vue: 'Vue', 'vue/server-renderer': 'VueSSR', '../utils.js': 'utils' })[module]
-    assert.ok(target, `unsupported test import: ${module}`)
-    return `const {${bindings.replace(/\s+as\s+/g, ':')}} = ${target}`
-  }).replace('export default', 'return')
-  return new Function('Vue', 'VueSSR', 'utils', source)(Vue, VueSSR, utils)
-}
+import { component } from './load-component.js'
 
 test('finding card renders the real backend evidence and recommendation contract safely', async () => {
   const finding = { path: 'calc.py', start_line: 3, end_line: 3, severity: 'medium', title: '空输入除零', evidence: 'return total / len(numbers) # <script>', recommendation: '先检查空列表并抛出 ValueError。' }
@@ -61,7 +47,7 @@ test('task history displays durable interruption, timestamp, error and unknown b
   assert.ok(html.includes('已中断'))
   assert.ok(html.includes('datetime="2026-09-29T08:00:00Z"'))
   assert.ok(html.includes('请先核对平台用量 &lt;script&gt;'))
-  assert.ok(html.includes('请先核对平台账单，不会自动重试'))
+  assert.ok(html.includes('模型请求已提交，用量待返回。账单请在平台查看。'))
   assert.ok(!html.includes('费用估算 ¥0'))
 })
 

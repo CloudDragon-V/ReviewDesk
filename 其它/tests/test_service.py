@@ -39,6 +39,24 @@ class ValidationTests(unittest.TestCase):
         accepted, _ = validate_findings({"findings": [self.valid]}, self.analysis, self.context)
         self.assertFalse(accepted)
 
+    def test_secondary_citation_must_match_sent_lines_in_its_own_file(self):
+        self.analysis.files.append(SourceFile("caller.py", "run(user_input)\nrun(other_input)\n"))
+        self.context.included_spans["caller.py"] = [(1, 1)]
+        citation = {"path": "caller.py", "start_line": 1, "end_line": 1, "evidence": "run(user_input)"}
+        candidate = self.valid | {"related_evidence": citation, "condition": "传入未验证的输入时"}
+        found, warnings = validate_findings({"findings": [candidate]}, self.analysis, self.context)
+        self.assertEqual(found[0].related_evidence, citation)
+        self.assertEqual(found[0].condition, candidate["condition"])
+        self.assertFalse(warnings)
+        for change in ({"path": "unknown.py"}, {"evidence": "run(other_input)"},
+                       {"start_line": 2, "end_line": 2, "evidence": "run(other_input)"}):
+            with self.subTest(change=change):
+                item = candidate | {"related_evidence": citation | change}
+                found, warnings = validate_findings({"findings": [item]}, self.analysis, self.context)
+                self.assertIsNone(found[0].related_evidence)
+                self.assertEqual(found[0].evidence, self.valid["evidence"])
+                self.assertIn("第二处证据", warnings[0])
+
     def test_secret_redaction(self):
         text = 'api_key = "' + 'sk-' + 'x' * 32 + '"\npassword = "something-private"'
         self.assertNotIn("something-private", scrub(text))

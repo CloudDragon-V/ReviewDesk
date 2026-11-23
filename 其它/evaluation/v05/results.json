@@ -1,0 +1,2650 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-11-06T14:43:51.259315+00:00",
+  "finished_at": "2026-11-06T14:43:51.438025+00:00",
+  "freeze_manifest_sha256": "ce0632da9090c3a595cef3e3095117abbd92a531b0e123ac4c019f486380270f",
+  "frozen_at": "2026-11-06T14:43:38.193932+00:00",
+  "inputs_sha256": {
+    "其它/evaluation/v05/cases.json": "a2b948b0054fb25ed76c436defa160fe624706477ff4ecb9f01f7467c47cca38",
+    "其它/scripts/evaluate_v05.py": "e8da617dd0aa99c82d4652500ba4c2dcc0f2d4de4f5f6fa113b72420464f5758",
+    "后端功能/reviewdesk/models.py": "a24c19f9826df87f9085b8c10564438cfd691160dab24311390435237573ff9f",
+    "后端功能/reviewdesk/analysis.py": "750490d0993b13f651e1fcb6ef5aa588c41a8f19a205957eb7e6f678e1970e57",
+    "后端功能/reviewdesk/context.py": "890f6919df8b8a997dbb60d72e01b8602d5ba6037d19c283e03f11ff24230347",
+    "后端功能/reviewdesk/quality_dimensions.py": "ca0c9987de438eae173352e40a95d414a21b65143334b7b278320060a2bda4a0",
+    "后端功能/reviewdesk/quality_rules.py": "7860cc2e3793c49228150d5116b6798a11022bed125799b3d28fee13fd6605cd",
+    "后端功能/reviewdesk/service.py": "8ecf4888b78f9d4b562c94d4ae93a5aea1cfce7c2662eda874b190a5064c15ec",
+    "后端功能/reviewdesk/storage.py": "c2ad49dfba4da6e66b8b59d5d100b2d5e0fe2f0efbca41836b9c36c245f391cd",
+    "后端功能/reviewdesk/api.py": "c2b9b464a965a0fbef4e3e2eef6877d4577bb2ffd79cb9f2b674c958c4e84e24"
+  },
+  "label_status": "provisional; external independent adjudication required",
+  "api_calls": 0,
+  "cost_cny": "0",
+  "model_executed": false,
+  "reviewed_source_executed": false,
+  "environment": {
+    "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "D:\\基于大模型的代码审查辅助工具设计与实现\\其它\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16
+  },
+  "protocol": {
+    "repeats_per_case": 5,
+    "warmup_runs": 0,
+    "ruff_executed": false,
+    "timing_clock": "time.perf_counter_ns",
+    "timing_scope": "analyze_sources + local ReviewService.review",
+    "timing_excludes": [
+      "interpreter startup",
+      "module imports",
+      "fixture loading",
+      "result serialization"
+    ],
+    "candidate_scoring": "仅对本地支持任务的正例/困难负例计候选筛选混淆矩阵；未知题和模型未运行任务不计真假。",
+    "unknown_verification": "源码定位和静态候选均不提升为实测通过；未知题出现条件化候选不自动算误报。"
+  },
+  "total": {
+    "cases_n": 36,
+    "kind_denominators": {
+      "positive": 12,
+      "hard_negative": 12,
+      "missing_context": 12
+    },
+    "locally_supported_cases_n": 24,
+    "not_locally_covered_cases_n": 12,
+    "scored_known_label_cases_n": 16,
+    "positive_denominator": 8,
+    "negative_denominator": 8,
+    "candidate_true_positive": 8,
+    "candidate_false_positive": 1,
+    "candidate_false_negative": 0,
+    "candidate_true_negative": 7,
+    "provisional_candidate_precision": 0.8888888888888888,
+    "provisional_candidate_recall": 1.0,
+    "oracle_unknown_cases_n": 12,
+    "unknown_cases_with_candidate_n": 2,
+    "unverified_target_findings_n": 12,
+    "model_run_cases_n": 0,
+    "false_positive_case_ids": [
+      "V05-B03-N"
+    ],
+    "missed_case_ids": []
+  },
+  "by_dimension": {
+    "robustness": {
+      "cases_n": 12,
+      "kind_denominators": {
+        "positive": 4,
+        "hard_negative": 4,
+        "missing_context": 4
+      },
+      "locally_supported_cases_n": 9,
+      "not_locally_covered_cases_n": 3,
+      "scored_known_label_cases_n": 6,
+      "positive_denominator": 3,
+      "negative_denominator": 3,
+      "candidate_true_positive": 3,
+      "candidate_false_positive": 1,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 2,
+      "provisional_candidate_precision": 0.75,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 4,
+      "unknown_cases_with_candidate_n": 2,
+      "unverified_target_findings_n": 7,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [
+        "V05-B03-N"
+      ],
+      "missed_case_ids": []
+    },
+    "functionality": {
+      "cases_n": 12,
+      "kind_denominators": {
+        "positive": 4,
+        "hard_negative": 4,
+        "missing_context": 4
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 9,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 4,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "efficiency": {
+      "cases_n": 12,
+      "kind_denominators": {
+        "positive": 4,
+        "hard_negative": 4,
+        "missing_context": 4
+      },
+      "locally_supported_cases_n": 12,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 8,
+      "positive_denominator": 4,
+      "negative_denominator": 4,
+      "candidate_true_positive": 4,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 4,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 4,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 4,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    }
+  },
+  "by_task": {
+    "B01": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 0,
+      "not_locally_covered_cases_n": 3,
+      "scored_known_label_cases_n": 0,
+      "positive_denominator": 0,
+      "negative_denominator": 0,
+      "candidate_true_positive": 0,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 0,
+      "provisional_candidate_precision": null,
+      "provisional_candidate_recall": null,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 0,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "B02": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 1,
+      "unverified_target_findings_n": 3,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "B03": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 1,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 0,
+      "provisional_candidate_precision": 0.5,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 1,
+      "unverified_target_findings_n": 3,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [
+        "V05-B03-N"
+      ],
+      "missed_case_ids": []
+    },
+    "B04": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "F01": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 0,
+      "not_locally_covered_cases_n": 3,
+      "scored_known_label_cases_n": 0,
+      "positive_denominator": 0,
+      "negative_denominator": 0,
+      "candidate_true_positive": 0,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 0,
+      "provisional_candidate_precision": null,
+      "provisional_candidate_recall": null,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 0,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "F02": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 0,
+      "not_locally_covered_cases_n": 3,
+      "scored_known_label_cases_n": 0,
+      "positive_denominator": 0,
+      "negative_denominator": 0,
+      "candidate_true_positive": 0,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 0,
+      "provisional_candidate_precision": null,
+      "provisional_candidate_recall": null,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 0,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "F03": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 0,
+      "not_locally_covered_cases_n": 3,
+      "scored_known_label_cases_n": 0,
+      "positive_denominator": 0,
+      "negative_denominator": 0,
+      "candidate_true_positive": 0,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 0,
+      "provisional_candidate_precision": null,
+      "provisional_candidate_recall": null,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 0,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "F04": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "E01": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "E02": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "E03": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    },
+    "E04": {
+      "cases_n": 3,
+      "kind_denominators": {
+        "positive": 1,
+        "hard_negative": 1,
+        "missing_context": 1
+      },
+      "locally_supported_cases_n": 3,
+      "not_locally_covered_cases_n": 0,
+      "scored_known_label_cases_n": 2,
+      "positive_denominator": 1,
+      "negative_denominator": 1,
+      "candidate_true_positive": 1,
+      "candidate_false_positive": 0,
+      "candidate_false_negative": 0,
+      "candidate_true_negative": 1,
+      "provisional_candidate_precision": 1.0,
+      "provisional_candidate_recall": 1.0,
+      "oracle_unknown_cases_n": 1,
+      "unknown_cases_with_candidate_n": 0,
+      "unverified_target_findings_n": 1,
+      "model_run_cases_n": 0,
+      "false_positive_case_ids": [],
+      "missed_case_ids": []
+    }
+  },
+  "performance": {
+    "reviewdesk_only": true,
+    "cases_n": 36,
+    "files_n": 37,
+    "input_utf8_bytes": 5452,
+    "input_lines": 193,
+    "sum_of_case_duration_per_repeat_ms": [
+      37.9973,
+      34.2318,
+      33.2758,
+      32.3578,
+      31.7975
+    ],
+    "total_duration_ms_summary": {
+      "n": 5,
+      "min": 31.7975,
+      "median": 33.2758,
+      "max": 37.9973,
+      "stdev": 2.4536370173683
+    }
+  },
+  "limitations": [
+    "标签和样例由了解实现的同一代理本轮自动构建；需要外部人员独立裁决，不能称独立真人或盲测。",
+    "完整场景新建且与既有测试文件分开，但共享同类Python语义模式；冻结不能消除作者对实现的了解。",
+    "每任务仅正例、困难负例、缺上下文各1题，样本很小；不代表真实项目准确率或完整缺陷覆盖率。",
+    "B01/F01/F02/F03没有本地规则，本轮模型未运行；未将其缺失候选伪装成正确、漏报或已覆盖。",
+    "候选筛选标签不是确认缺陷金标；带反证条件的提示也可能被暂定负例计为筛选假阳性，应人工复核。",
+    "本轮未执行目标源码、未调用Ruff、未请求模型；费用0来自实际零API请求，不是未知账单按0填。",
+    "耗时只测当前主机上ReviewDesk静态流水线，包含重复样本原始值；不能解释为受审项目加速。",
+    "样本不包含真实并发、真实性能测量或业务系统运行，不能证明功能/异常/效率三方向全部通过。"
+  ],
+  "cases": [
+    {
+      "id": "V05-B01-P",
+      "task": "B01",
+      "dimension": "robustness",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "缺记录时返回None，入口无保护直接调用字符串方法；所给接口需求要求处理缺失记录。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "dispatch/driver.py": "4d899b6a78fc271777d63b53ef2c0fd967449b47f3bcffc2f53edec4eae46ec0"
+      },
+      "specification": {
+        "text": "仓库没有司机记录时，应返回未找到状态，不能把None当司机姓名。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-4f23e0ce298ee22d",
+        "sha256": "4f23e0ce298ee22db8d4a841e7fa617a7dcce86fb951361120efd8d07d8188a3"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 159,
+      "input_lines": 6,
+      "duration_ns": [
+        2388500,
+        941000,
+        781400,
+        718700,
+        649900
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6499,
+        "median": 0.7814,
+        "max": 2.3885,
+        "stdev": 0.73056739251078
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B01-N",
+      "task": "B01",
+      "dimension": "robustness",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "同样的可空返回被显式None分支保护，不能仅因调用链有get就报空值错误。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "dispatch/nameplate.py": "68ed2e19031751f75e45c15d31b3a8f1053272beba921acedd4144ce56ed88a5"
+      },
+      "specification": {
+        "text": "司机记录缺失时显示未分配；已有姓名去除两侧空格。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-4a2d4c6d8078a161",
+        "sha256": "4a2d4c6d8078a161ef9b8c1fe9b45942c80f5d7cc94cb07d45efac0d97bd30fd"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 129,
+      "input_lines": 5,
+      "duration_ns": [
+        625700,
+        824000,
+        1066200,
+        1100400,
+        1005400
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6257,
+        "median": 1.0054,
+        "max": 1.1004,
+        "stdev": 0.1980820991407351
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B01-U",
+      "task": "B01",
+      "dimension": "robustness",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "外部目录实现和返回契约缺失，不能断言结果会是None。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "dispatch/external_name.py": "1aeb4cc172c152820d1af0c5effc286ec600a3d092794c018df035c67aa41420"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 101,
+      "input_lines": 4,
+      "duration_ns": [
+        626400,
+        688000,
+        871200,
+        499300,
+        429700
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4297,
+        "median": 0.6264,
+        "max": 0.8712,
+        "stdev": 0.1721237548974574
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B02-P",
+      "task": "B02",
+      "dimension": "robustness",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "审计写入失败被广泛捕获并静默忽略，随后继续成功确认；裸捕获还包含退出异常。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY003",
+        "PY004"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY003",
+        "PY004"
+      ],
+      "target_unverified_findings_n": 2,
+      "all_findings": [
+        {
+          "path": "audit/receipt.py",
+          "start_line": 4,
+          "end_line": 5,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "裸 except 捕获所有异常",
+          "evidence": "    except:\n        pass",
+          "recommendation": "明确捕获预期异常类型；裸 except 也会拦截 KeyboardInterrupt 和 SystemExit。",
+          "source": "static",
+          "rule_id": "PY003",
+          "confidence": 0.95,
+          "status": "new",
+          "condition": "当所标记语句在对应控制路径执行时；实际业务影响仍需核查。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        },
+        {
+          "path": "audit/receipt.py",
+          "start_line": 4,
+          "end_line": 5,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "异常被静默吞掉",
+          "evidence": "    except:\n        pass",
+          "recommendation": "为预期失败添加明确处理、记录或重新抛出；若忽略是设计要求，缩小捕获范围并说明原因。",
+          "source": "static",
+          "rule_id": "PY004",
+          "confidence": 0.9,
+          "status": "new",
+          "condition": "匹配异常发生且后续流程依赖该操作成功时；有意忽略应由具体异常类型和约定支持。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "audit/receipt.py": "fd2b4c04cc12f2ebd16267a6d543706d4eddc365d239b9ffa18bcb2909919103"
+      },
+      "specification": {
+        "text": "审计日志无法写入时必须报告失败，不得确认订单已记录。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-1328e51f91c53ca6",
+        "sha256": "1328e51f91c53ca6c686c541b4882ecdf90f44c8935a10150005d39f7aac4247"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 121,
+      "input_lines": 6,
+      "duration_ns": [
+        889300,
+        744700,
+        720800,
+        752700,
+        625900
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6259,
+        "median": 0.7447,
+        "max": 0.8893,
+        "stdev": 0.0943904232430388
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B02-N",
+      "task": "B02",
+      "dimension": "robustness",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "记录特定连接失败后重新抛出，异常未被吞掉。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY003",
+        "PY004"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "audit/retry_note.py": "f7ab0ca55a320becf8587d7d6c7dbe071e3d237a9c5322b382e7e15f5fec46dd"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 195,
+      "input_lines": 6,
+      "duration_ns": [
+        840500,
+        838700,
+        561700,
+        518200,
+        535600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.5182,
+        "median": 0.5617,
+        "max": 0.8405,
+        "stdev": 0.1656455643837166
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B02-U",
+      "task": "B02",
+      "dimension": "robustness",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "广泛忽略异常的语法可见，但遥测是否强制、哪些异常允许忽略没有契约；候选应保持未知。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY003",
+        "PY004"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY004"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "telemetry/optional_ping.py",
+          "start_line": 4,
+          "end_line": 5,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "异常被静默吞掉",
+          "evidence": "    except Exception:\n        pass",
+          "recommendation": "为预期失败添加明确处理、记录或重新抛出；若忽略是设计要求，缩小捕获范围并说明原因。",
+          "source": "static",
+          "rule_id": "PY004",
+          "confidence": 0.9,
+          "status": "new",
+          "condition": "匹配异常发生且后续流程依赖该操作成功时；有意忽略应由具体异常类型和约定支持。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "telemetry/optional_ping.py": "fdfe387acd099bd5521af559b9e14e6c81564fa2b451393fcd28ecc5bb171422"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 104,
+      "input_lines": 5,
+      "duration_ns": [
+        640600,
+        740700,
+        939200,
+        1027300,
+        915500
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6406,
+        "median": 0.9155,
+        "max": 1.0273,
+        "stdev": 0.15767185227554098
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B03-P",
+      "task": "B03",
+      "dimension": "robustness",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "默认累积列表跨订单修改，而需求要求每个订单只包含自己的零件。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY002"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY002"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "assembly/parts.py",
+          "start_line": 1,
+          "end_line": 1,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "可变对象作为默认参数",
+          "evidence": "def build_order(part, collected=[]):",
+          "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+          "source": "static",
+          "rule_id": "PY002",
+          "confidence": 0.95,
+          "status": "new",
+          "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "assembly/parts.py": "5ff7c9a52d3dafe59a992ca0176844886e4ac8a9a0b96b4195c0e5d518062759"
+      },
+      "specification": {
+        "text": "每次组装订单只返回本次part；历史订单零件不能进入新订单。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-f6ed7b88de5a1e69",
+        "sha256": "f6ed7b88de5a1e6935ba7951e7be5314ce529505872452a06fe2bcf0478a2c5e"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 96,
+      "input_lines": 3,
+      "duration_ns": [
+        1102200,
+        940600,
+        949000,
+        996500,
+        903500
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.9035,
+        "median": 0.949,
+        "max": 1.1022,
+        "stdev": 0.07674185950314213
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B03-N",
+      "task": "B03",
+      "dimension": "robustness",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "需求明确要求进程内共享缓存；默认字典的共享是约定行为。静态仅见可变默认值仍提示将计候选筛选假阳性。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY002"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY002"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "catalog/process_cache.py",
+          "start_line": 1,
+          "end_line": 1,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "可变对象作为默认参数",
+          "evidence": "def lookup_code(code, loader, memo={}):",
+          "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+          "source": "static",
+          "rule_id": "PY002",
+          "confidence": 0.95,
+          "status": "new",
+          "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "catalog/process_cache.py": "678ca8f9c52134d784cf496a0a19b2c08f0489a94ec01e7f6a117050bab5871a"
+      },
+      "specification": {
+        "text": "lookup_code的默认缓存必须在进程内各次调用之间共享；显式传入缓存时使用调用者提供的缓存。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-b35da3fd0160920d",
+        "sha256": "b35da3fd0160920da4bb09196c056ab5a5003bdb75a8afa4d81231f228cbd20c"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 178,
+      "input_lines": 5,
+      "duration_ns": [
+        972400,
+        764400,
+        846900,
+        1035700,
+        1442700
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.7644,
+        "median": 0.9724,
+        "max": 1.4427,
+        "stdev": 0.2627713968452427
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B03-U",
+      "task": "B03",
+      "dimension": "robustness",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "只看到读取默认映射，未给是否共享、外部别名修改等约定；不能据此认定跨调用污染。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY002"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY002"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "catalog/default_lookup.py",
+          "start_line": 1,
+          "end_line": 1,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "可变对象作为默认参数",
+          "evidence": "def local_code(code, mapping={}):",
+          "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+          "source": "static",
+          "rule_id": "PY002",
+          "confidence": 0.95,
+          "status": "new",
+          "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "catalog/default_lookup.py": "316910efdfb1ca3bdd7690c2d119f7e81e630f9798e92081d34f8b75562545e6"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 75,
+      "input_lines": 2,
+      "duration_ns": [
+        881700,
+        473000,
+        423900,
+        416600,
+        408500
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4085,
+        "median": 0.4239,
+        "max": 0.8817,
+        "stdev": 0.2033421820478968
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B04-P",
+      "task": "B04",
+      "dimension": "robustness",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "当前函数打开文件，处理过程可能异常，正常路径close不能覆盖异常路径。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_B04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "QV5_B04"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "manifest/parse_rows.py",
+          "start_line": 2,
+          "end_line": 2,
+          "category": "correctness",
+          "severity": "medium",
+          "title": "文件句柄缺少可见的异常清理保障",
+          "evidence": "    stream = open(path, encoding='utf-8')",
+          "recommendation": "优先用with或覆盖异常路径的finally清理；若所有权由调用者接管，应记录约定。当前仅检查局部可见清理，未运行故障场景。",
+          "source": "static",
+          "rule_id": "QV5_B04",
+          "confidence": 0.7,
+          "status": "new",
+          "condition": "open成功后、正常close之前的操作抛出异常，且本函数拥有该句柄时。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "robustness"
+          ],
+          "primary_dimension": "robustness",
+          "verification_status": "inconclusive",
+          "assumptions": [
+            "文件句柄由当前函数负责关闭，未发现已知所有权转移。"
+          ],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "manifest/parse_rows.py": "f8f4d1509b7f27b91814294b0b69ed3b1857910a020ac6f4bc2b2b3920c32ea8"
+      },
+      "specification": {
+        "text": "处理清单失败也必须释放当前函数创建的文件句柄。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-911e4a6aa60e4023",
+        "sha256": "911e4a6aa60e4023aa577b4b2f1816f0bd2ca33f9f4ee18d15f337b4f8ca585b"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 154,
+      "input_lines": 6,
+      "duration_ns": [
+        795100,
+        960900,
+        805200,
+        1186200,
+        1711500
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.7951,
+        "median": 0.9609,
+        "max": 1.7115,
+        "stdev": 0.38086897615846843
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B04-N",
+      "task": "B04",
+      "dimension": "robustness",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "contextlib.closing明确包裹自建句柄，异常路径也关闭；不能仅按open关键词判断泄漏。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_B04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "manifest/managed_rows.py": "931f7e0c2fc8fd5c6390af8228944eb3715ac9ca9fdfe7a2fe1b9c08a7e4061d"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 152,
+      "input_lines": 5,
+      "duration_ns": [
+        1694800,
+        1344800,
+        1265200,
+        974500,
+        662700
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6627,
+        "median": 1.2652,
+        "max": 1.6948,
+        "stdev": 0.39016466395613025
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-B04-U",
+      "task": "B04",
+      "dimension": "robustness",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "传入流的所有权由外部决定，没有创建点不能要求本函数关闭。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_B04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "manifest/borrowed_rows.py": "1ca91afbc80b70b1ba8a3b9997e49170d328fadb30aee120181115ad59a75733"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 60,
+      "input_lines": 2,
+      "duration_ns": [
+        599600,
+        575000,
+        691800,
+        611600,
+        456400
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4564,
+        "median": 0.5996,
+        "max": 0.6918,
+        "stdev": 0.08506945397732374
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F01-P",
+      "task": "F01",
+      "dimension": "functionality",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "合法零件数0落入隐式None返回，与登记的所有非负输入均返回整数相违。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "billing/fee.py": "6d97af986638e9c3f154d76af4f708988f89d41097fb84408ac5083d053511cb"
+      },
+      "specification": {
+        "text": "fee对所有非负整数件数返回整数分；0件返回0分；负数抛出ValueError。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-ef4f38bdeaac24a7",
+        "sha256": "ef4f38bdeaac24a73ab0670909cb827e017061f71773194cfc1f535e57e5d566"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 126,
+      "input_lines": 5,
+      "duration_ns": [
+        974600,
+        878100,
+        984600,
+        1283000,
+        1005600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.8781,
+        "median": 0.9846,
+        "max": 1.283,
+        "stdev": 0.15222690957908852
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F01-N",
+      "task": "F01",
+      "dimension": "functionality",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "校验分支抛出明确异常，其他分支统一返回整数，不应把异常分支误判为缺return。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "billing/complete_fee.py": "7f986d6fec5093459ed411f3a8ccf9ea27e94d2272291a6b57124d2b14fa4fec"
+      },
+      "specification": {
+        "text": "费用函数对非负件数返回整数分，负数抛出ValueError。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-397346494005c506",
+        "sha256": "397346494005c5063243f3d88ea2d976e04712a65cb2dba493f480dfce2a412e"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 110,
+      "input_lines": 4,
+      "duration_ns": [
+        860000,
+        714400,
+        500000,
+        674700,
+        990500
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.5,
+        "median": 0.7144,
+        "max": 0.9905,
+        "stdev": 0.18665212830289402
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F01-U",
+      "task": "F01",
+      "dimension": "functionality",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "命令式函数是否需要返回值没有契约；不能因成功分支无return就编造错误。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "billing/notification.py": "7421e52de80ce0b382434506b5162d13bbbd8d20cda021013a58574a0aa36604"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 83,
+      "input_lines": 3,
+      "duration_ns": [
+        759300,
+        945400,
+        792600,
+        444700,
+        383600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.3836,
+        "median": 0.7593,
+        "max": 0.9454,
+        "stdev": 0.2405807494376888
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F02-P",
+      "task": "F02",
+      "dimension": "functionality",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "登记范围是闭区间[1,100]；实现允许0通过。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "booking/quota.py": "46b28b6a3d2d607a6073efbc6e83d6d5ed88a8a5416811a264b3d84ca99c3a98"
+      },
+      "specification": {
+        "text": "预约slots必须为1到100之间的整数，含两端；0必须拒绝。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-f6e32ad4a002a788",
+        "sha256": "f6e32ad4a002a788492c8a7218a8c196ef054e6b78591cb86a34d560327c7f21"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 110,
+      "input_lines": 4,
+      "duration_ns": [
+        586800,
+        1168700,
+        1258300,
+        1083700,
+        982300
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.5868,
+        "median": 1.0837,
+        "max": 1.2583,
+        "stdev": 0.26074805464279116
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F02-N",
+      "task": "F02",
+      "dimension": "functionality",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "等价的拒绝式判断正确实现闭区间，且bool被排除；不能只匹配某一种表达方式。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "booking/validated_quota.py": "4895fb7078df2876a32027047422493e9d38d454cab6385cf686750e61e4a8c5"
+      },
+      "specification": {
+        "text": "slots必须是非bool整数，范围1到100，含两端。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-b42c2580806abb6e",
+        "sha256": "b42c2580806abb6e2fea78469181654fb0e10d0b7d3a1671877915c9997a34c9"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 152,
+      "input_lines": 6,
+      "duration_ns": [
+        1623900,
+        1574100,
+        1377000,
+        1209400,
+        1361600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.2094,
+        "median": 1.377,
+        "max": 1.6239,
+        "stdev": 0.1691971778724456
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F02-U",
+      "task": "F02",
+      "dimension": "functionality",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "未提供温度单位和允许范围，转换系数不能仅凭惯例判错。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "sensors/scale.py": "0fd60b24dae42f149369a42d20b28ed40c530237ac98e4348ed54e2b97c79f27"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 46,
+      "input_lines": 2,
+      "duration_ns": [
+        658900,
+        494700,
+        491700,
+        456400,
+        444800
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4448,
+        "median": 0.4917,
+        "max": 0.6589,
+        "stdev": 0.08640274879886638
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F03-P",
+      "task": "F03",
+      "dimension": "functionality",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "登记要求提交才成功；代码只暂存然后返回成功，所给仓储实现的pending不持久化。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "jobs/acceptance.py": "ff38fccc80ca5f0d5af0cef0fbbdec518c4872762c4b1bc97d45465cf620c1f5",
+        "jobs/repository.py": "718532892fd305dacde9d86a92aa22d2c25c79c7ce63597e3843c9171f36f91c"
+      },
+      "specification": {
+        "text": "accept_job仅在commit已将任务写入持久存储后返回成功；stage只暂存，不算保存。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-d9ff6cc3df18420a",
+        "sha256": "d9ff6cc3df18420aa92d083cbe509528efb129d1a496503f8c4c218136e4dac9"
+      },
+      "input_files_n": 2,
+      "input_utf8_bytes": 358,
+      "input_lines": 14,
+      "duration_ns": [
+        1315200,
+        1635400,
+        1563700,
+        1227400,
+        1345600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.2274,
+        "median": 1.3456,
+        "max": 1.6354,
+        "stdev": 0.17365753078977025
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F03-N",
+      "task": "F03",
+      "dimension": "functionality",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "提交异常没有被吞掉；成功标志只在commit返回后产生。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "jobs/committed_acceptance.py": "03bf0858cf0da245e17a3215ead43fb0deccc28fe492729fb6420fb4bac425da"
+      },
+      "specification": {
+        "text": "repository.commit返回代表持久写入成功；若它抛出异常，不得返回accepted=true。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-eb39671eace87a86",
+        "sha256": "eb39671eace87a862aaccf0095c89d7cc87367302a1a37b1f06b255c7cf6ae43"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 119,
+      "input_lines": 4,
+      "duration_ns": [
+        933600,
+        839000,
+        927100,
+        923100,
+        875600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.839,
+        "median": 0.9231,
+        "max": 0.9336,
+        "stdev": 0.040965924864452906
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F03-U",
+      "task": "F03",
+      "dimension": "functionality",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "外部save的事务和返回契约没有提供，不能假定已提交或未提交。",
+      "local_supported": false,
+      "local_support_rules": [],
+      "coverage_status": "not_covered",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "jobs/opaque_store.py": "6b8bdd3b3d032f10c8626ad08029e62d641a9307e0067500025bb901865b61fc"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 83,
+      "input_lines": 3,
+      "duration_ns": [
+        641800,
+        566700,
+        462400,
+        421400,
+        376300
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.3763,
+        "median": 0.4624,
+        "max": 0.6418,
+        "stdev": 0.10868802601942866
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F04-P",
+      "task": "F04",
+      "dimension": "functionality",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "非空元组断言永远为真，不能执行登记的电压条件检查。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY008",
+        "PY010",
+        "PY012"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "PY010"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "power/diagnostic.py",
+          "start_line": 2,
+          "end_line": 2,
+          "category": "correctness",
+          "severity": "high",
+          "title": "非空元组使断言恒为真",
+          "evidence": "    assert (0 <= voltage <= 48, 'voltage outside range')",
+          "recommendation": "assert (condition, message) 检查的是非空元组；改为 assert condition, message。",
+          "source": "static",
+          "rule_id": "PY010",
+          "confidence": 0.95,
+          "status": "new",
+          "condition": "当所标记语句在对应控制路径执行时；实际业务影响仍需核查。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "functionality"
+          ],
+          "primary_dimension": "functionality",
+          "verification_status": "unverified",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "power/diagnostic.py": "5312b50cec6a1c7d018ed35b370e7a17e33a16b0a57492a0033649e09ea29154"
+      },
+      "specification": {
+        "text": "开发态诊断必须检查电压处于[0,48]；本题只核查断言表达式，不评价生产校验策略。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-6610959b7412ac12",
+        "sha256": "6610959b7412ac12c274afb6211fff3f0cbfa9181c3ba45ee393c58cacd754b1"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 104,
+      "input_lines": 3,
+      "duration_ns": [
+        683100,
+        832000,
+        779100,
+        538400,
+        518300
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.5183,
+        "median": 0.6831,
+        "max": 0.832,
+        "stdev": 0.14022277632396243
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F04-N",
+      "task": "F04",
+      "dimension": "functionality",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "断言条件有合法括号，消息位于assert语法第二参数；不是元组作为条件。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY008",
+        "PY010",
+        "PY012"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "power/protected_diagnostic.py": "ec7743e919f084afe1e8784548d433474bec584879c33848e93779ac6bcf09a2"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 118,
+      "input_lines": 3,
+      "duration_ns": [
+        461200,
+        815300,
+        767200,
+        608500,
+        484600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4612,
+        "median": 0.6085,
+        "max": 0.8153,
+        "stdev": 0.1606408509688616
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-F04-U",
+      "task": "F04",
+      "dimension": "functionality",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "启用条件来自外部配置，没有配置值不能断定分支恒真或恒假。",
+      "local_supported": true,
+      "local_support_rules": [
+        "PY008",
+        "PY010",
+        "PY012"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "power/configured_diagnostic.py": "7e0bf56ab4ba8824ec65a15b4aa5b67389ed91214601f768aecd21dc3ab3208a"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 135,
+      "input_lines": 6,
+      "duration_ns": [
+        504000,
+        483000,
+        436800,
+        461600,
+        572800
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.4368,
+        "median": 0.483,
+        "max": 0.5728,
+        "stdev": 0.051778837375900964
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E01-P",
+      "task": "E01",
+      "dimension": "efficiency",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "已知列表在输入循环中反复成员搜索，规模较大时是条件化候选；不主张已测加速。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E01"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "QV5_E01"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "sync/catalog_filter.py",
+          "start_line": 5,
+          "end_line": 5,
+          "category": "optimization",
+          "severity": "low",
+          "title": "循环中重复线性成员查找",
+          "evidence": "        if incoming in available:",
+          "recommendation": "按真实输入规模比较list与set；转换前核对元素可哈希性、顺序、重复值及容器更新。小列表可保持现状；这是静态效率疑点，尚无性能实测。",
+          "source": "static",
+          "rule_id": "QV5_E01",
+          "confidence": 0.7,
+          "status": "new",
+          "condition": "循环执行n次、目标列表长度m且经常扫描较多元素时，最坏可能进行n×m次比较。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "efficiency"
+          ],
+          "primary_dimension": "efficiency",
+          "verification_status": "inconclusive",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": [
+            {
+              "path": "sync/catalog_filter.py",
+              "start_line": 4,
+              "end_line": 4,
+              "role": "trigger",
+              "evidence": "    for incoming in incoming_ids:"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "sync/catalog_filter.py": "672f1645b18541da1a1de4658f20fc152775efb1aaaae260f72c8c4d2a6fedf2"
+      },
+      "specification": {
+        "text": "catalog_ids最多十万项，incoming_ids可达百万项；只需要布尔成员关系，元素是整数。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-c5b161654b779be1",
+        "sha256": "c5b161654b779be19a88e825100ad4a6a338a0eed80fdb600c6a32f1e951a040"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 225,
+      "input_lines": 7,
+      "duration_ns": [
+        1637700,
+        1510700,
+        1178100,
+        947600,
+        1402900
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.9476,
+        "median": 1.4029,
+        "max": 1.6377,
+        "stdev": 0.2746833449628863
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E01-N",
+      "task": "E01",
+      "dimension": "efficiency",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "输入列表只转换一次为集合，循环内成员操作使用集合；输出依旧保留输入顺序和重复。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E01"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "sync/indexed_filter.py": "dcd96d2155366f1781a3a5f194dd6e40c9c5b9add0e5a0008cfb20786c3bb6ee"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 233,
+      "input_lines": 7,
+      "duration_ns": [
+        1302100,
+        1147300,
+        817500,
+        712900,
+        1199900
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.7129,
+        "median": 1.1473,
+        "max": 1.3021,
+        "stdev": 0.25602536593079994
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E01-U",
+      "task": "E01",
+      "dimension": "efficiency",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "外部容器类型与规模未知，成员操作可能已经是常数期望复杂度。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E01"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "sync/generic_filter.py": "d6fd96f45058a1a7108a692f25332c8c8b5318d9af763595a895d8e6d9c50c13"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 186,
+      "input_lines": 6,
+      "duration_ns": [
+        1261000,
+        787900,
+        985300,
+        638300,
+        518800
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.5188,
+        "median": 0.7879,
+        "max": 1.261,
+        "stdev": 0.29364293453103885
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E02-P",
+      "task": "E02",
+      "dimension": "efficiency",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "明确sqlite连接在订单循环逐条查询；只列调用次数和批量化约束，不直接声称N+1已经慢。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E02"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "QV5_E02"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "orders/status_query.py",
+          "start_line": 8,
+          "end_line": 8,
+          "category": "optimization",
+          "severity": "low",
+          "title": "循环中的重复外部或文件访问候选",
+          "evidence": "            output.append(connection.execute('SELECT status FROM orders WHERE id=?', (order_id,)).fetchone())",
+          "recommendation": "先记录请求/查询次数，再评估批处理或缓存；保留事务边界、写入副作用、实时性及返回顺序。逐条交互若为业务要求应保留，未测量前不声称加速。",
+          "source": "static",
+          "rule_id": "QV5_E02",
+          "confidence": 0.7,
+          "status": "new",
+          "condition": "循环执行n次且每次到达调用点时，会产生对应调用；真实I/O次数取决于驱动、缓冲及事务。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "efficiency"
+          ],
+          "primary_dimension": "efficiency",
+          "verification_status": "inconclusive",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": [
+            {
+              "path": "orders/status_query.py",
+              "start_line": 7,
+              "end_line": 7,
+              "role": "trigger",
+              "evidence": "        for order_id in order_ids:"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "orders/status_query.py": "19ffe22e112d3046c4a664cd006d184bfce0b60d6dfc633cc3fe13e140969565"
+      },
+      "specification": {
+        "text": "可一次请求大量订单状态；查询必须保留输入顺序、重复ID和同一事务可见性。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-c585b54daea97daf",
+        "sha256": "c585b54daea97daf9e71c5dbacd8cd6af3509e7f4eef5d8d144b39139370b378"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 346,
+      "input_lines": 11,
+      "duration_ns": [
+        1866200,
+        1827300,
+        1389700,
+        1580800,
+        1679600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.3897,
+        "median": 1.6796,
+        "max": 1.8662,
+        "stdev": 0.19355001162490282
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E02-N",
+      "task": "E02",
+      "dimension": "efficiency",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "名称get不表示网络；所给LocalTable的实现只查字典。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E02"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "orders/local_table.py": "26a1dcc2363a65903e7c17d34e02539bc6e5d683141c052b93b0ef999ec2003e"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 323,
+      "input_lines": 13,
+      "duration_ns": [
+        1678900,
+        1890500,
+        1648200,
+        1708900,
+        1771200
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.6482,
+        "median": 1.7089,
+        "max": 1.8905,
+        "stdev": 0.09585182836023524
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E02-U",
+      "task": "E02",
+      "dimension": "efficiency",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "客户端是否走网络、缓存或批量请求的实现缺失，不能由方法名推断每轮I/O。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E02"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "orders/opaque_client.py": "f6cb857689d9ef7bc95a12e7433f55c601019fd5256fafbd19b9a0040abd1049"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 159,
+      "input_lines": 5,
+      "duration_ns": [
+        3245400,
+        1124600,
+        1352700,
+        1724100,
+        990600
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.9906,
+        "median": 1.3527,
+        "max": 3.2454,
+        "stdev": 0.9141948681763643
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E03-P",
+      "task": "E03",
+      "dimension": "efficiency",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "固定整数容器在循环中重复排序、未见别名修改或自定义比较；保留空循环与异常时机边界。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E03"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "QV5_E03"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "ranking/repeated_weights.py",
+          "start_line": 5,
+          "end_line": 5,
+          "category": "optimization",
+          "severity": "low",
+          "title": "循环中重复处理未见变化的容器",
+          "evidence": "        ranked = sorted(weights)",
+          "recommendation": "核对元素运算/比较、别名和异常时机，再考虑仅计算一次；外提可能改变空循环行为。当前为局部静态候选，不移动代码，也不承诺收益。",
+          "source": "static",
+          "rule_id": "QV5_E03",
+          "confidence": 0.7,
+          "status": "new",
+          "condition": "循环重复执行且该容器及元素在期间不变、运算无自定义副作用时。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "efficiency"
+          ],
+          "primary_dimension": "efficiency",
+          "verification_status": "inconclusive",
+          "assumptions": [
+            "容器元素没有自定义比较/算术副作用，外部别名未并发修改。"
+          ],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": [
+            {
+              "path": "ranking/repeated_weights.py",
+              "start_line": 4,
+              "end_line": 4,
+              "role": "trigger",
+              "evidence": "    for batch in range(batch_size):"
+            }
+          ]
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "ranking/repeated_weights.py": "aef80308f6b7fac02bbbcb1f57db7a8984f8b3ce19eafe1ae9a1695f38828c04"
+      },
+      "specification": {
+        "text": "本题weights元素为整数且整个批次期间不变；batch_size非负。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-81654a8003e9020e",
+        "sha256": "81654a8003e9020e11dac8b69bc47a01ae4ddd9804bca16e94fdd078a55f3437"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 165,
+      "input_lines": 6,
+      "duration_ns": [
+        887400,
+        762400,
+        830800,
+        1373400,
+        1165200
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.7624,
+        "median": 0.8874,
+        "max": 1.3734,
+        "stdev": 0.2571021353470251
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E03-N",
+      "task": "E03",
+      "dimension": "efficiency",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "循环通过别名修改同一列表，排序结果每轮可不同；不能按表达式不引用循环变量就外提。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E03"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "ranking/changing_weights.py": "34bf78cd03e15490f7ad1c6625533a82348e24ccef2db6d97ec7fb8f2311b647"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 207,
+      "input_lines": 8,
+      "duration_ns": [
+        1112300,
+        1392500,
+        1405200,
+        1352300,
+        1225000
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.1123,
+        "median": 1.3523,
+        "max": 1.4052,
+        "stdev": 0.1256807582726966
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E03-U",
+      "task": "E03",
+      "dimension": "efficiency",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "容器类型、元素比较副作用与并发别名均未给定，重复文本不能证明循环不变性。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E03"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "ranking/external_weights.py": "15d86cea82e4f77dab0878cf08cd61b97cc035814a9b927e4072d2de9ba1274e"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 149,
+      "input_lines": 5,
+      "duration_ns": [
+        628100,
+        970700,
+        932600,
+        975800,
+        683300
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6281,
+        "median": 0.9326,
+        "max": 0.9758,
+        "stdev": 0.16847651171602526
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E04-P",
+      "task": "E04",
+      "dimension": "efficiency",
+      "kind": "positive",
+      "expected_candidate": true,
+      "expectation_basis": "需求允许大日志且只统计行数，整量读取会按文件大小分配内容；候选尚未运行性能实验。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": true,
+      "target_rule_ids": [
+        "QV5_E04"
+      ],
+      "target_unverified_findings_n": 1,
+      "all_findings": [
+        {
+          "path": "logs/full_materialization.py",
+          "start_line": 3,
+          "end_line": 3,
+          "category": "optimization",
+          "severity": "low",
+          "title": "文件内容整量载入内存",
+          "evidence": "        rows = log.readlines()",
+          "recommendation": "先核对是否需要随机访问或多次遍历，再评估分块/流式处理；保持编码、异常与句柄生命周期。小文件或确需完整内容时保持现状，尚无峰值内存实测。",
+          "source": "static",
+          "rule_id": "QV5_E04",
+          "confidence": 0.7,
+          "status": "new",
+          "condition": "输入文件可能很大且下游允许逐块或逐行处理时，整量读取可能增加峰值内存。",
+          "related_evidence": null,
+          "judgment_note": "",
+          "review_dimensions": [
+            "efficiency"
+          ],
+          "primary_dimension": "efficiency",
+          "verification_status": "inconclusive",
+          "assumptions": [],
+          "spec_refs": [],
+          "verification_record": null,
+          "evidence_locations": []
+        }
+      ],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "logs/full_materialization.py": "e969e6c5482b94ad400a1e79d3178d057bc9cd9b1099fed877b4d2225037362f"
+      },
+      "specification": {
+        "text": "日志文件可达数GB，只需统计记录行数，允许逐行扫描。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-3cee956c981401a0",
+        "sha256": "3cee956c981401a0534d455cb92730a6c6f4e8284578c0f21c99b9c008692cb4"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 123,
+      "input_lines": 4,
+      "duration_ns": [
+        1031000,
+        1069800,
+        1234000,
+        1120400,
+        1058200
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 1.031,
+        "median": 1.0698,
+        "max": 1.234,
+        "stdev": 0.08024420228278178
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E04-N",
+      "task": "E04",
+      "dimension": "efficiency",
+      "kind": "hard_negative",
+      "expected_candidate": false,
+      "expectation_basis": "读取额外一个字节用于限制8KiB载荷，峰值已受限；不能把带大小参数的读取当无限整量读取。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "logs/bounded_payload.py": "d8e8d8be4c2d7aff3b990da9e0de3ca326c7cc954090f6dae3e977b776e3e51d"
+      },
+      "specification": {
+        "text": "载荷最多8192字节，过大必须拒绝；下游需要完整的小载荷。",
+        "title": "",
+        "source": "user_requirement",
+        "version": "",
+        "confirmed_by": "",
+        "id": "spec-92695f7ac6a0f2ed",
+        "sha256": "92695f7ac6a0f2edbe37437f6d68972efd9ba1116534f847a3c84263abb00a3d"
+      },
+      "input_files_n": 1,
+      "input_utf8_bytes": 190,
+      "input_lines": 6,
+      "duration_ns": [
+        871700,
+        656700,
+        960900,
+        785500,
+        734900
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.6567,
+        "median": 0.7855,
+        "max": 0.9609,
+        "stdev": 0.11831529064326388
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    },
+    {
+      "id": "V05-E04-U",
+      "task": "E04",
+      "dimension": "efficiency",
+      "kind": "missing_context",
+      "expected_candidate": null,
+      "expectation_basis": "外部reader的read方法可能返回缓存或限量块，大小/类型/所有权未提供。",
+      "local_supported": true,
+      "local_support_rules": [
+        "QV5_E04"
+      ],
+      "coverage_status": "static_partial",
+      "target_candidate_found": false,
+      "target_rule_ids": [],
+      "target_unverified_findings_n": 0,
+      "all_findings": [],
+      "limitations": [
+        "关系图来自 Python AST：仅显示可静态定位的项目内定义、导入和调用；不推断动态导入、反射、实例类型或运行时分派，源码不会被执行。",
+        "离线仅运行部分静态规则；B01/F01/F02/F03需模型辅助及人工核查，未调用时明确未覆盖。"
+      ],
+      "source_hashes": {
+        "logs/opaque_reader.py": "7d3852e61b71b659d540540c5da3650fa430a7c520fd22e682f55ff49ba09d02"
+      },
+      "specification": {},
+      "input_files_n": 1,
+      "input_utf8_bytes": 78,
+      "input_lines": 3,
+      "duration_ns": [
+        416300,
+        308800,
+        277800,
+        267800,
+        279000
+      ],
+      "duration_ms_summary": {
+        "n": 5,
+        "min": 0.2678,
+        "median": 0.279,
+        "max": 0.4163,
+        "stdev": 0.061399902280052536
+      },
+      "model_executed": false,
+      "reviewed_source_executed": false,
+      "api_calls": 0,
+      "cost_cny": "0"
+    }
+  ]
+}

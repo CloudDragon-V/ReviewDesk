@@ -132,10 +132,7 @@ def build_context(analysis: Analysis, budget: int = 6000, strategy: str = "depen
         raise ValueError("budget 必须是 0 到 1000000 的整数")
     if strategy not in {"dependency", "truncate"}:
         raise ValueError("strategy 必须是 dependency 或 truncate")
-    notes = [
-        "token 数为 UTF-8 字节数的保守预算代理，不是模型精确 tokenizer，也不是 API 实际账单用量。",
-        "自动脱敏仅识别常见凭据格式和敏感字段赋值；发送前仍需检查上下文预览。",
-    ]
+    notes = []
     ordered = sorted(analysis.files, key=lambda source: source.path) if strategy == "truncate" else _dependency_order(analysis, focus_paths)
     if budget < estimate_tokens(_PREAMBLE):
         return Context("", 0, {}, notes + ["预算不足以容纳上下文说明；未包含源码。"], strategy)
@@ -203,8 +200,6 @@ def build_context(analysis: Analysis, budget: int = 6000, strategy: str = "depen
     included = sum(len(value) for value in selected.values())
     available = sum(len(value) for value in lines.values())
     if included < available:
-        notes.append(f"预算内包含 {included}/{available} 行、{len(selected)}/{len(ordered)} 个文件；未包含部分不应作为审查结论的依据。")
-    else:
-        notes.append(f"已包含全部 {included} 行、{len(selected)} 个非空文件。")
+        notes.append(f"上下文预算内包含 {included}/{available} 行、{len(selected)}/{len(ordered)} 个文件，其余源码未发送。")
     return Context(text, estimate_tokens(text),
                    {path: _intervals(values) for path, values in selected.items()}, notes, strategy)

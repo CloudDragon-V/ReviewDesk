@@ -68,9 +68,10 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(result.text, "")
         self.assertEqual(result.included_spans, {})
 
-    def test_multilingual_estimate_is_conservative_and_explained(self):
+    def test_multilingual_estimate_and_concrete_processing_notes(self):
         self.assertEqual(estimate_tokens("代码 x"), len("代码 x".encode("utf-8")))
-        self.assertTrue(any("不是 API" in value for value in build_context(self.analysis).limitations))
+        self.assertEqual(build_context(self.analysis).limitations, [])
+        self.assertTrue(any("未包含源码" in value for value in build_context(self.analysis, 0).limitations))
 
     def test_unicode_separator_does_not_invent_python_lines(self):
         code = "text = 'a\u2028b'\nx = 1 / 0\n"

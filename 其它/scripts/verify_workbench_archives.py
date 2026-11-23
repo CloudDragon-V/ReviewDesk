@@ -1,13 +1,19 @@
 """Validate final ZIPs, scan credentials, then run the safely extracted portable app."""
 
+import base64
 import hashlib
+import io
 import json
 import marshal
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import time
 import types
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+import urllib.request
 import uuid
 import zipfile
 from datetime import datetime, timezone
@@ -54,20 +60,76 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
             required = {
                 "前端功能/workbench.py", "前端功能/启动软件.cmd", "前端功能/启动经典版.cmd",
                 "前端功能/web/package.json", "前端功能/web/package-lock.json", "前端功能/web/src/App.vue",
+                "前端功能/web/src/fishing.js", "前端功能/web/src/relic-stamps.js", "前端功能/web/src/components/PixelFishing.vue",
+                "前端功能/web/src/components/FishingPond.vue", "前端功能/web/src/components/CatchSprite.vue",
+                "前端功能/web/src/components/pixel-fishing.css", "前端功能/web/tests/fishing-release-smoke.cjs",
+                "前端功能/web/tests/fishing.test.js",
+                "其它/需求规则目录/0.4.1像素钓鱼.md",
                 "前端功能/web/dist/index.html", "后端功能/reviewdesk/web_api.py", "后端功能/reviewdesk/knowledge.py",
-                "后端功能/reviewdesk/manual.py", "其它/README.md", "其它/scripts/build_workbench.ps1",
-                "其它/requirements-v02-lock.txt", "其它/verification/v0.2验收报告.md",
+                "后端功能/reviewdesk/manual.py", "其它/README.md", "README.md", "其它/scripts/build_workbench.ps1",
+                "后端功能/reviewdesk/ruff_adapter.py", "后端功能/reviewdesk/review_workflow.py",
+                "后端功能/reviewdesk/providers.py", "后端功能/reviewdesk/openai_api.py",
+                "后端功能/reviewdesk/editor_workflow.py", "后端功能/reviewdesk/windows_trash.py", "其它/tests/test_editor_workflow.py",
+                "前端功能/web/src/components/ProjectFileMenu.vue",
+                "前端功能/web/src/components/CodeEditor.vue", "其它/requirements-v058-lock.txt",
+                "其它/需求规则目录/0.5.8代码编辑工作区.md",
+                "其它/需求规则目录/0.5.9GPT模型更新.md", "其它/requirements-v059-lock.txt",
+                "其它/需求规则目录/0.5.10审查日记.md", "其它/requirements-v0510-lock.txt",
+                "其它/需求规则目录/0.5.11面板与文件标签.md", "其它/requirements-v0511-lock.txt",
+                "其它/需求规则目录/0.5.12编辑器AI对话.md", "其它/requirements-v0512-lock.txt",
+                "后端功能/reviewdesk/editor_chat.py", "其它/tests/test_editor_chat.py",
+                "前端功能/web/src/components/CodeChatPanel.vue", "前端功能/web/tests/code-chat.test.js",
+                "后端功能/reviewdesk/review_journal.py", "其它/tests/test_review_journal.py",
+                "后端功能/reviewdesk/lab_evidence.py", "其它/tests/test_lab_evidence.py",
+                "前端功能/web/src/components/ReviewJournal.vue", "前端功能/web/tests/review-journal.test.js",
+                "其它/tests/test_gpt_review.py",
+                "后端功能/reviewdesk/project_sources.py", "其它/requirements-v05-lock.txt", "其它/requirements-v051-lock.txt", "其它/requirements-v052-lock.txt", "其它/requirements-v053-lock.txt", "其它/requirements-v054-lock.txt", "其它/requirements-v055-lock.txt", "其它/requirements-v056-lock.txt", "其它/requirements-v057-lock.txt",
+                "后端功能/reviewdesk/quality_dimensions.py", "后端功能/reviewdesk/production_store.py",
+                "后端功能/reviewdesk/production_workflow.py", "后端功能/reviewdesk/git_review.py",
+                "后端功能/reviewdesk/benchmark_comparison.py", "其它/tests/test_benchmark_v5.py",
+                "前端功能/web/src/components/ProductionPanel.vue", "其它/tests/test_workflow_v5.py",
+                "其它/需求规则目录/0.5开发与验收清单.md",
+                "其它/需求规则目录/0.5.1导入范围升级.md", "其它/tests/test_import_limit_v051.py",
+                "其它/需求规则目录/0.5.2业务目录导入修复.md", "其它/tests/test_build_package_import.py",
+                "其它/需求规则目录/0.5.3简洁工作流.md",
+                "其它/需求规则目录/0.5.4工作区布局.md",
+                "其它/需求规则目录/0.5.5Codex风格工作区.md",
+                "其它/需求规则目录/0.5.6渐进展开工作区.md", "其它/需求规则目录/0.5.7GPT审查.md",
+                "前端功能/web/src/components/WorkspaceExplorer.vue",
+                "前端功能/web/src/components/WorkbenchIcon.vue",
+                "前端功能/web/src/workbench-layout.css", "前端功能/web/src/explorer-utils.js",
+                "前端功能/web/tests/build-package-import.test.js",
+                "其它/tests/v052_packaged_build_import.py", "前端功能/web/tests/v052-build-import-smoke.cjs",
+                "其它/需求规则目录/0.5使用与开发说明.md", "其它/evaluation/v05/cases.json",
+                "其它/evaluation/v05/freeze_manifest.json", "其它/evaluation/v05/results.json",
+                "其它/scripts/evaluate_v05.py",
+                "其它/requirements-classic.txt", "其它/requirements-dev.txt",
                 "其它/packaging/reviewdesk-workbench.iss", "其它/licenses-workbench/inventory.json",
+                "其它/evaluation/v04/sources.zip", "其它/evaluation/v04/sources.json",
+                "其它/evaluation/v04/bench.py", "其它/evaluation/v04/trials.py", "其它/evaluation/v04/test_v04.py",
+                "其它/evaluation/v04/trial_template.html", "其它/evaluation/v04/README.md", "后端功能/reviewdesk/query_rewrite.py",
+                "其它/evaluation/v04/COMMITMENT.json", "其它/evaluation/v04/PROTOCOL.json",
+                "其它/evaluation/v04/development.json",
             }
-            if {PurePosixPath(name).parts[0] for name in names} != {"前端功能", "后端功能", "其它"}:
-                raise RuntimeError("Source archive must have exactly the three project folders.")
+            # Internal research checkouts also package their frozen answer key.
+            holdout = "其它/evaluation/v04/sealed/holdout.json"
+            if (ROOT / holdout).is_file():
+                required.add(holdout)
+            with zipfile.ZipFile(io.BytesIO(archive.read("其它/evaluation/v04/sources.zip"))) as samples:
+                if samples.testzip() or not {"colorama/LICENSE.txt", "iniconfig/LICENSE.txt"}.issubset(samples.namelist()):
+                    raise RuntimeError("Frozen experiment sample licenses are missing or corrupted.")
+                if any(credential_hits(samples.read(item), key) for item in samples.infolist()):
+                    raise RuntimeError("Frozen experiment sample archive contains a credential.")
+            if {PurePosixPath(name).parts[0] for name in names} - {"README.md", ".gitignore"} != {"前端功能", "后端功能", "其它"}:
+                raise RuntimeError("Source archive must have the three project folders and root metadata only.")
             if not any(name.startswith("其它/示例说明书/") and name.endswith(".md") for name in names):
                 raise RuntimeError("Source archive is missing the example manual.")
             asset_prefix = "前端功能/web/dist/assets/"
         else:
             required = {"ReviewDeskReading/ReviewDeskReading.exe", "ReviewDeskReading/README.md",
                         "ReviewDeskReading/_internal/python314.dll", "ReviewDeskReading/_internal/web/index.html",
-                        "ReviewDeskReading/_internal/licenses/inventory.json"}
+                        "ReviewDeskReading/_internal/licenses/inventory.json",
+                        "ReviewDeskReading/_internal/tools/ruff.exe"}
             asset_prefix = "ReviewDeskReading/_internal/web/assets/"
         if not required.issubset(names):
             raise RuntimeError("Archive is missing a required application/source component.")
@@ -79,9 +141,10 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
 
 
 def verify_checksums() -> int:
-    """Check both release-wide and v0.2-only manifests without changing old files."""
+    """Check the release manifest and preserved historical manifests."""
     total = 0
-    for manifest in (RELEASE / "SHA256SUMS.txt", RELEASE / f"{PREFIX}-SHA256SUMS.txt"):
+    verified_names = set()
+    for manifest in [RELEASE / "SHA256SUMS.txt", *sorted(RELEASE.glob("*-SHA256SUMS.txt"))]:
         rows = manifest.read_text(encoding="ascii").splitlines()
         seen = set()
         for row in rows:
@@ -92,10 +155,14 @@ def verify_checksums() -> int:
             if hashlib.sha256((RELEASE / name).read_bytes()).hexdigest() != digest:
                 raise RuntimeError("Release checksum mismatch.")
             total += 1
-        expected = {path.name for path in RELEASE.glob("*") if path.suffix in {".exe", ".zip"}
-                    and (manifest.name == "SHA256SUMS.txt" or path.name.startswith(PREFIX))}
-        if seen != expected:
-            raise RuntimeError("Checksum manifest does not cover all expected artifacts.")
+        if manifest.name.endswith("-SHA256SUMS.txt"):
+            prefix = manifest.name.removesuffix("-SHA256SUMS.txt")
+            expected = {p.name for p in RELEASE.glob(f"{prefix}-*") if p.suffix in {".exe", ".zip"}}
+            if seen != expected:
+                raise RuntimeError(f"Incomplete release manifest: {manifest.name}")
+        verified_names.update(seen)
+    if verified_names != {p.name for p in RELEASE.iterdir() if p.suffix in {".exe", ".zip"}}:
+        raise RuntimeError("Some release files have no checksum entry.")
     return total
 
 
@@ -128,17 +195,232 @@ def compare_packaged_sources(executable: Path, source_archive: Path) -> dict:
             "frontend_dist_files_verified": len(assets), "frontend_dist_matches_source_archive": True}
 
 
+def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict:
+    """Exercise packaged search, previews and editor APIs using disposable files."""
+    data = directory / "preview-verification"
+    proc = subprocess.Popen([str(executable), "--no-browser", "--data-dir", str(data)], env=env,
+                            cwd=directory, creationflags=subprocess.CREATE_NO_WINDOW)
+    try:
+        for _ in range(150):
+            try:
+                info = json.loads((data / "workbench-instance.json").read_text(encoding="utf-8"))
+                base = f"http://127.0.0.1:{info['port']}/api/"
+                with urllib.request.urlopen(base + "bootstrap", timeout=2) as response:
+                    bootstrap = json.load(response)
+                break
+            except (OSError, ValueError):
+                time.sleep(.2)
+        else:
+            raise RuntimeError("Packaged preview service failed to start.")
+
+        def api(path, payload=None):
+            body = json.dumps(payload).encode() if payload is not None else None
+            req = urllib.request.Request(base + path, data=body,
+                headers={"X-ReviewDesk-Token": bootstrap["token"], "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                return json.load(response)
+
+        def finish(submission):
+            for _ in range(150):
+                job = api("jobs/" + submission["job_id"])
+                if job["status"] not in {"running", "queued"}:
+                    if job["status"] != "succeeded":
+                        raise RuntimeError("Packaged editor verification job failed.")
+                    return job["result"]
+                time.sleep(.1)
+            raise TimeoutError("Packaged editor verification job timed out.")
+
+        files = [{"path": "utils.py", "content": "import functools\n\n@functools.cache\ndef load_record(key):\n    return key\n"},
+                 {"path": "use.py", "content": "from utils import load_record\n\ndef process_job(key):\n    return load_record(key)\n"},
+                 {"path": "other.py", "content": "def unrelated(x):\n    return x ** 3\n"}]
+        job_id = api("import", {"project_name": "Package verification", "files": files})["job_id"]
+        for _ in range(100):
+            job = api("jobs/" + job_id)
+            if job["status"] not in {"running", "queued"}:
+                break
+            time.sleep(.1)
+        revision = job["result"]["revision_id"]
+        query = {"query": "load_record", "groups": ["load_record", "process_job"]}
+        hits = api("knowledge/search", dict(query, revision_id=revision))["results"]
+        selected = [next(hit["id"] for hit in hits if hit["name"].endswith("." + symbol))
+                    for symbol in ("load_record", "process_job")]
+        payload = {"revision_id": revision, "budget": 2000, "evidence_selection": dict(query, unit_ids=selected)}
+        manual = api("manual/preview", payload)
+        review = api("review/preview", dict(payload, use_ruff=False))
+        question = "这个项目在哪里缓存读取结果？"
+        rewrite = api("query-rewrite/preview", {"query": question})
+        gpt_models = [item['id'] for item in bootstrap['review_models'] if item['provider'] == 'openai']
+        gpt_previews = [api("review/preview", dict(payload, use_ruff=False, model=model, max_cost_cny="5.00"))
+                        for model in gpt_models]
+        checks = {"same_source_and_evidence": manual['context'] == review['source_context']
+                  and manual['estimated_tokens'] == review['source_estimated_tokens']
+                  and all(manual[k] == review[k] for k in ('included_spans', 'evidence')),
+                  "review_metadata_in_actual_context": review['context'].endswith(review['source_context'])
+                  and 'REVIEW_DATA' in review['context'],
+                  "selected_files_only": set(review["included_spans"]) == {"use.py", "utils.py"},
+                  "decorator_in_context": "L3: @functools.cache" in review["context"],
+                  "rewrite_preview_only_question": rewrite["context"] == question,
+                  "gpt_models_available": {'gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol',
+                      'gpt-6-astra', 'gpt-5.4-mini', 'gpt-5.4'}.issubset(gpt_models),
+                  "gpt_previews_match_selected_models": [item['model'] for item in gpt_previews] == gpt_models,
+                  "gpt_preview_provider_and_price": all(item['provider'] == 'openai'
+                      and item['price_source'].startswith('https://developers.openai.com/')
+                      and item['budget_usd_to_cny'] == '7.20' for item in gpt_previews),
+                  "gpt_reasoning_budget": all(item['max_output_tokens'] == 8192 for item in gpt_previews
+                      if item['model'] in ('gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-sol', 'gpt-6-astra'))}
+
+        # A structurally invalid history role rejects the request before provider dispatch.
+        # The fixed role also distinguishes the actual chat route from a missing endpoint.
+        for provider in ("deepseek", "openai"):
+            model = next(item["id"] for item in bootstrap["review_models"] if item["provider"] == provider)
+            try:
+                api("chat", {"model": model, "path": "draft.py", "content": "value = 2",
+                             "question": " ", "history": [{"role": "invalid", "content": "fixture"}]})
+            except HTTPError as error:
+                detail = json.load(error)["detail"]
+                checks[f"offline_chat_endpoint_{provider}"] = error.code == 422 and "history.0.role" in detail
+            else:
+                raise RuntimeError("The packaged chat endpoint accepted an invalid history role.")
+
+        opened = api("editor/open", {"revision_id": revision, "path": "other.py"})
+        edited = "def unrelated(x):\n    return x ** 4\n"
+        saved = finish(api("editor/save", {"revision_id": revision, "path": "other.py", "content": edited,
+                      "expected_sha256": opened["expected_sha256"], "disk_sha256": opened.get("disk_sha256")}))
+        old = api("revisions/" + revision)
+        current = api("revisions/" + saved["revision_id"])
+        checks["editor_upload_new_revision"] = saved["revision_id"] != revision and saved["save_target"] == "workspace"
+        checks["editor_history_unchanged"] = next(s["content"] for s in old["sources"] if s["path"] == "other.py") == files[2]["content"]
+        checks["editor_saved_source"] = next(s["content"] for s in current["sources"] if s["path"] == "other.py") == edited
+        latest_preview = api("review/preview", {"revision_id": saved["revision_id"], "use_ruff": False})
+        checks["editor_review_uses_saved_content"] = "return x ** 4" in latest_preview["source_context"]
+
+        fixture = directory / "editor-local-fixture"
+        fixture.mkdir()
+        target = fixture / "stock.py"
+        original_bytes = b"# coding: utf-8\r\nstock = 12\r\n"
+        target.write_bytes(original_bytes)
+        local_revision = finish(api("import-folder", {"project_name": "Packaged editable directory", "path": str(fixture)}))["revision_id"]
+        local = api("editor/open", {"revision_id": local_revision, "path": "stock.py"})
+        local_saved = finish(api("editor/save", {"revision_id": local_revision, "path": "stock.py",
+                    "content": local["content"].replace("12", "24"), "expected_sha256": local["expected_sha256"],
+                    "disk_sha256": local["disk_sha256"]}))
+        checks["editor_local_file_saved"] = target.read_bytes() == original_bytes.replace(b"12", b"24")
+        formatted = api("editor/format", {"content": "stock={\"battery\":12}\n"})
+        checks["editor_bundled_ruff_formats"] = formatted["content"] == 'stock = {"battery": 12}\n'
+        offline_review = finish(api("review", {"revision_id": saved["revision_id"],
+                                                "use_ruff": False, "use_ai": False}))
+        evidence_summary = {"kind": "test", "status": "failed", "environment": {"purpose": "release smoke"},
+                            "source_hashes": {item["path"]: item["sha256"] for item in current["sources"]},
+                            "summary": "测试样本：来料不足", "metrics": {"run_id": "package-test"}}
+        warehouse_step = {"run_id": "package-test", "actor": "warehouse", "title": "登记来料",
+                          "detail": "收货数量小于采购数量", "status": "done", "sim_minute": 72}
+        lab_zip = io.BytesIO()
+        with zipfile.ZipFile(lab_zip, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("reviewdesk-evidence.json", json.dumps(evidence_summary))
+            archive.writestr("events.jsonl", json.dumps(warehouse_step))
+        request = urllib.request.Request(base + "lab/evidence-preview", data=lab_zip.getvalue(),
+            headers={"X-ReviewDesk-Token": bootstrap["token"], "Content-Type": "application/zip"})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            evidence_preview = json.load(response)
+        imported_evidence = api("revisions/" + saved["revision_id"] + "/evidence", evidence_preview)
+        journal_path = "projects/" + saved["project_id"] + "/journal"
+        journal = api(journal_path)
+        events = journal["events"]
+        checks["journal_import_and_edit"] = (
+            any(event["kind"] == "import" and event["revision_id"] == revision for event in events)
+            and any(event["kind"] == "edit" and event["revision_id"] == saved["revision_id"] for event in events))
+        checks["journal_saved_review"] = any(
+            event["kind"] == "review" and event["revision_id"] == saved["revision_id"]
+            and event["review_id"] == offline_review["review_id"]
+            and event["finding_count"] == offline_review["finding_count"] for event in events)
+        checks["journal_lab_evidence"] = any(
+            event["kind"] == "evidence" and event["evidence_id"] == imported_evidence["id"]
+            and event["match_status"] == "matched" and event["status"] == "failed"
+            and any(step["title"] == "登记来料" and step["actor"] == "仓管员 / 质检"
+                    and step["sim_minute"] == 72 for step in event["lab_events"])
+            for event in events)
+        checks["journal_project_scope"] = (journal["project_id"] == saved["project_id"]
+            and all(event["revision_id"] in {revision, saved["revision_id"]} for event in events))
+        first_page = api(journal_path + "?limit=1")
+        second_page = api(journal_path + "?" + urlencode({"limit": 1, "cursor": first_page["next_cursor"]}))
+        checks["journal_cursor"] = (first_page["events"] == events[:1] and second_page["events"] == events[1:2])
+        blank = finish(api(f"revisions/{saved['revision_id']}/files",
+                           {"files": [{"path": "orders.py", "content_base64": ""}]}))
+        opened_blank = api("editor/open", {"revision_id": blank["revision_id"], "path": "orders.py"})
+        checks["new_tab_file"] = (blank["project_id"] == saved["project_id"] and opened_blank["content"] == ""
+                                  and opened_blank["save_target"] == "workspace")
+        checks["journal_opens_added_file"] = any(
+            event["revision_id"] == blank["revision_id"] and event.get("path") == "orders.py"
+            and event["title"] == "添加 1 个文件" for event in api(journal_path)["events"])
+        stock_update = b"received = 8\r\n"
+        added = finish(api(f"revisions/{local_saved['revision_id']}/files", {"files": [
+            {"path": "receive.py", "content_base64": base64.b64encode(stock_update).decode("ascii")}]}))
+        opened_file = api("editor/open", {"revision_id": added["revision_id"], "path": "receive.py"})
+        checks["add_existing_file_to_folder"] = ((fixture / "receive.py").read_bytes() == stock_update
+                                                  and opened_file["save_target"] == "file"
+                                                  and added["project_id"] == local_saved["project_id"])
+
+        def snapshot_files(revision_id):
+            return {source["path"]: source["content"] for source in api(f"revisions/{revision_id}")["sources"]}
+
+        removed_blank = finish(api(f"revisions/{blank['revision_id']}/files/delete", {"path": "orders.py"}))
+        uploaded_files = snapshot_files(removed_blank["revision_id"])
+        checks["delete_uploaded_file"] = (removed_blank["project_id"] == saved["project_id"]
+                                         and "orders.py" not in uploaded_files
+                                         and uploaded_files == snapshot_files(saved["revision_id"]))
+        checks["deleted_uploaded_file_in_history"] = (
+            snapshot_files(blank["revision_id"]) == {**uploaded_files, "orders.py": opened_blank["content"]})
+
+        removed_local = finish(api(f"revisions/{added['revision_id']}/files/delete", {"path": "receive.py"}))
+        remaining_files = snapshot_files(removed_local["revision_id"])
+        checks["delete_file_from_project_directory"] = (
+            removed_local["project_id"] == local_saved["project_id"] and not (fixture / "receive.py").exists()
+            and target.read_bytes() == original_bytes.replace(b"12", b"24")
+            and "receive.py" not in remaining_files and remaining_files == snapshot_files(local_saved["revision_id"]))
+        checks["deleted_local_file_in_history"] = (
+            snapshot_files(added["revision_id"]) == {**remaining_files, "receive.py": opened_file["content"]})
+        checks["delete_creates_latest_revision"] = all(
+            [item["id"] for item in api(f"projects/{after['project_id']}/revisions")["revisions"][:2]]
+            == [after["revision_id"], before["revision_id"]]
+            for before, after in ((blank, removed_blank), (added, removed_local)))
+        checks["journal_records_removed_files"] = all(
+            any(event["kind"] == "remove" and event["title"] == "删除项目文件" and event.get("path") == name
+                and event["revision_id"] == result["revision_id"] and event["file_count"] == len(files_after)
+                for event in api(f"projects/{result['project_id']}/journal")["events"])
+            for result, name, files_after in ((removed_blank, "orders.py", uploaded_files),
+                                               (removed_local, "receive.py", remaining_files)))
+        empty_project = finish(api("import", {"project_name": "空项目文件操作", "new_project": True,
+                                              "files": [{"path": "first.py", "content": "value = 1\n"}]}))
+        emptied = finish(api(f"revisions/{empty_project['revision_id']}/files/delete", {"path": "first.py"}))
+        refilled = finish(api(f"revisions/{emptied['revision_id']}/files", {
+            "files": [{"path": "next.py", "content_base64": ""}]}))
+        checks["add_file_after_removing_last_file"] = (
+            empty_project["project_id"] == emptied["project_id"] == refilled["project_id"]
+            and snapshot_files(emptied["revision_id"]) == {}
+            and snapshot_files(refilled["revision_id"]) == {"next.py": ""})
+        if not all(checks.values()):
+            raise RuntimeError("Packaged verification failed: " + ", ".join(k for k, v in checks.items() if not v))
+        api("shutdown", {})
+        proc.wait(15)
+        return dict(checks, version=bootstrap["version"], build_id=bootstrap["build_id"],
+                    selected_files=sorted(review["included_spans"]), api_called=False, ok=True)
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(10)
+
+
 def main() -> None:
     """Run final validation only after installer, portable and source archives freeze."""
     evidence = (OTHER / "verification").resolve()
     key = credential_bytes()
     portable = RELEASE / f"{PREFIX}-Portable-win-x64.zip"
     source = RELEASE / f"{PREFIX}-Source.zip"
-    report = {"api_called": False, "credential_available": True,
+    report = {"api_called": False, "credential_available": bool(key),
               "verified_at": datetime.now(timezone.utc).isoformat(),
               "portable": inspect_zip(portable, "portable", key),
               "source": inspect_zip(source, "source", key), "checksum_entries_verified": verify_checksums()}
-    destination = (evidence / ("v02-extracted-" + uuid.uuid4().hex[:10])).resolve()
+    destination = (evidence / ("v0512-extracted-" + uuid.uuid4().hex[:10])).resolve()
     if not destination.is_relative_to(evidence) or destination.exists():
         raise RuntimeError("Unsafe or existing extraction directory.")
     destination.mkdir()
@@ -171,11 +453,17 @@ def main() -> None:
     if completed.returncode or not smoke.is_file():
         raise RuntimeError("Extracted portable application failed to run.")
     result = json.loads(smoke.read_text(encoding="utf-8"))
-    if not all(result.get(field) for field in ("ok", "frozen", "auto_exported", "download_verified", "frontend_served")) or result.get("api_called"):
+    if (not all(result.get(field) for field in ("ok", "frozen", "auto_exported", "download_verified",
+                                              "frontend_served", "review_saved", "ruff_verified", "quality_dimensions",
+                                              "specification_snapshot", "external_evidence", "verification_record",
+                                              "idempotent_submission", "review_journal"))
+            or result.get("api_called") or result.get("version") != "0.5.12"):
         raise RuntimeError("Extracted portable smoke assertions failed.")
-    report.update(extracted_run=result, extracted_path=str(destination), system_only_path=env["PATH"],
+    previews = verify_frozen_previews(executable, destination, env)
+    (evidence / "v0512-packaged-verification.json").write_text(json.dumps(previews, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report.update(extracted_run=result, packaged_previews=previews, extracted_path=str(destination), system_only_path=env["PATH"],
                   process_exit=completed.returncode, other_physical_computer_tested=False, ok=True)
-    (evidence / "v02-archive-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (evidence / "v0512-archive-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

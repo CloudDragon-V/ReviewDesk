@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-06T14:43:38.193932+00:00",
+  "case_count": 36,
+  "inputs_sha256": {
+    "其它/evaluation/v05/cases.json": "a2b948b0054fb25ed76c436defa160fe624706477ff4ecb9f01f7467c47cca38",
+    "其它/scripts/evaluate_v05.py": "e8da617dd0aa99c82d4652500ba4c2dcc0f2d4de4f5f6fa113b72420464f5758",
+    "后端功能/reviewdesk/models.py": "a24c19f9826df87f9085b8c10564438cfd691160dab24311390435237573ff9f",
+    "后端功能/reviewdesk/analysis.py": "750490d0993b13f651e1fcb6ef5aa588c41a8f19a205957eb7e6f678e1970e57",
+    "后端功能/reviewdesk/context.py": "890f6919df8b8a997dbb60d72e01b8602d5ba6037d19c283e03f11ff24230347",
+    "后端功能/reviewdesk/quality_dimensions.py": "ca0c9987de438eae173352e40a95d414a21b65143334b7b278320060a2bda4a0",
+    "后端功能/reviewdesk/quality_rules.py": "7860cc2e3793c49228150d5116b6798a11022bed125799b3d28fee13fd6605cd",
+    "后端功能/reviewdesk/service.py": "8ecf4888b78f9d4b562c94d4ae93a5aea1cfce7c2662eda874b190a5064c15ec",
+    "后端功能/reviewdesk/storage.py": "c2ad49dfba4da6e66b8b59d5d100b2d5e0fe2f0efbca41836b9c36c245f391cd",
+    "后端功能/reviewdesk/api.py": "c2b9b464a965a0fbef4e3e2eef6877d4577bb2ffd79cb9f2b674c958c4e84e24"
+  },
+  "execution_before_freeze": false,
+  "label_status": "provisional; external independent adjudication required",
+  "scope": "新建完整场景与既有单元测试分开；同一代理知道实现，非外部独立金标或模型盲测。",
+  "policy": "冻结后只运行当前源码；不得按这些结果修改规则并沿用本冻结记录。"
+}
