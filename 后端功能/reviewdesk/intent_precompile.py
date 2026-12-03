@@ -6,7 +6,6 @@ directory, imports its modules, writes its files, or executes its code.
 from __future__ import annotations
 
 from collections import defaultdict
-import difflib
 import hashlib
 import io
 import ntpath
@@ -344,7 +343,7 @@ def _changes(before_files: dict, after_files: dict, before: dict, after: dict) -
 
 
 def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> dict:
-    """Validate replacements and file creations against one immutable snapshot."""
+    """Validate model edits; presentation is built after merging editor drafts."""
     checked = _files(files)
     requirements = scan_requirements(checked)
     if (not isinstance(response, dict) or not isinstance(response.get('summary'), str)
@@ -409,10 +408,7 @@ def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> 
         edits.append({'action': 'create' if path in created else 'replace',
                       'path': path, 'before': before, 'after': after,
                       'reason': (created[path]['reason'] if path in created else
-                                 '\n'.join(edit['reason'] for _, _, edit in entries)),
-                      'diff': ''.join(difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
-                                                          fromfile='/dev/null' if path in created else 'before/' + path,
-                                                          tofile='after/' + path))})
+                                 '\n'.join(edit['reason'] for _, _, edit in entries))})
     _files(after_files)
     if created:
         # Reuse import exclusions and package detection, including newly created
@@ -424,9 +420,7 @@ def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> 
     if remaining:
         first = remaining[0]
         raise ValueError(f"生成后仍有未实现需求块：{first['path']}:{first['start_line']}；本次预编译必须处理全部需求。")
-    comparison = compare_programs(checked, after_files)
-    comparison['warnings'].insert(0, '修改文件已通过 Python 编译检查，未运行项目或测试；这不证明需求已正确实现。')
-    return {'summary': response['summary'], 'requirements': requirements, 'edits': edits, **comparison}
+    return {'summary': response['summary'], 'requirements': requirements, 'edits': edits}
 
 
 def compare_programs(before_files: dict[str, str], after_files: dict[str, str]) -> dict:

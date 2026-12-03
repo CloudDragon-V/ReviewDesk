@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "后端功能"))
 from reviewdesk.languages import get_adapter
-from reviewdesk.workbench import validated_sources
+from reviewdesk.project_sources import prepare_uploaded_sources
 from reviewdesk.manual import build_manual, count_characters
 from reviewdesk.analysis import analyze_sources
 from dataclasses import asdict
@@ -21,7 +21,7 @@ def main():
     packet.mkdir(exist_ok=True)
     outputs = []
     for case in cases:
-        sources = validated_sources(case["files"])
+        sources, _ = prepare_uploaded_sources(case["files"])
         program = get_adapter("python").analyze(sources)
         findings = [asdict(f) for f in analyze_sources(sources).findings]
         manual = build_manual(program, findings, case["title"])

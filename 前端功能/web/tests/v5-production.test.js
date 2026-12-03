@@ -127,13 +127,6 @@ test('external import accepts only a bounded result object without inventing pas
   assert.equal(value.verification_status, undefined)
 })
 
-test('dual-side diff rows keep removed lines off the target side and added lines off the base side', () => {
-  const rows = v3.diffRows('--- a/a.py\n+++ b/a.py\n@@ -2,2 +2,3 @@\n old\n-remove\n+add\n+more\n')
-  assert.deepEqual(rows.slice(3, 7).map(({ kind, oldLine, newLine }) => [kind, oldLine, newLine]), [
-    ['context', 2, 2], ['deletion', 3, null], ['addition', null, 3], ['addition', null, 4],
-  ])
-})
-
 test('saved result recovery offers only save_review, never generic retry for unknown paid requests', async () => {
   const html = await VueSSR.renderToString(Vue.createSSRApp(component('JobHistory'), {
     jobs: [{ id: 'save', status: 'failed', recovery_action: 'save_review', events: [{ stage: 'saving', message: '写入报告失败', created_at: '2026-11-06T00:00:00Z' }] }, { id: 'unknown', status: 'interrupted', request_status: 'submitted', recovery_action: '' }],

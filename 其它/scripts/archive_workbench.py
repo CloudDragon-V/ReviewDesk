@@ -33,9 +33,7 @@ EXCLUDED_NAMES = {".env", "key.json", "keys.json", "credentials.json", "secrets.
 CERTIFI_CA_PATH = "ReviewDeskReading/_internal/certifi/cacert.pem"
 SOURCE_METADATA = ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "WORKBENCH_THIRD_PARTY_NOTICES.md",
                    "pyproject.toml", "requirements.txt", "requirements-build.txt", ".gitignore",
-                   "requirements-v02-lock.txt", "requirements-v03-lock.txt", "requirements-v04-lock.txt", "requirements-v041-lock.txt", "requirements-v05-lock.txt", "requirements-v051-lock.txt", "requirements-v052-lock.txt", "requirements-v053-lock.txt", "requirements-v054-lock.txt", "requirements-v055-lock.txt", "requirements-v056-lock.txt", "requirements-v057-lock.txt",
-                   "requirements-v058-lock.txt", "requirements-v059-lock.txt", "requirements-v0510-lock.txt", "requirements-v0511-lock.txt",
-                   "requirements-v0512-lock.txt", "requirements-v0513-lock.txt", "requirements-v06-lock.txt", "requirements-classic.txt", "requirements-dev.txt",
+                   "requirements-classic.txt", "requirements-dev.txt",
                    "AGENTS.md", "IMPLEMENTATION_CONTRACT.md", "目录说明.md", RELEASE_INFO["lock_file"])
 SOURCE_FOLDERS = {
     "前端功能": {".py", ".pyi", ".md", ".txt", ".json", ".vue", ".js", ".mjs", ".cjs", ".css",
@@ -71,8 +69,6 @@ def source_paths(root: Path = ROOT) -> list[Path]:
     """Walk a narrow allowlist, pruning node_modules before recursion."""
     root = root.resolve()
     candidates = {root / "其它" / name for name in SOURCE_METADATA}
-    candidates.update(path for path in (root / "其它").glob("requirements-v*-lock.txt")
-                      if re.fullmatch(r"requirements-v\d+(?:\.\d+)*-lock\.txt", path.name))
     candidates.update((root / "README.md", root / ".gitignore"))
     for folder, suffixes in SOURCE_FOLDERS.items():
         if not plain_path(root / folder, root):
@@ -99,70 +95,6 @@ def source_paths(root: Path = ROOT) -> list[Path]:
         "human_candidate_packet.json", "human_candidate_template.json", "human_review_mapping.json",
         "human_review_packet.json", "human_review_protocol.txt", "human_review_template.json"))
     evidence = root / "其它/verification"
-    candidates.update(evidence / name for name in ("0.4验收与实验说明.md", "v04-final-test-summary.txt",
-                      "v4-ui/v4-results.json", "v04-bundle-inspection.json", "v04-installer-verification.json",
-                      "v04-packaged-rag.json"))
-    candidates.update(evidence / name for name in ("0.5验收与实验说明.md", "v05-release-python-tests.txt",
-                      "v05-release-frontend-tests.txt", "v05-bundle-inspection.json", "v05-installer-verification.json",
-                      "v05-upgrade-verification.json", "v05-ui/v5-results.json",
-                      "v05-frozen-ui/frozen-browser-validation.json", "v05-supplemental-python-tests-r2.txt",
-                      "v05-final-summary.json"))
-    candidates.update(evidence / name for name in ("v051-release-python-tests.txt", "v051-release-frontend-tests.txt",
-                      "v051-bundle-inspection.json", "v051-installer-verification.json",
-                      "v051-import-verification.json", "v051-import-boundary-tests.txt",
-                      "v051-application-changes.diff"))
-    candidates.update(evidence / name for name in ("v052-release-python-tests.txt", "v052-release-frontend-tests.txt",
-                      "v052-bundle-inspection.json", "v052-installer-verification.json",
-                      "v052-inventree-import.json", "v052-build-import-verification.json",
-                      "v052-application-changes.diff"))
-    candidates.update(evidence / name for name in (
-        "v053-release-python-tests.txt", "v053-release-frontend-tests.txt",
-        "v053-bundle-inspection.json", "v053-installer-verification.json",
-        "v053-live-validation.json", "v053-application-changes.diff",
-        "v053-backend-final-copy-tests.txt", "v053-performance-ui.png"))
-    candidates.update(evidence / name for name in (
-        "v054-release-python-tests.txt", "v054-release-frontend-tests.txt",
-        "v054-bundle-inspection.json", "v054-installer-verification.json",
-        "v054-layout-validation.json", "v054-layout-workspace.jpg"))
-    candidates.update(evidence / name for name in (
-        "v055-release-python-tests.txt", "v055-release-frontend-tests.txt",
-        "v055-bundle-inspection.json", "v055-installer-verification.json",
-        "v055-layout-validation.json", "v055-layout-workspace.jpg"))
-    candidates.update(evidence / name for name in (
-        "v056-release-python-tests.txt", "v056-release-frontend-tests.txt",
-        "v056-bundle-inspection.json", "v056-installer-verification.json",
-        "v056-layout-validation.json", "v056-layout-workspace.jpg", "v056-focus-workspace.jpg"))
-    candidates.update(evidence / name for name in (
-        "v057-release-python-tests.txt", "v057-release-frontend-tests.txt",
-        "v057-bundle-inspection.json", "v057-installer-verification.json",
-        "v057-gpt-validation.json", "v057-gpt-settings.jpg", "v057-gpt-preview.jpg",
-        "v057-gpt-regression-tests.txt"))
-    candidates.update(evidence / name for name in (
-        "v058-release-python-tests.txt", "v058-release-frontend-tests.txt",
-        "v058-bundle-inspection.json", "v058-installer-verification.json",
-        "v058-editor-validation.json", "v058-editor-workspace.jpg", "v058-editor-blank.jpg",
-        "v058-job-completion-regression.txt", "v058-ui-server.py", "v058-seed-ui.py",
-        "v058-validate-editor-state.py"))
-    candidates.update(evidence / name for name in (
-        "v059-release-python-tests.txt", "v059-release-frontend-tests.txt",
-        "v059-bundle-inspection.json", "v059-installer-verification.json"))
-    candidates.update(evidence / name for name in (
-        "v0510-release-python-tests.txt", "v0510-release-frontend-tests.txt",
-        "v0510-bundle-inspection.json", "v0510-installer-verification.json",
-        "v0510-real-lab-journal.json", "v0510-journal-workspace.jpg",
-        "v0511-release-python-tests.txt", "v0511-release-frontend-tests.txt",
-        "v0511-bundle-inspection.json", "v0511-installer-verification.json", "v0511-tab-add.jpg"))
-    candidates.update(evidence / name for name in (
-        "v0512-release-python-tests.txt", "v0512-release-frontend-tests.txt",
-        "v0512-bundle-inspection.json", "v0512-installer-verification.json",
-        "v0512-code-chat.jpg", "v0512-chat-browser.json"))
-    candidates.update(evidence / name for name in (
-        "v0513-release-python-tests.txt", "v0513-release-frontend-tests.txt",
-        "v0513-bundle-inspection.json", "v0513-installer-verification.json",
-        "v0513-chat-browser.json", "v0513-stream-chat.jpg"))
-    candidates.update(evidence / name for name in (
-        "v06-release-python-tests.txt", "v06-release-frontend-tests.txt", "v06-bundle-inspection.json",
-        "v06-runtime-verification.json", "v06-installer-verification.json", "v06-ui-validation.json"))
     candidates.update(evidence / f"{TAG}-{name}" for name in (
         "release-python-tests.txt", "release-frontend-tests.txt", "bundle-inspection.json",
         "runtime-verification.json", "installer-verification.json", "ui-validation.json", "build-inputs.json"))

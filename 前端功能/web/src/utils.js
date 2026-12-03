@@ -97,20 +97,15 @@ export function matchSymbol(symbol, query = '', path = '') {
   return (!path || symbol.path === path) && (!needle || [symbol.name, symbol.qualified_name, symbol.path, symbol.purpose, symbol.signature].join(' ').toLowerCase().includes(needle))
 }
 
-/** A deterministic, bounded column layout grouped by file; never claims execution order. */
+/** Vertical layout for the generation preview's before/after call graphs. */
 export function layoutGraph(symbols = [], calls = [], query = '', path = '') {
   const matched = symbols.filter(s => matchSymbol(s, query, path))
-  const visible = matched.slice(0, 120)
-  const columns = [...new Set(visible.map(s => s.path))]
-  const counts = new Map()
-  const nodes = visible.map(s => {
-    const row = counts.get(s.path) || 0
-    counts.set(s.path, row + 1)
-    return { ...s, x: 28 + columns.indexOf(s.path) * 310, y: 64 + row * 102, width: 258, height: 66 }
-  })
+  const nodes = matched.slice(0, 120).map((symbol, index) => ({
+    ...symbol, x: 75, y: 35 + index * 100, width: 258, height: 66,
+  }))
   const nodeMap = new Map(nodes.map(n => [n.id, n]))
   const edges = calls.filter(c => c.resolved && nodeMap.has(c.source) && nodeMap.has(c.target)).map(c => ({ ...c, from: nodeMap.get(c.source), to: nodeMap.get(c.target) }))
-  return { nodes, edges, columns, width: Math.max(620, columns.length * 310 + 30), height: Math.max(360, Math.max(0, ...counts.values()) * 102 + 85), hidden: Math.max(0, matched.length - visible.length) }
+  return { nodes, edges, width: 480, height: Math.max(280, nodes.length * 100 + 50), hidden: Math.max(0, matched.length - nodes.length) }
 }
 
 /** Lightweight token colors with Vue text nodes: code never becomes executable HTML. */

@@ -10,14 +10,14 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Callable
 
-from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, Signal, Slot
-from PySide6.QtGui import QColor, QFont, QIcon, QKeySequence, QShortcut
+from PySide6.QtCore import QObject, Qt, QThread, QTimer, Signal, Slot
+from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+    QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
     QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
-    QSizePolicy, QSpinBox, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem,
-    QTextEdit, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QMainWindow, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
+    QSpinBox, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from reviewdesk.models import Analysis, Context, Finding, ReviewResult
@@ -879,7 +879,7 @@ class MainWindow(QMainWindow):
             layout.addWidget(_label("上下文范围：" + "；".join(context.limitations), "muted", True))
         layout.addWidget(_label("API 返回的 token 才是真实用量；当前数字为本地估算。审查包含有限输出预算，生成结果后会保存本机报告。", "muted", True))
         buttons = QDialogButtonBox()
-        cancel = buttons.addButton("返回检查", QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.addButton("返回检查", QDialogButtonBox.ButtonRole.RejectRole)
         send = buttons.addButton("发送并审查", QDialogButtonBox.ButtonRole.AcceptRole)
         send.setObjectName("primary")
         if estimated_cost > Decimal(options["max_cost_cny"]) or not context.included_spans:

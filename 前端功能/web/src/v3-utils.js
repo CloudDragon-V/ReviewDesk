@@ -78,20 +78,22 @@ export function reviewDownloadUrl(id, format, token) {
 export function filterFindings(findings = [], filters = {}) {
   const query = String(filters.query || '').trim().toLowerCase()
   const dimensions = normalizeDimensions(filters.dimensions)
-  const matches = findings.map((finding, index) => ({ finding, index })).filter(({ finding }) =>
-    (!filters.severity || finding.severity === filters.severity) &&
+  const matches = findings.map((finding, index) => ({ finding, index })).filter(({ finding }) => {
+    const findingDimensions = normalizeDimensions(finding.review_dimensions)
+    return (!filters.severity || finding.severity === filters.severity) &&
     (!filters.path || finding.path === filters.path) &&
     (!filters.status || (finding.status || 'new') === filters.status) &&
     (!filters.verification || (finding.verification_status || 'unverified') === filters.verification) &&
-    (!filters.unclassified || !normalizeDimensions(finding.review_dimensions).length) &&
+    (!filters.unclassified || !findingDimensions.length) &&
     (!dimensions.length || (filters.dimensionMode === 'all'
-      ? dimensions.every(value => normalizeDimensions(finding.review_dimensions).includes(value))
-      : dimensions.some(value => normalizeDimensions(finding.review_dimensions).includes(value)))) &&
-    (!query || `${finding.title} ${finding.path} ${finding.recommendation}`.toLowerCase().includes(query)))
-  if (filters.groupByPrimary) matches.sort((a, b) => {
-    const order = value => dimensionOrder.indexOf(value) < 0 ? 3 : dimensionOrder.indexOf(value)
-    return order(a.finding.primary_dimension) - order(b.finding.primary_dimension) || a.index - b.index
+      ? dimensions.every(value => findingDimensions.includes(value))
+      : dimensions.some(value => findingDimensions.includes(value)))) &&
+    (!query || `${finding.title} ${finding.path} ${finding.recommendation}`.toLowerCase().includes(query))
   })
+  if (filters.groupByPrimary) {
+    const order = value => dimensionOrder.indexOf(value) < 0 ? dimensionOrder.length : dimensionOrder.indexOf(value)
+    matches.sort((a, b) => order(a.finding.primary_dimension) - order(b.finding.primary_dimension) || a.index - b.index)
+  }
   return matches
 }
 
@@ -101,7 +103,7 @@ export const verificationNames = Object.freeze({ unverified: '尚未核查', sup
 
 /** Historical reports stay unclassified; old categories never invent new evidence. */
 export function normalizeDimensions(values) {
-  return dimensionOrder.filter(value => Array.isArray(values) && values.includes(value))
+  return Array.isArray(values) ? dimensionOrder.filter(value => values.includes(value)) : []
 }
 
 export function summarizeDimensions(findings = []) {
@@ -113,20 +115,6 @@ export function summarizeDimensions(findings = []) {
     for (const dimension of dimensions) counts[dimension]++
   })
   return { total: findings.length, unclassified, counts }
-}
-
-/** Keep old/new line numbers independent, including deletes and empty physical lines. */
-export function diffRows(diff = '') {
-  let oldLine = null, newLine = null
-  return String(diff).split('\n').map(text => {
-    const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(text)
-    if (hunk) { oldLine = Number(hunk[1]); newLine = Number(hunk[2]); return { text, kind: 'hunk', oldLine: null, newLine: null } }
-    if (oldLine === null || /^(---|\+\+\+|diff |index |rename |\\ No newline)/.test(text)) return { text, kind: 'meta', oldLine: null, newLine: null }
-    if (text.startsWith('+')) return { text: text.slice(1), kind: 'addition', oldLine: null, newLine: newLine++ }
-    if (text.startsWith('-')) return { text: text.slice(1), kind: 'deletion', oldLine: oldLine++, newLine: null }
-    if (text.startsWith(' ')) return { text: text.slice(1), kind: 'context', oldLine: oldLine++, newLine: newLine++ }
-    return { text, kind: 'meta', oldLine: null, newLine: null }
-  })
 }
 
 /** Import is bounded and local; parsing never upgrades evidence to a verified result. */

@@ -7,7 +7,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"后端功能"))
 from reviewdesk.demo_project import DEMO_FILES
-from reviewdesk.workbench import validated_sources
+from reviewdesk.project_sources import prepare_uploaded_sources
 from reviewdesk.languages import get_adapter
 from reviewdesk.manual import build_manual, count_characters
 from reviewdesk.analysis import analyze_sources
@@ -22,7 +22,7 @@ prose=raw.split("## DeepSeek 辅助讲解",1)[1].split("## 本次生成记录",1
 prose=prose.split("### ",1)[1]
 prose="### "+prose
 record="## 本次生成记录"+raw.split("## 本次生成记录",1)[1]
-sources=validated_sources([{"path":path,"content":content} for path,content in DEMO_FILES.items()])
+sources, _ = prepare_uploaded_sources([{"path":path,"content":content} for path,content in DEMO_FILES.items()])
 static=build_manual(get_adapter("python").analyze(sources),[asdict(f) for f in analyze_sources(sources).findings],"购物订单 · 三模块教学示例")
 title,_,body=static.partition("\n")
 text=(title+"\n\n## DeepSeek 辅助讲解\n\n先读业务流程，再查后面的静态结构与源码索引。模型引用经过编号检查，但文字仍需对照代码。\n\n"

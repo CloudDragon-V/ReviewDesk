@@ -135,8 +135,9 @@ class RequirementProtocolTests(unittest.TestCase):
         self.assertEqual([], intent.scan_requirements(after))
         for text in after.values():
             ast.parse(text)
-        self.assertNotEqual(proposal["memory_before"], proposal["memory_after"])
-        self.assertTrue(any("risk" in str(change) for change in proposal["symbol_changes"]))
+        comparison = intent.compare_programs(files, after)
+        self.assertNotEqual(comparison["memory_before"], comparison["memory_after"])
+        self.assertTrue(any("risk" in str(change) for change in comparison["symbol_changes"]))
 
     def test_proposal_rejects_outside_context_invalid_code_and_unfinished_blocks(self):
         files = dict(intent.DEMO_FILES)
@@ -438,7 +439,11 @@ class GenerationHttpTests(unittest.TestCase):
         helper = '\n\ndef local_secret(api_key="' + secret + '"):\n    return bool(api_key)\n'
         folder, original = self.local_demo({"models.py": helper})
         response = intent.demo_response(dict(intent.DEMO_FILES))
-        proposal, call = self.ai_proposal(original, response)
+        with patch.object(intent, '_program', wraps=intent._program) as analyze:
+            proposal, call = self.ai_proposal(original, response)
+        self.assertTrue(analyze.call_count)
+        for invocation in analyze.call_args_list:
+            self.assertNotIn(secret, json.dumps(invocation.args[0]))
         self.assertNotIn(secret, json.dumps(proposal, ensure_ascii=False))
         self.assertNotIn(secret, call.args[1])
         result = self.finish(self.post("/generation/apply", {"proposal_id": proposal["proposal_id"], "revision_id": original["revision_id"]}))

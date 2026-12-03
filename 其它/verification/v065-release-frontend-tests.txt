@@ -1,0 +1,1096 @@
+TAP version 13
+# Subtest: business build packages are selected regardless of initialization-file order
+ok 1 - business build packages are selected regardless of initialization-file order
+  ---
+  duration_ms: 5.5026
+  type: 'test'
+  ...
+# Subtest: package markers cannot bypass generated directories or excluded ancestors
+ok 2 - package markers cannot bypass generated directories or excluded ancestors
+  ---
+  duration_ms: 0.2917
+  type: 'test'
+  ...
+# Subtest: nested build packages are admitted only when every build ancestor has a marker
+ok 3 - nested build packages are admitted only when every build ancestor has a marker
+  ---
+  duration_ms: 0.186
+  type: 'test'
+  ...
+# Subtest: admitted build packages still obey file count and byte limits
+ok 4 - admitted build packages still obey file count and byte limits
+  ---
+  duration_ms: 9.4339
+  type: 'test'
+  ...
+# Subtest: selecting build itself as the source root preserves its direct source paths
+ok 5 - selecting build itself as the source root preserves its direct source paths
+  ---
+  duration_ms: 0.668
+  type: 'test'
+  ...
+# Subtest: same names and shadowed callees keep exact analyzer identity without invented links
+ok 6 - same names and shadowed callees keep exact analyzer identity without invented links
+  ---
+  duration_ms: 31.5802
+  type: 'test'
+  ...
+# Subtest: bidirectional calls remain two directions, repeated calls retain every site and recursion has its own loop
+ok 7 - bidirectional calls remain two directions, repeated calls retain every site and recursion has its own loop
+  ---
+  duration_ms: 1.0989
+  type: 'test'
+  ...
+# Subtest: missing definitions and nonboolean resolved flags cannot become definite internal edges
+ok 8 - missing definitions and nonboolean resolved flags cannot become definite internal edges
+  ---
+  duration_ms: 0.458
+  type: 'test'
+  ...
+# Subtest: large neighborhoods paginate every relation and every site without silently dropping facts
+ok 9 - large neighborhoods paginate every relation and every site without silently dropping facts
+  ---
+  duration_ms: 0.7774
+  type: 'test'
+  ...
+# Subtest: file and name filters select a focus without losing its cross-file direct relations
+ok 10 - file and name filters select a focus without losing its cross-file direct relations
+  ---
+  duration_ms: 0.5912
+  type: 'test'
+  ...
+# Subtest: source locations use the call site, and missing locations stay unavailable
+ok 11 - source locations use the call site, and missing locations stay unavailable
+  ---
+  duration_ms: 0.5672
+  type: 'test'
+  ...
+# Subtest: clicking a relation locates its first call without changing the focused function; each other site is separately navigable
+ok 12 - clicking a relation locates its first call without changing the focused function; each other site is separately navigable
+  ---
+  duration_ms: 70.2355
+  type: 'test'
+  ...
+# Subtest: actual Vue graph keeps untrusted labels inert and preserves a graphical accessible relationship view
+ok 13 - actual Vue graph keeps untrusted labels inert and preserves a graphical accessible relationship view
+  ---
+  duration_ms: 52.5357
+  type: 'test'
+  ...
+# Subtest: displays Chinese text before completion and handles arbitrary byte and event boundaries
+ok 14 - displays Chinese text before completion and handles arbitrary byte and event boundaries
+  ---
+  duration_ms: 84.3491
+  type: 'test'
+  ...
+# Subtest: reports a truncated response after displaying the text already received
+ok 15 - reports a truncated response after displaying the text already received
+  ---
+  duration_ms: 4.0386
+  type: 'test'
+  ...
+# Subtest: passes on server errors and discards malformed frames
+ok 16 - passes on server errors and discards malformed frames
+  ---
+  duration_ms: 2.5682
+  type: 'test'
+  ...
+# Subtest: aborting an active fetch ends reading without waiting for a terminal frame
+ok 17 - aborting an active fetch ends reading without waiting for a terminal frame
+  ---
+  duration_ms: 0.963
+  type: 'test'
+  ...
+# Subtest: sends the current editor buffer only when submitted, including blank files and the latest four turns
+ok 18 - sends the current editor buffer only when submitted, including blank files and the latest four turns
+  ---
+  duration_ms: 282.108
+  type: 'test'
+  ...
+# Subtest: pending replies stay in their original file and model and survive remounting
+ok 19 - pending replies stay in their original file and model and survive remounting
+  ---
+  duration_ms: 101.8619
+  type: 'test'
+  ...
+# Subtest: failed turns can retry against the current buffer; markdown escapes source and offers copy for code
+ok 20 - failed turns can retry against the current buffer; markdown escapes source and offers copy for code
+  ---
+  duration_ms: 118.5201
+  type: 'test'
+  ...
+# Subtest: IME confirmation and Shift+Enter keep editing; missing credentials and missing files disable sending
+ok 21 - IME confirmation and Shift+Enter keep editing; missing credentials and missing files disable sending
+  ---
+  duration_ms: 28.8801
+  type: 'test'
+  ...
+# Subtest: heading collapse button emits without clearing a drafted question
+ok 22 - heading collapse button emits without clearing a drafted question
+  ---
+  duration_ms: 44.9408
+  type: 'test'
+  ...
+# Subtest: streams markdown before completion, stops immediately and ignores a late response after another send
+ok 23 - streams markdown before completion, stops immediately and ignores a late response after another send
+  ---
+  duration_ms: 44.4272
+  type: 'test'
+  ...
+# Subtest: interrupted streams keep partial text, and retry failures before any new text retain the previous answer
+ok 24 - interrupted streams keep partial text, and retry failures before any new text retain the previous answer
+  ---
+  duration_ms: 24.1558
+  type: 'test'
+  ...
+# Subtest: state-only fixture completes a parser slice that expired before the Python block was available
+ok 25 - state-only fixture completes a parser slice that expired before the Python block was available
+  ---
+  duration_ms: 31.2636
+  type: 'test'
+  ...
+# Subtest: Python indentation, newline indentation, undo and redo run through real editor commands
+ok 26 - Python indentation, newline indentation, undo and redo run through real editor commands
+  ---
+  duration_ms: 13.299
+  type: 'test'
+  ...
+# Subtest: Python parser and completion provide keywords and names from the current file
+ok 27 - Python parser and completion provide keywords and names from the current file
+  ---
+  duration_ms: 9.2844
+  type: 'test'
+  ...
+# Subtest: parent echoes preserve history; formatting updates are marked external and undoable
+ok 28 - parent echoes preserve history; formatting updates are marked external and undoable
+  ---
+  duration_ms: 14.5305
+  type: 'test'
+  ...
+# Subtest: switching files restores independent selection and undo history under a stable key
+ok 29 - switching files restores independent selection and undo history under a stable key
+  ---
+  duration_ms: 3.2807
+  type: 'test'
+  ...
+# Subtest: remount replaces old component callbacks while retaining file history and cursor
+ok 30 - remount replaces old component callbacks while retaining file history and cursor
+  ---
+  duration_ms: 7.4192
+  type: 'test'
+  ...
+# Subtest: replace-all updates matching names, supports undo, and respects read-only state
+ok 31 - replace-all updates matching names, supports undo, and respects read-only state
+  ---
+  duration_ms: 3.8166
+  type: 'test'
+  ...
+# Subtest: finding card renders the real backend evidence and recommendation contract safely
+ok 32 - finding card renders the real backend evidence and recommendation contract safely
+  ---
+  duration_ms: 96.2291
+  type: 'test'
+  ...
+# Subtest: report export failure keeps download and offers retry without claiming export succeeded
+ok 33 - report export failure keeps download and offers retry without claiming export succeeded
+  ---
+  duration_ms: 118.5206
+  type: 'test'
+  ...
+# Subtest: manual click emits the report revision and rejects references outside the rendered article
+ok 34 - manual click emits the report revision and rejects references outside the rendered article
+  ---
+  duration_ms: 5.7962
+  type: 'test'
+  ...
+# Subtest: task history displays durable interruption, timestamp, error and unknown billing without zero-cost claims
+ok 35 - task history displays durable interruption, timestamp, error and unknown billing without zero-cost claims
+  ---
+  duration_ms: 52.2275
+  type: 'test'
+  ...
+# Subtest: historical export failure refers to generation time instead of asserting the current export is broken
+ok 36 - historical export failure refers to generation time instead of asserting the current export is broken
+  ---
+  duration_ms: 11.6276
+  type: 'test'
+  ...
+# Subtest: call graph exploration keeps the diagram wide until explicitly locating code
+ok 37 - call graph exploration keeps the diagram wide until explicitly locating code
+  ---
+  duration_ms: 265.5076
+  type: 'test'
+  ...
+# Subtest: explicit repeated locations navigate again but do not apply saved line numbers to dirty drafts
+ok 38 - explicit repeated locations navigate again but do not apply saved line numbers to dirty drafts
+  ---
+  duration_ms: 82.1276
+  type: 'test'
+  ...
+# Subtest: opens raw text, normalizes CRLF and keeps independent drafts while changing files
+ok 39 - opens raw text, normalizes CRLF and keeps independent drafts while changing files
+  ---
+  duration_ms: 47.5284
+  type: 'test'
+  ...
+# Subtest: chat follows the visible draft or historical snapshot and keeps file sessions across saves
+ok 40 - chat follows the visible draft or historical snapshot and keeps file sessions across saves
+  ---
+  duration_ms: 47.466
+  type: 'test'
+  ...
+# Subtest: scratch chat retains the draft on a settings visit and chooses its model independently of review
+ok 41 - scratch chat retains the draft on a settings visit and chooses its model independently of review
+  ---
+  duration_ms: 66.877
+  type: 'test'
+  ...
+# Subtest: workspace sides fold independently while the draft and saved layout survive view switches
+ok 42 - workspace sides fold independently while the draft and saved layout survive view switches
+  ---
+  duration_ms: 28.7912
+  type: 'test'
+  ...
+# Subtest: AI preview saves every edited tab and rebases the second save to the new revision
+ok 43 - AI preview saves every edited tab and rebases the second save to the new revision
+  ---
+  duration_ms: 44.2765
+  type: 'test'
+  ...
+# Subtest: failed saves keep the edited draft and never preview the older code
+ok 44 - failed saves keep the edited draft and never preview the older code
+  ---
+  duration_ms: 30.8235
+  type: 'test'
+  ...
+# Subtest: empty new files can be saved; scratch survives navigation and replacements require a choice
+ok 45 - empty new files can be saved; scratch survives navigation and replacements require a choice
+  ---
+  duration_ms: 38.6507
+  type: 'test'
+  ...
+# Subtest: new code starts blank after saving while reopening an unsaved draft keeps its content and editor history key
+ok 46 - new code starts blank after saving while reopening an unsaved draft keeps its content and editor history key
+  ---
+  duration_ms: 19.15
+  type: 'test'
+  ...
+# Subtest: formatting failure preserves edits and historical revisions remain readonly
+ok 47 - formatting failure preserves edits and historical revisions remain readonly
+  ---
+  duration_ms: 17.8456
+  type: 'test'
+  ...
+# Subtest: the project plus opens a new empty file and preserves open tabs and unsaved changes
+ok 48 - the project plus opens a new empty file and preserves open tabs and unsaved changes
+  ---
+  duration_ms: 19.7966
+  type: 'test'
+  ...
+# Subtest: adding multiple selected Python files preserves their original bytes and opens the first
+ok 49 - adding multiple selected Python files preserves their original bytes and opens the first
+  ---
+  duration_ms: 18.4144
+  type: 'test'
+  ...
+# Subtest: closing a tab and cancelling deletion preserve files; deleting a dirty file selects its neighbor
+ok 50 - closing a tab and cancelling deletion preserve files; deleting a dirty file selects its neighbor
+  ---
+  duration_ms: 19.9241
+  type: 'test'
+  ...
+# Subtest: deleting the last file leaves an editable empty project and recreating it starts fresh
+ok 51 - deleting the last file leaves an editable empty project and recreating it starts fresh
+  ---
+  duration_ms: 17.0147
+  type: 'test'
+  ...
+# Subtest: failed deletion keeps the affected draft and its tab open
+ok 52 - failed deletion keeps the affected draft and its tab open
+  ---
+  duration_ms: 16.0146
+  type: 'test'
+  ...
+# Subtest: new empty project opens the code workspace and keeps other project and scratch drafts
+ok 53 - new empty project opens the code workspace and keeps other project and scratch drafts
+  ---
+  duration_ms: 311.4789
+  type: 'test'
+  ...
+# Subtest: creation failure retains the dialog, previous project and unsaved edits
+ok 54 - creation failure retains the dialog, previous project and unsaved edits
+  ---
+  duration_ms: 81.2799
+  type: 'test'
+  ...
+# Subtest: invalid names send no requests and repeated clicks cannot create two projects in flight
+ok 55 - invalid names send no requests and repeated clicks cannot create two projects in flight
+  ---
+  duration_ms: 52.8472
+  type: 'test'
+  ...
+# Subtest: explorer sorts folders before files, matches full paths and preserves original API paths
+ok 56 - explorer sorts folders before files, matches full paths and preserves original API paths
+  ---
+  duration_ms: 3.33
+  type: 'test'
+  ...
+# Subtest: 1500 source files render only expanded branches and searches reveal matching files
+ok 57 - 1500 source files render only expanded branches and searches reveal matching files
+  ---
+  duration_ms: 8.4454
+  type: 'test'
+  ...
+# Subtest: filtered problems retain report indices for status and source selection
+ok 58 - filtered problems retain report indices for status and source selection
+  ---
+  duration_ms: 0.8296
+  type: 'test'
+  ...
+# Subtest: file activation opens the original path and folder activation only changes expansion
+ok 59 - file activation opens the original path and folder activation only changes expansion
+  ---
+  duration_ms: 178.6394
+  type: 'test'
+  ...
+# Subtest: source viewer renders physical line buttons and escapes source text
+ok 60 - source viewer renders physical line buttons and escapes source text
+  ---
+  duration_ms: 67.1545
+  type: 'test'
+  ...
+# Subtest: every catch retains a valid local atlas cell without modifying the 120 catalog identities
+ok 61 - every catch retains a valid local atlas cell without modifying the 120 catalog identities
+  ---
+  duration_ms: 317.0506
+  type: 'test'
+  ...
+# Subtest: all dedicated old relics retain matching object artwork rather than a generic fish or bag
+ok 62 - all dedicated old relics retain matching object artwork rather than a generic fish or bag
+  ---
+  duration_ms: 1.1138
+  type: 'test'
+  ...
+# Subtest: biological overrides distinguish recognizable kinds while palette grading stays mild
+ok 63 - biological overrides distinguish recognizable kinds while palette grading stays mild
+  ---
+  duration_ms: 1.0358
+  type: 'test'
+  ...
+# Subtest: loading and failing atlas images retain the original SVG, and stale image events cannot paint another atlas
+ok 64 - loading and failing atlas images retain the original SVG, and stale image events cannot paint another atlas
+  ---
+  duration_ms: 52.4818
+  type: 'test'
+  ...
+# Subtest: actual Vue markup starts with a visible fallback and a hidden locally sourced square atlas
+ok 65 - actual Vue markup starts with a visible fallback and a hidden locally sourced square atlas
+  ---
+  duration_ms: 81.3583
+  type: 'test'
+  ...
+# Subtest: 首次打开才同步请求播放，低音量循环；重复打开不叠加，收起保留位置
+ok 66 - 首次打开才同步请求播放，低音量循环；重复打开不叠加，收起保留位置
+  ---
+  duration_ms: 3.272
+  type: 'test'
+  ...
+# Subtest: 静音和音量偏好保存，零音量暂停；静音打开不会创建或播放音频
+ok 67 - 静音和音量偏好保存，零音量暂停；静音打开不会创建或播放音频
+  ---
+  duration_ms: 0.9261
+  type: 'test'
+  ...
+# Subtest: 坏偏好和受限localStorage不会阻止游戏配乐控制
+ok 68 - 坏偏好和受限localStorage不会阻止游戏配乐控制
+  ---
+  duration_ms: 0.8379
+  type: 'test'
+  ...
+# Subtest: 无效音量被忽略，数值边界被限制在0到1
+ok 69 - 无效音量被忽略，数值边界被限制在0到1
+  ---
+  duration_ms: 0.2605
+  type: 'test'
+  ...
+# Subtest: 后台暂停；仅已打开且未静音时在返回页面后恢复
+ok 70 - 后台暂停；仅已打开且未静音时在返回页面后恢复
+  ---
+  duration_ms: 0.6142
+  type: 'test'
+  ...
+# Subtest: 收起、静音或隐藏后才完成的play请求会再次被暂停
+ok 71 - 收起、静音或隐藏后才完成的play请求会再次被暂停
+  ---
+  duration_ms: 0.5437
+  type: 'test'
+  ...
+# Subtest: 关闭后重新打开，旧promise不会误停新的播放或把旧错误显示出来
+ok 72 - 关闭后重新打开，旧promise不会误停新的播放或把旧错误显示出来
+  ---
+  duration_ms: 0.4411
+  type: 'test'
+  ...
+# Subtest: 播放被拒或同步失败仅显示重试状态，点击可再次播放
+ok 73 - 播放被拒或同步失败仅显示重试状态，点击可再次播放
+  ---
+  duration_ms: 0.4764
+  type: 'test'
+  ...
+# Subtest: 资源错误可重试，关闭后资源错误不弹出播放提示
+ok 74 - 资源错误可重试，关闭后资源错误不弹出播放提示
+  ---
+  duration_ms: 0.2989
+  type: 'test'
+  ...
+# Subtest: 没有可用Audio实现时给出重试状态，不抛出影响游戏的错误
+ok 75 - 没有可用Audio实现时给出重试状态，不抛出影响游戏的错误
+  ---
+  duration_ms: 1.4477
+  type: 'test'
+  ...
+# Subtest: 卸载移除监听、清空资源，晚到play不会重新发声或更新组件
+ok 76 - 卸载移除监听、清空资源，晚到play不会重新发声或更新组件
+  ---
+  duration_ms: 0.3159
+  type: 'test'
+  ...
+# Subtest: 图鉴有一百种以上独立渔获，五种品质涵盖整张概率表
+ok 77 - 图鉴有一百种以上独立渔获，五种品质涵盖整张概率表
+  ---
+  duration_ms: 2.5042
+  type: 'test'
+  ...
+# Subtest: 所有图鉴条目均能由实际收竿抽到，且品质抽选与品质内条目数无关
+ok 78 - 所有图鉴条目均能由实际收竿抽到，且品质抽选与品质内条目数无关
+  ---
+  duration_ms: 1.2496
+  type: 'test'
+  ...
+# Subtest: 重复渔获保留个人最大尺寸、累计次数，旧图鉴可原样写入存档
+ok 79 - 重复渔获保留个人最大尺寸、累计次数，旧图鉴可原样写入存档
+  ---
+  duration_ms: 0.3524
+  type: 'test'
+  ...
+# Subtest: workspace generation includes every dirty file in the current project and never saves before opening
+ok 80 - workspace generation includes every dirty file in the current project and never saves before opening
+  ---
+  duration_ms: 271.4851
+  type: 'test'
+  ...
+# Subtest: execution entry captures all current-project drafts and latest revision without saving or starting code
+ok 81 - execution entry captures all current-project drafts and latest revision without saving or starting code
+  ---
+  duration_ms: 92.8219
+  type: 'test'
+  ...
+# Subtest: successful apply clears only matching committed drafts and preserves later edits and other projects
+ok 82 - successful apply clears only matching committed drafts and preserves later edits and other projects
+  ---
+  duration_ms: 64.571
+  type: 'test'
+  ...
+# Subtest: applying generation refreshes the file tree and opens a newly created data module
+ok 83 - applying generation refreshes the file tree and opens a newly created data module
+  ---
+  duration_ms: 36.983
+  type: 'test'
+  ...
+# Subtest: GPT selection routes only review and retains independent provider models and caps
+ok 84 - GPT selection routes only review and retains independent provider models and caps
+  ---
+  duration_ms: 372.1969
+  type: 'test'
+  ...
+# Subtest: changing provider invalidates the confirmed preview and deduplicated request
+ok 85 - changing provider invalidates the confirmed preview and deduplicated request
+  ---
+  duration_ms: 65.9783
+  type: 'test'
+  ...
+# Subtest: GPT missing key opens OpenAI settings without using the saved DeepSeek key
+ok 86 - GPT missing key opens OpenAI settings without using the saved DeepSeek key
+  ---
+  duration_ms: 40.6601
+  type: 'test'
+  ...
+# Subtest: key save, check and delete target only the selected provider
+ok 87 - key save, check and delete target only the selected provider
+  ---
+  duration_ms: 32.1197
+  type: 'test'
+  ...
+# Subtest: targeted GPT review freezes selected model, cap and evidence; manual remains DeepSeek
+ok 88 - targeted GPT review freezes selected model, cap and evidence; manual remains DeepSeek
+  ---
+  duration_ms: 28.227
+  type: 'test'
+  ...
+# Subtest: saved preferences restore independent GPT choices and preserve manual settings
+ok 89 - saved preferences restore independent GPT choices and preserve manual settings
+  ---
+  duration_ms: 25.0581
+  type: 'test'
+  ...
+# Subtest: key file import fills a masked draft without sending or saving it
+ok 90 - key file import fills a masked draft without sending or saving it
+  ---
+  duration_ms: 28.7178
+  type: 'test'
+  ...
+# Subtest: mixed create and replace proposals render distinct file actions and a complete new-file diff
+ok 91 - mixed create and replace proposals render distinct file actions and a complete new-file diff
+  ---
+  duration_ms: 373.1731
+  type: 'test'
+  ...
+# Subtest: added functions show their new signatures and parameters without implying previous implementations existed
+ok 92 - added functions show their new signatures and parameters without implying previous implementations existed
+  ---
+  duration_ms: 30.6059
+  type: 'test'
+  ...
+# Subtest: confirming mixed file actions applies the server proposal once and forwards every created and modified path
+ok 93 - confirming mixed file actions applies the server proposal once and forwards every created and modified path
+  ---
+  duration_ms: 10.3449
+  type: 'test'
+  ...
+# Subtest: legacy proposals without an action retain modify labels even when the previous file was empty
+ok 94 - legacy proposals without an action retain modify labels even when the previous file was empty
+  ---
+  duration_ms: 24.2125
+  type: 'test'
+  ...
+# Subtest: captures all project drafts independently and fingerprints content, hash, revision and active file
+ok 95 - captures all project drafts independently and fingerprints content, hash, revision and active file
+  ---
+  duration_ms: 0.8476
+  type: 'test'
+  ...
+# Subtest: switching model retains recognized requirements and drafts while recalculating a local preview
+ok 96 - switching model retains recognized requirements and drafts while recalculating a local preview
+  ---
+  duration_ms: 8.7257
+  type: 'test'
+  ...
+# Subtest: model switches during scanning discard obsolete responses and only the latest preview can generate
+ok 97 - model switches during scanning discard obsolete responses and only the latest preview can generate
+  ---
+  duration_ms: 13.4802
+  type: 'test'
+  ...
+# Subtest: invalid and insufficient cost caps preserve requirements and block generation until a valid local estimate returns
+ok 98 - invalid and insufficient cost caps preserve requirements and block generation until a valid local estimate returns
+  ---
+  duration_ms: 1476.4393
+  type: 'test'
+  ...
+# Subtest: cost edits debounce local scanning, invalidate sending immediately, and cancel queued scans on unmount
+ok 99 - cost edits debounce local scanning, invalidate sending immediately, and cancel queued scans on unmount
+  ---
+  duration_ms: 583.4125
+  type: 'test'
+  ...
+# Subtest: an obsolete scan error cannot replace the newest model preview, including an AI to demo switch
+ok 100 - an obsolete scan error cannot replace the newest model preview, including an AI to demo switch
+  ---
+  duration_ms: 4.9399
+  type: 'test'
+  ...
+# Subtest: failed source rescans label retained requirements obsolete, block generation, and load a versioned saved notebook
+ok 101 - failed source rescans label retained requirements obsolete, block generation, and load a versioned saved notebook
+  ---
+  duration_ms: 9.6399
+  type: 'test'
+  ...
+# Subtest: a project without requirement blocks can still display its saved notebook without a generation request
+ok 102 - a project without requirement blocks can still display its saved notebook without a generation request
+  ---
+  duration_ms: 4.5533
+  type: 'test'
+  ...
+# Subtest: a notebook response for a previous revision is discarded after changing project version
+ok 103 - a notebook response for a previous revision is discarded after changing project version
+  ---
+  duration_ms: 4.5722
+  type: 'test'
+  ...
+# Subtest: a last-moment draft change prevents submitting even a previously confirmed preview
+ok 104 - a last-moment draft change prevents submitting even a previously confirmed preview
+  ---
+  duration_ms: 4.6585
+  type: 'test'
+  ...
+# Subtest: opening the panel scans without saving drafts, paying, or invoking generation
+ok 105 - opening the panel scans without saving drafts, paying, or invoking generation
+  ---
+  duration_ms: 4.0195
+  type: 'test'
+  ...
+# Subtest: a draft changed during scan invalidates its result and never submits generation
+ok 106 - a draft changed during scan invalidates its result and never submits generation
+  ---
+  duration_ms: 9.7198
+  type: 'test'
+  ...
+# Subtest: generation only submits the confirmed preview ID and apply only submits server proposal IDs
+ok 107 - generation only submits the confirmed preview ID and apply only submits server proposal IDs
+  ---
+  duration_ms: 3.8466
+  type: 'test'
+  ...
+# Subtest: stale proposal and a last-moment draft race both block apply without losing buffers
+ok 108 - stale proposal and a last-moment draft race both block apply without losing buffers
+  ---
+  duration_ms: 8.8618
+  type: 'test'
+  ...
+# Subtest: generation and apply failures retain drafts and show an actionable error
+ok 109 - generation and apply failures retain drafts and show an actionable error
+  ---
+  duration_ms: 7.0802
+  type: 'test'
+  ...
+# Subtest: a failed OpenAI generation job shows a generation error without claiming a proposal ended, and rescans locally
+ok 110 - a failed OpenAI generation job shows a generation error without claiming a proposal ended, and rescans locally
+  ---
+  duration_ms: 8.2756
+  type: 'test'
+  ...
+# Subtest: an apply failure retains the actual proposal but uses a distinct error phase
+ok 111 - an apply failure retains the actual proposal but uses a distinct error phase
+  ---
+  duration_ms: 3.7063
+  type: 'test'
+  ...
+# Subtest: diff text stays literal, unknown usage stays unknown, and calls compare source-target rather than line IDs
+ok 112 - diff text stays literal, unknown usage stays unknown, and calls compare source-target rather than line IDs
+  ---
+  duration_ms: 0.6511
+  type: 'test'
+  ...
+# Subtest: local preview payload preserves invalid caps for scanning while the generation gate validates cost
+ok 113 - local preview payload preserves invalid caps for scanning while the generation gate validates cost
+  ---
+  duration_ms: 0.5536
+  type: 'test'
+  ...
+# Subtest: actual Vue template explains the final comment protocol and escapes untrusted model names
+ok 114 - actual Vue template explains the final comment protocol and escapes untrusted model names
+  ---
+  duration_ms: 68.4665
+  type: 'test'
+  ...
+# Subtest: generation journal shows committed requirements, changed files and both revision entry points as text
+ok 115 - generation journal shows committed requirements, changed files and both revision entry points as text
+  ---
+  duration_ms: 88.5441
+  type: 'test'
+  ...
+# Subtest: collapsed events identify the file, model, finding count or first Lab outcome
+ok 116 - collapsed events identify the file, model, finding count or first Lab outcome
+  ---
+  duration_ms: 11.3745
+  type: 'test'
+  ...
+# Subtest: groups by local midnight, pages into the same day, and shows actual Lab time separately
+ok 117 - groups by local midnight, pages into the same day, and shows actual Lab time separately
+  ---
+  duration_ms: 3.4039
+  type: 'test'
+  ...
+# Subtest: drops pending results from a previous project and refreshes only the active project
+ok 118 - drops pending results from a previous project and refreshes only the active project
+  ---
+  duration_ms: 4.3376
+  type: 'test'
+  ...
+# Subtest: opening the run panel only reads runtime and active-run state; compilation never starts code
+ok 119 - opening the run panel only reads runtime and active-run state; compilation never starts code
+  ---
+  duration_ms: 121.9915
+  type: 'test'
+  ...
+# Subtest: all unsaved drafts compile without writes while dirty and historical projects cannot run
+ok 120 - all unsaved drafts compile without writes while dirty and historical projects cannot run
+  ---
+  duration_ms: 20.5093
+  type: 'test'
+  ...
+# Subtest: failed compilation exposes the exact diagnostic source and does not automatically execute
+ok 121 - failed compilation exposes the exact diagnostic source and does not automatically execute
+  ---
+  duration_ms: 32.3021
+  type: 'test'
+  ...
+# Subtest: start failure retains compile results and never presents an invented process as running
+ok 122 - start failure retains compile results and never presents an invented process as running
+  ---
+  duration_ms: 6.5259
+  type: 'test'
+  ...
+# Subtest: explicit run sends literal argument arrays and stdin with the selected interpreter and saved revision
+ok 123 - explicit run sends literal argument arrays and stdin with the selected interpreter and saved revision
+  ---
+  duration_ms: 7.1439
+  type: 'test'
+  ...
+# Subtest: invalid timeout, excessive arguments, oversized UTF-8 stdin and missing interpreter prevent start
+ok 124 - invalid timeout, excessive arguments, oversized UTF-8 stdin and missing interpreter prevent start
+  ---
+  duration_ms: 7.7485
+  type: 'test'
+  ...
+# Subtest: polling failures retain output; a later result updates stdout, stderr, exit code and elapsed time
+ok 125 - polling failures retain output; a later result updates stdout, stderr, exit code and elapsed time
+  ---
+  duration_ms: 32.8278
+  type: 'test'
+  ...
+# Subtest: late poll responses cannot overwrite explicit stop and delayed stop completion closes only after termination
+ok 126 - late poll responses cannot overwrite explicit stop and delayed stop completion closes only after termination
+  ---
+  duration_ms: 10.1643
+  type: 'test'
+  ...
+# Subtest: stop failure preserves the running process view and allows another stop attempt
+ok 127 - stop failure preserves the running process view and allows another stop attempt
+  ---
+  duration_ms: 7.5171
+  type: 'test'
+  ...
+# Subtest: page reopen restores the active run using its actual project and revision, never starts another
+ok 128 - page reopen restores the active run using its actual project and revision, never starts another
+  ---
+  duration_ms: 6.132
+  type: 'test'
+  ...
+# Subtest: restoring a run in the current project shows its actual entry file in the disabled selector
+ok 129 - restoring a run in the current project shows its actual entry file in the disabled selector
+  ---
+  duration_ms: 7.0326
+  type: 'test'
+  ...
+# Subtest: a delayed start keeps its original project identity after the editor changes projects
+ok 130 - a delayed start keeps its original project identity after the editor changes projects
+  ---
+  duration_ms: 23.4622
+  type: 'test'
+  ...
+# Subtest: state restore failure blocks duplicate execution, and compilation results become stale after edits
+ok 131 - state restore failure blocks duplicate execution, and compilation results become stale after edits
+  ---
+  duration_ms: 11.2226
+  type: 'test'
+  ...
+# Subtest: unmount cancels polling without automatically issuing a process-stop request
+ok 132 - unmount cancels polling without automatically issuing a process-stop request
+  ---
+  duration_ms: 567.1861
+  type: 'test'
+  ...
+# Subtest: actual run template explains permissions, imported resources and dependency choice, and escapes filenames
+ok 133 - actual run template explains permissions, imported resources and dependency choice, and escapes filenames
+  ---
+  duration_ms: 33.8393
+  type: 'test'
+  ...
+# Subtest: untrusted report HTML, scripts, image requests and dangerous links remain inert
+ok 134 - untrusted report HTML, scripts, image requests and dangerous links remain inert
+  ---
+  duration_ms: 8.5345
+  type: 'test'
+  ...
+# Subtest: TOC ids are generated locally and duplicate titles remain distinct
+ok 135 - TOC ids are generated locally and duplicate titles remain distinct
+  ---
+  duration_ms: 1.3579
+  type: 'test'
+  ...
+# Subtest: symbol filtering combines text and file scope
+ok 136 - symbol filtering combines text and file scope
+  ---
+  duration_ms: 0.3226
+  type: 'test'
+  ...
+# Subtest: call graph never draws an unresolved or missing target as a known relation
+ok 137 - call graph never draws an unresolved or missing target as a known relation
+  ---
+  duration_ms: 0.3656
+  type: 'test'
+  ...
+# Subtest: graph bounding reports hidden nodes rather than silently dropping them
+ok 138 - graph bounding reports hidden nodes rather than silently dropping them
+  ---
+  duration_ms: 0.3602
+  type: 'test'
+  ...
+# Subtest: Python tokenization preserves exact source text including HTML characters
+ok 139 - Python tokenization preserves exact source text including HTML characters
+  ---
+  duration_ms: 1.0392
+  type: 'test'
+  ...
+# Subtest: count includes unicode codepoints, excludes whitespace and is strict above 5000
+ok 140 - count includes unicode codepoints, excludes whitespace and is strict above 5000
+  ---
+  duration_ms: 0.4633
+  type: 'test'
+  ...
+# Subtest: download token can only be attached to the dedicated same-origin API route
+ok 141 - download token can only be attached to the dedicated same-origin API route
+  ---
+  duration_ms: 0.2504
+  type: 'test'
+  ...
+# Subtest: a million-character manual is paginated with bounded rendering and complete retained content
+ok 142 - a million-character manual is paginated with bounded rendering and complete retained content
+  ---
+  duration_ms: 35.12
+  type: 'test'
+  ...
+# Subtest: usage displays actual tokens only with an API receipt and reads estimated_cost_cny
+ok 143 - usage displays actual tokens only with an API receipt and reads estimated_cost_cny
+  ---
+  duration_ms: 0.6864
+  type: 'test'
+  ...
+# Subtest: source references validate decoded relative paths and integer line ranges
+ok 144 - source references validate decoded relative paths and integer line ranges
+  ---
+  duration_ms: 0.9562
+  type: 'test'
+  ...
+# Subtest: only valid local references render source buttons; plain text and model-disabled links stay inert
+ok 145 - only valid local references render source buttons; plain text and model-disabled links stay inert
+  ---
+  duration_ms: 2.2164
+  type: 'test'
+  ...
+# Subtest: old report source lookup uses its revision despite a current same-name file
+ok 146 - old report source lookup uses its revision despite a current same-name file
+  ---
+  duration_ms: 0.4504
+  type: 'test'
+  ...
+# Subtest: missing, mismatched or invalid report evidence never falls back to current source
+ok 147 - missing, mismatched or invalid report evidence never falls back to current source
+  ---
+  duration_ms: 1.0203
+  type: 'test'
+  ...
+# Subtest: source viewer and report locator use physical Python lines without a phantom trailing line
+ok 148 - source viewer and report locator use physical Python lines without a phantom trailing line
+  ---
+  duration_ms: 0.3036
+  type: 'test'
+  ...
+# Subtest: interrupted submissions distinguish unknown charges, real usage and requests not sent
+ok 149 - interrupted submissions distinguish unknown charges, real usage and requests not sent
+  ---
+  duration_ms: 0.2125
+  type: 'test'
+  ...
+# Subtest: directory upload removes environment noise before limits and explicitly preserves its root for backend normalization
+ok 150 - directory upload removes environment noise before limits and explicitly preserves its root for backend normalization
+  ---
+  duration_ms: 2.8255
+  type: 'test'
+  ...
+# Subtest: file counts and size failures are checked before decoding without silently truncating a project
+ok 151 - file counts and size failures are checked before decoding without silently truncating a project
+  ---
+  duration_ms: 9.1664
+  type: 'test'
+  ...
+# Subtest: Python uploads decode UTF-8 and declared GBK without replacing invalid bytes
+ok 152 - Python uploads decode UTF-8 and declared GBK without replacing invalid bytes
+  ---
+  duration_ms: 1.7255
+  type: 'test'
+  ...
+# Subtest: finding filters retain original report indices so edits target the correct persisted finding
+ok 153 - finding filters retain original report indices so edits target the correct persisted finding
+  ---
+  duration_ms: 0.5417
+  type: 'test'
+  ...
+# Subtest: review UI safely renders real evidence, disposition and authenticated local report downloads
+ok 154 - review UI safely renders real evidence, disposition and authenticated local report downloads
+  ---
+  duration_ms: 254.9019
+  type: 'test'
+  ...
+# Subtest: unsaved local findings do not offer disposition or downloads before a review is persisted
+ok 155 - unsaved local findings do not offer disposition or downloads before a review is persisted
+  ---
+  duration_ms: 67.1732
+  type: 'test'
+  ...
+# Subtest: a saved cross-file finding shows the second location, trigger and human note
+ok 156 - a saved cross-file finding shows the second location, trigger and human note
+  ---
+  duration_ms: 41.8776
+  type: 'test'
+  ...
+# Subtest: Ruff findings are labeled as local rules instead of model output
+ok 157 - Ruff findings are labeled as local rules instead of model output
+  ---
+  duration_ms: 71.607
+  type: 'test'
+  ...
+# Subtest: history exposes saved result and queued cancellation but never promises cancellation of a running request
+ok 158 - history exposes saved result and queued cancellation but never promises cancellation of a running request
+  ---
+  duration_ms: 7.3883
+  type: 'test'
+  ...
+# Subtest: bundled manual download tokens never attach to external or unrelated URLs
+ok 159 - bundled manual download tokens never attach to external or unrelated URLs
+  ---
+  duration_ms: 0.4699
+  type: 'test'
+  ...
+# Subtest: journal links restore the exact historical report, finding, file and evidence record
+ok 160 - journal links restore the exact historical report, finding, file and evidence record
+  ---
+  duration_ms: 144.1361
+  type: 'test'
+  ...
+# Subtest: overlapping directions count unique findings and combine with verification without changing saved indices
+ok 161 - overlapping directions count unique findings and combine with verification without changing saved indices
+  ---
+  duration_ms: 0.5255
+  type: 'test'
+  ...
+# Subtest: historical accepted findings remain unverified and unclassified; escaped evidence is never trusted HTML
+ok 162 - historical accepted findings remain unverified and unclassified; escaped evidence is never trusted HTML
+  ---
+  duration_ms: 91.0037
+  type: 'test'
+  ...
+# Subtest: finding details retain requirement snapshot, assumptions and separate verification state
+ok 163 - finding details retain requirement snapshot, assumptions and separate verification state
+  ---
+  duration_ms: 44.9905
+  type: 'test'
+  ...
+# Subtest: review lists executed checks and keeps local processing failures in a collapsed record
+ok 164 - review lists executed checks and keeps local processing failures in a collapsed record
+  ---
+  duration_ms: 27.9408
+  type: 'test'
+  ...
+# Subtest: external import accepts only a bounded result object without inventing pass or source matching
+ok 165 - external import accepts only a bounded result object without inventing pass or source matching
+  ---
+  duration_ms: 2.3504
+  type: 'test'
+  ...
+# Subtest: saved result recovery offers only save_review, never generic retry for unknown paid requests
+ok 166 - saved result recovery offers only save_review, never generic retry for unknown paid requests
+  ---
+  duration_ms: 12.7389
+  type: 'test'
+  ...
+# Subtest: production requirement and evidence mutations use immutable project and revision routes
+ok 167 - production requirement and evidence mutations use immutable project and revision routes
+  ---
+  duration_ms: 13.8707
+  type: 'test'
+  ...
+# Subtest: review direction, requirement, Git scope and budget changes invalidate a previously confirmed preview
+ok 168 - review direction, requirement, Git scope and budget changes invalidate a previously confirmed preview
+  ---
+  duration_ms: 18.4348
+  type: 'test'
+  ...
+# Subtest: reopening a saved revision retains its concrete processing records
+ok 169 - reopening a saved revision retains its concrete processing records
+  ---
+  duration_ms: 13.9578
+  type: 'test'
+  ...
+# Subtest: targeted knowledge review uses the same direction and production evidence selection as normal review
+ok 170 - targeted knowledge review uses the same direction and production evidence selection as normal review
+  ---
+  duration_ms: 14.6722
+  type: 'test'
+  ...
+# Subtest: performance comparison preserves mismatched conditions and sends optional supporting records
+ok 171 - performance comparison preserves mismatched conditions and sends optional supporting records
+  ---
+  duration_ms: 5.6947
+  type: 'test'
+  ...
+# Subtest: verification drafts keep the event seen when editing began instead of adopting a later refresh
+ok 172 - verification drafts keep the event seen when editing began instead of adopting a later refresh
+  ---
+  duration_ms: 4.6421
+  type: 'test'
+  ...
+# Subtest: a rejected stale verification refreshes the report without automatically resubmitting the draft
+ok 173 - a rejected stale verification refreshes the report without automatically resubmitting the draft
+  ---
+  duration_ms: 16.012
+  type: 'test'
+  ...
+# Subtest: GPT action is visible while saved DeepSeek reports retain their provider identity
+ok 174 - GPT action is visible while saved DeepSeek reports retain their provider identity
+  ---
+  duration_ms: 170.5188
+  type: 'test'
+  ...
+# Subtest: specific model choice stays visible above collapsed tools and dirty action says save first
+ok 175 - specific model choice stays visible above collapsed tools and dirty action says save first
+  ---
+  duration_ms: 26.961
+  type: 'test'
+  ...
+# Subtest: compact review renders one selected detail while retaining report actions and saved disposition
+ok 176 - compact review renders one selected detail while retaining report actions and saved disposition
+  ---
+  duration_ms: 25.7097
+  type: 'test'
+  ...
+# Subtest: a file without a selected issue never displays another file recommendation
+ok 177 - a file without a selected issue never displays another file recommendation
+  ---
+  duration_ms: 25.8234
+  type: 'test'
+  ...
+# Subtest: out of range selections use the first available detail while regular mode retains the list
+ok 178 - out of range selections use the first available detail while regular mode retains the list
+  ---
+  duration_ms: 41.6006
+  type: 'test'
+  ...
+# Subtest: filtered issue navigation emits original saved indices and matching source locations
+ok 179 - filtered issue navigation emits original saved indices and matching source locations
+  ---
+  duration_ms: 4.7963
+  type: 'test'
+  ...
+# Subtest: collapse signal closes auxiliary details without clearing selection, filters or unsaved judgments
+ok 180 - collapse signal closes auxiliary details without clearing selection, filters or unsaved judgments
+  ---
+  duration_ms: 2.9038
+  type: 'test'
+  ...
+# Subtest: parent review settings remain inside the collapsed tools section
+ok 181 - parent review settings remain inside the collapsed tools section
+  ---
+  duration_ms: 20.4011
+  type: 'test'
+  ...
+1..181
+# tests 181
+# suites 0
+# pass 181
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3288.9219

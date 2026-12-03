@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "checked_at": "2026-12-03T11:54:33.392Z",
+  "before_revision": "05d900e50c7f4b219654563482c8fe26",
+  "after_revision": "3e5cb1e6d7134266822ef8c13e08777e",
+  "files": [
+    "controller.py",
+    "models.py",
+    "result_view.py"
+  ],
+  "graph_counts": [
+    {
+      "nodes": 2,
+      "edges": 1
+    },
+    {
+      "nodes": 3,
+      "edges": 2
+    }
+  ],
+  "generated_mode": "demo",
+  "real_provider_requests": 0,
+  "scan_preserved_sources": true,
+  "generate_preserved_sources": true,
+  "historical_revision_preserved": true,
+  "notebook_updated": true,
+  "remaining_requirements": 0,
+  "errors": [],
+  "failures": [],
+  "initial_preflight_failures": [],
+  "external_requests": [],
+  "screenshots": [
+    "01-requirements-scanned.png",
+    "02-code-diff.png",
+    "03-functions-parameters.png",
+    "04-before-after-calls.png",
+    "05-before-after-notebook.png",
+    "06-applied-workspace.png"
+  ]
+}

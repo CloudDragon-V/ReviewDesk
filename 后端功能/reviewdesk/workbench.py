@@ -20,14 +20,8 @@ from .review_workflow import ReviewWorkflow
 from .production_workflow import ProductionWorkflow
 from .editor_workflow import EditorWorkflow
 
-APP_VERSION = "0.6.4"
-BUILD_ID = "20261203.8"
-
-
-def validated_sources(files: list[dict], language: str = "python") -> list[SourceFile]:
-    """Compatibility wrapper; imports also expose the returned skip limitations."""
-    from .project_sources import prepare_uploaded_sources
-    return prepare_uploaded_sources(files, language)[0]
+APP_VERSION = "0.6.5"
+BUILD_ID = "20261203.9"
 
 
 class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):

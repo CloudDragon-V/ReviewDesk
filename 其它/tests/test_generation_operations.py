@@ -43,24 +43,27 @@ class GenerationOperationTests(unittest.TestCase):
         created = next(edit for edit in proposal['edits'] if edit['path'] == 'items.py')
         self.assertEqual('create', created['action'])
         self.assertEqual('', created['before'])
-        self.assertIn('--- /dev/null\n+++ after/items.py', created['diff'])
-        changes = {(item['path'], item['name']): item for item in proposal['symbol_changes']}
+        after = {**FILES, **{edit['path']: edit['after'] for edit in proposal['edits']}}
+        comparison = intent.compare_programs(FILES, after)
+        changes = {(item['path'], item['name']): item for item in comparison['symbol_changes']}
         self.assertEqual('added', changes[('items.py', 'items.get_items')]['kind'])
         discount = changes[('pricing.py', 'pricing.discounted_total')]
         self.assertEqual('added', discount['kind'])
         self.assertTrue(any('discount' in value for value in discount['parameters']))
-        program = proposal['program_after']
+        program = comparison['program_after']
         symbols = {item['id']: item for item in program['symbols']}
         called = {symbols[item['target']]['name'] for item in program['calls']
                   if item.get('resolved') and symbols[item['source']]['name'] == 'main'}
         self.assertTrue({'get_items', 'discounted_total'}.issubset(called))
-        self.assertIn('items.py', proposal['memory_after'])
+        self.assertIn('items.py', comparison['memory_after'])
 
     def test_old_responses_default_to_replace_and_allow_new_functions(self):
         proposal = intent.make_proposal(intent.DEMO_FILES, intent.demo_response(intent.DEMO_FILES))
         self.assertEqual({'replace'}, {edit['action'] for edit in proposal['edits']})
+        after = {**intent.DEMO_FILES, **{edit['path']: edit['after'] for edit in proposal['edits']}}
+        comparison = intent.compare_programs(intent.DEMO_FILES, after)
         self.assertTrue(any(change['name'] == 'models.matches_risk' and change['kind'] == 'added'
-                            for change in proposal['symbol_changes']))
+                            for change in comparison['symbol_changes']))
 
     def test_cannot_create_over_existing_file_even_when_omitted_from_context(self):
         files = {**FILES, 'items.py': 'ORIGINAL = True\n'}
@@ -116,7 +119,8 @@ class GenerationOperationTests(unittest.TestCase):
         self.assertEqual('create', created['action'])
         self.assertEqual('', created['before'])
         self.assertEqual('', created['after'])
-        self.assertIn('data/__init__.py', proposal['memory_after'])
+        after = {**FILES, **{edit['path']: edit['after'] for edit in proposal['edits']}}
+        self.assertIn('data/__init__.py', intent.build_notebook(after))
 
     def test_create_requires_explicit_action_empty_old_and_complete_source(self):
         alterations = ({'action': 'delete'}, {'action': None}, {'old': 'existing'},

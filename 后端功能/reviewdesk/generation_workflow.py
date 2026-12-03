@@ -17,7 +17,7 @@ from .editor_workflow import (_check_text, _digest, _editor_program, _encode_edi
                               _publish_new_file, _undo_file_addition)
 from .openai_api import OpenAIClient, BUDGET_USD_TO_CNY
 from .project_sources import prepare_uploaded_sources
-from .providers import (enforce_cost_limit, pricing_info, provider_for_model,
+from .providers import (pricing_info, provider_for_model,
                         review_estimate_cost, usage_for_model)
 from . import intent_precompile as compiler
 
@@ -60,7 +60,6 @@ def _enforce_generation_cost(cost, usd_limit, cny_limit):
     if cost > Decimal(cny_limit):
         estimated_usd = (Decimal(cost) / BUDGET_USD_TO_CNY).quantize(Decimal('0.00000001'))
         raise ValueError(f'本次保守费用估算 ${estimated_usd} 超过上限 ${usd_limit}；请减小上下文或调整上限（最多 10 美元）。')
-    enforce_cost_limit(cost, cny_limit)
 
 
 def _compile_snapshot(files):
@@ -126,7 +125,7 @@ def _safe(value, key=''):
     return value
 
 
-def _check_inventory(workspace, revision, project):
+def _check_inventory(revision, project):
     if project.get('source_path'):
         current = scan_project(Path(project['source_path']), analyze=False)
         if {s.path for s in current.files} != {s['path'] for s in revision['sources']}:
@@ -135,7 +134,7 @@ def _check_inventory(workspace, revision, project):
 
 def _freeze(workspace, revision_id, drafts):
     revision, project = workspace._editable_revision(revision_id)
-    _check_inventory(workspace, revision, project)
+    _check_inventory(revision, project)
     opened = {s['path']: workspace.open_editor(revision_id, s['path']) for s in revision['sources']}
     base_files = {path: item['content'] for path, item in opened.items()}
     files = dict(base_files)
@@ -159,7 +158,7 @@ def _freeze(workspace, revision_id, drafts):
 
 def _check_frozen(workspace, frozen):
     revision, project = workspace._editable_revision(frozen['revision_id'])
-    _check_inventory(workspace, revision, project)
+    _check_inventory(revision, project)
     for path, original in frozen['opened'].items():
         current = workspace.open_editor(frozen['revision_id'], path)
         if any(current[k] != original[k] for k in ('expected_sha256', 'disk_sha256', 'content')):
@@ -226,7 +225,7 @@ def preview_generation(workspace, *, revision_id, active_path='', drafts=None,
                  'notebook_chars': len(context['memory'])}
         prepared = {'frozen': frozen, 'context': context, 'request_json': serialized, 'model': model,
                     'mode': mode, 'max_cost_cny': max_cost_cny, 'max_cost_usd': max_cost_usd,
-                    'stats': stats, 'requirements': blocks}
+                    'stats': stats}
         identifier = workspace._register_preview('generation_input', prepared=prepared)
         return {'preview_id': identifier, 'revision_id': revision_id, 'requirements': blocks,
                 'memory': context['memory'], 'files': [{'path': p, 'chars': len(c)} for p, c in context['files'].items()],
@@ -255,7 +254,7 @@ def _with_drafts(proposal, frozen):
                           'diff': ''.join(difflib.unified_diff(before.splitlines(keepends=True),
                                       after.splitlines(keepends=True), fromfile='/dev/null' if created else 'before/' + path, tofile='after/' + path))})
     proposal['edits'] = edits
-    return proposal
+    return proposal, final
 
 
 def start_generation(workspace, preview_id):
@@ -301,13 +300,10 @@ def start_generation(workspace, preview_id):
             proposal = compiler.make_proposal(prepared['frozen']['files'], response,
                                              allowed_paths=set(prepared['context']['files']))
             _check_redaction_stability(prepared['frozen']['files'], response, proposal, key)
-            proposal = _with_drafts(proposal, prepared['frozen'])
+            proposal, final = _with_drafts(proposal, prepared['frozen'])
             # Derive public AST facts from redacted source, before extracting literals.
             # Redacting an already extracted literal would lose its assignment context.
             safe_before = _safe(prepared['frozen']['base_files'], key)
-            final = dict(prepared['frozen']['files'])
-            for edit in proposal['edits']:
-                final[edit['path']] = edit['after']
             # Apply compiles the entire snapshot; catch untouched syntax errors now.
             _compile_snapshot(final)
             safe_after = _safe(final, key)
@@ -428,7 +424,6 @@ def apply_generation(workspace, proposal_id, revision_id):
                     'created_paths': [edit['path'] for edit in proposal['edits'] if edit.get('action') == 'create'],
                     'model': audit['model'], 'mode': audit['mode'],
                     'source_revision_id': revision_id, 'checked': 'python-compile-only'}
-                workspace.knowledge._prepare(sources, program)
                 with ExitStack() as rollback:
                     def write_files():
                         _check_frozen(workspace, frozen)

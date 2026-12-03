@@ -30,7 +30,8 @@ test('call graph never draws an unresolved or missing target as a known relation
   const graph = layoutGraph(symbols, calls)
   assert.equal(graph.edges.length, 1)
   assert.equal(graph.nodes.length, 2)
-  assert.ok(graph.nodes[0].x < graph.nodes[1].x)
+  assert.equal(graph.nodes[0].x, graph.nodes[1].x)
+  assert.ok(graph.nodes[0].y < graph.nodes[1].y)
   assert.equal(layoutGraph(symbols, calls, '', 'main.py').edges.length, 0)
 })
 

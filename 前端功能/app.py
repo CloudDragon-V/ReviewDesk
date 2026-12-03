@@ -1,7 +1,6 @@
 """Run from source or from the self-contained Windows distribution."""
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 

@@ -1,4 +1,4 @@
-# ReviewDesk Reading 0.6.4 — third-party notices
+# ReviewDesk Reading 0.6.5 — third-party notices
 
 ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.
 Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.

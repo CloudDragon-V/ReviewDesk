@@ -8,7 +8,6 @@ import re
 
 from .api import ApiError, DeepSeekClient, MODELS, estimate_cost
 from .context import estimate_tokens, redact_secrets, source_lines
-from .models import Usage
 from .manual import _text, source_reference
 from .service import scrub
 from .semantic_notes import semantic_notes
