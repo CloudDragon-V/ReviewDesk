@@ -115,10 +115,9 @@ async function start() {
   const payload = { revision_id: props.context.revision_id, entry_path: entryPath.value,
     interpreter_path: interpreterMode.value === 'custom' ? interpreterPath.value.trim() : '', args: [...args.value],
     stdin: stdinText.value, timeout_seconds: Number(timeoutSeconds.value) }
-  const fingerprint = contextFingerprint.value, projectId = props.context.project_id, request = ++requestSequence
+  const projectId = props.context.project_id, request = ++requestSequence
   starting.value = true; localError.value = ''; pollError.value = ''
   try {
-    if (fingerprint !== contextFingerprint.value || !latest.value || hasDrafts.value) throw new Error('项目版本或草稿已变化，请保存后重试。')
     const result = await post('/execution/start', payload)
     if (!mounted || request !== requestSequence) return
     if (!result.run_id) throw new Error('后台没有返回运行编号。')

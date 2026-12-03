@@ -1,0 +1,9 @@
+{
+  "id": "yellow-perch",
+  "file": "yellow-perch.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 黄鲈, yellow perch. Golden-yellow elongated perch with six strong dark olive vertical bars across flank, pale belly, two separate dorsal fins with spiny front dorsal, bright warm orange pelvic and anal fins, slightly forked tail. Crisp recognizable vertical-striped yellow perch anatomy, fine scale detail.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-c5bd6213-f6db-4e1c-ba58-2a5541b83bb9.png",
+  "review": "Visually checked: Complete yellow perch with bold vertical bars, spiny double dorsal and orange lower fins.",
+  "sha256": "7b6bfbb4d1938f17c667af3177ce5bd91b79de251e7baa560896f8200e6e29af"
+}

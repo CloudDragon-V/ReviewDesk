@@ -1,0 +1,8 @@
+{
+  "id": "message-bottle",
+  "file": "message-bottle.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 漂流信瓶, one long pale sea-green transparent glass message bottle sealed with old cork. A rolled warm ivory parchment tied with fine brown thread is clearly visible inside. Rounded shoulders, long narrow neck, thick glass lip, delicate worn glass bubbles and faint water patina. Bottle tilted diagonally slightly, full base and cork intact. No writing on parchment, no label, no other objects. Keep entire bottle within central 66 percent square canvas.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-3e06a092-5fb5-4aea-b73f-e472e945ed93.png",
+  "review": "Visually inspected: corked sea-green bottle containing a rolled parchment tied with thread, clear glass and complete isolated form."
+}

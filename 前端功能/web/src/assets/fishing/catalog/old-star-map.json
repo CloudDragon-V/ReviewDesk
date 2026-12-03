@@ -1,0 +1,8 @@
+{
+  "id": "old-star-map",
+  "file": "old-star-map.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 船长星图, one UNFURLED old parchment star map, an irregular warm ivory sheet with both side edges slightly curled, water-worn corners and delicate paper fibers. On paper show beautiful dark navy star points connected by fine constellation lines, a subtle compass-star graphic, several tiny golden star accents. Near the brightest large star is one tiny hand-drawn pencil HOUSE symbol. Absolutely NO words, NO letters, NO numbers. Map remains visibly flat and open, not rolled, not a bag. Oblique top view, complete map within central 68 percent canvas.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-58544d66-59e1-45fd-a4c9-b90447ce8b35.png",
+  "review": "Visually inspected: open curled parchment star map with constellation points and lines, a little house next to the brightest star; no text."
+}

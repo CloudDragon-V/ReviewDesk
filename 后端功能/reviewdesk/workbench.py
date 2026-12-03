@@ -20,8 +20,8 @@ from .review_workflow import ReviewWorkflow
 from .production_workflow import ProductionWorkflow
 from .editor_workflow import EditorWorkflow
 
-APP_VERSION = "0.6.5"
-BUILD_ID = "20261203.9"
+APP_VERSION = "0.6.6"
+BUILD_ID = "20261203.10"
 
 
 class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):

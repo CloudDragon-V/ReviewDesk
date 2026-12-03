@@ -1,0 +1,8 @@
+{
+  "id": "driftwood",
+  "file": "driftwood.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 鹿角浮木, one beautiful antler-shaped piece of driftwood. Medium brown water-worn wood, central gently curved branch forks into four smooth tapering antler-like tips. Fine undulating wood grain, two small knots, pale rubbed ridges and dark wet crevices. It is clearly weathered WOOD, not animal bone. Diagonal arrangement. Keep full object within central 68 percent canvas, all branching ends complete; no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-2131f340-0b6a-471c-af24-3420ca8b646c.png",
+  "review": "Visually inspected: one antler-shaped wooden branch with four rounded tips, strong woodgrain and knots, no generic container."
+}

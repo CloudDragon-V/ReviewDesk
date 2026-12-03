@@ -1,0 +1,9 @@
+{
+  "id": "common-carp",
+  "file": "common-carp.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 青背鲤, common carp. Robust elongated bronze-green body, conspicuous neatly overlapping roof-tile scales with dark moss edges, gently arched back, pale golden belly, two fine short barbels at mouth, long dorsal fin and forked warm brown tail. Mature natural common carp anatomy; distinct green back and tiled scales.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-83f3399b-e8da-465a-854a-6a41fc75b9f0.png",
+  "review": "Visually checked: Complete bronze-green common carp with tile scales and barbels; distinct species silhouette. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "fcd83cc734c9094997c7fd42c9df936376c27eeb0c00aa9c8620c7e909d93205"
+}

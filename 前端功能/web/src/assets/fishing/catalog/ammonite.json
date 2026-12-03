@@ -1,0 +1,8 @@
+{
+  "id": "ammonite",
+  "file": "ammonite.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 菊石化石, one beautiful ancient brown ammonite fossil. Strong continuous coiled spiral shape with clearly visible ribbed chambers expanding from tight center to wide outer whorl. Warm chestnut and ochre stone, some polished chamber cross-sections and rough weathered matrix at outer edge, tiny mineral flecks. Oblique frontal view revealing a little fossil thickness, complete round spiral readable at small size. Single fossil within central 64 percent canvas, no live animal or extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-39e83abe-ec43-47d5-8fa4-558d54da5325.png",
+  "review": "Visually inspected: complete warm brown ammonite fossil with clear continuous spiral and polished expanding chambers."
+}

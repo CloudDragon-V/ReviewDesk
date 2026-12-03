@@ -1,0 +1,9 @@
+{
+  "id": "glass-catfish",
+  "file": "glass-catfish.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 玻璃猫鱼, glass catfish. A slender almost transparent fish with visible delicate spine and translucent ribs through glasslike silvery body, two very long fine mouth barbels, small opaque pearly head with black eye, long transparent anal fin along underside, tiny dorsal fin and forked clear tail. Isolated side profile on genuine transparent alpha; body must remain subtly visible with pale silver-blue highlights and light edges, not filled white, not an eel.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-15e3490f-2fa0-494d-80ef-709b902476a2.png",
+  "review": "Visually checked: complete transparent glass catfish with visible spine/ribs, long anal fin and two intact barbels.",
+  "sha256": "7e283ccdb2d6b907561fe32b4fc783776431e82e7fadfcf4f1059ab78d0d6d5b"
+}

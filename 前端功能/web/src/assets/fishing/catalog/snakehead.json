@@ -1,0 +1,11 @@
+{
+  "id": "snakehead",
+  "file": "snakehead.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 乌鳢, northern snakehead. Long powerful dark slate-olive fish with rounded snake-like broad head, large mouth, long low dorsal fin almost spanning back and long anal fin, rounded paddle tail. Dark irregular mottled chain markings along flank over smoky green skin/scales, pale underside. No whiskers, distinctly snakehead not eel or carp.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-a5eb1c66-d326-448c-b8ee-5980a351f45f.png",
+  "review": "Visually checked: complete recognizable fish anatomy and natural hand painted detail. Final transparent composite check delegated to parent.",
+  "original_source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-54fb52f2-12a4-4ae4-9cec-1f1830ea5bc2.png",
+  "revision_prompt": "Remove the entire pale grey white background from this fish artwork. Preserve the fish anatomy and painting exactly; entire dark mottled snakehead, all fins and round tail intact. Make every pixel outside the fish clean genuine transparent alpha, no background texture, no shadow, no haze. Natural clean fish outline with generous transparent padding. Do not add any objects or lettering.",
+  "sha256": "305377ec00eef1b994396f5b681db7781e45aa46b7313314649f620684784b7c"
+}

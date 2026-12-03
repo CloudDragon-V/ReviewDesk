@@ -1,0 +1,8 @@
+{
+  "id": "crayfish",
+  "file": "crayfish.png",
+  "tool": "image_gen",
+  "prompt": "Single collectible inventory illustration for a cozy woodland fishing game. A bright scarlet red freshwater crayfish with two large powerful red claws, segmented curled abdomen and fan tail, delicate long antennae, naturally accurate full animal. Naturalistic hand-painted storybook art, warm gentle highlights, beautiful tactile detail readable at 80 pixels. Entire subject centered with generous 15% empty padding. Transparent background, isolated clean cutout. No halo, floor, shadow, scenery, border or lettering. No cut off appendages. 768 square.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-4ee60540-978e-4ca6-b208-ca601642ccf8.png",
+  "review": "已目视确认条目特征、完整轮廓与透明背景；使用原始PNG。"
+}

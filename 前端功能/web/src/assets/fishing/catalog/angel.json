@@ -1,0 +1,9 @@
+{
+  "id": "angel",
+  "file": "angel.png",
+  "tool": "image_gen built-in",
+  "prompt": "One cloud patterned freshwater angelfish 云纹神仙鱼, side profile facing right. Tall laterally thin silver cream triangular body, very tall pointed dorsal fin and long triangular anal fin, two graceful long threadlike pelvic feelers, natural small fan tail. Pale cream pearl body with soft gray cloud-shaped marbling, gentle luminous scales. Distinct freshwater Pterophyllum silhouette. Fine hand-painted naturalistic cozy storybook game inventory art, softly lit. Full animal and every filament tip centered inside middle 65% of square image with wide empty margins. True transparent alpha background. No glow, outside shadow, water, scene, frame or text. 768 square.",
+  "revision_prompt": "Precise background removal. Keep only the angelfish anatomical shape: body, fins and two slender feelers. Remove every irregular white paint fleck and white background remnant outside the silhouette, especially around left tail and between long bottom feelers. Fully transparent alpha, no background and no halo. Preserve delicate fish detail, zoom out slightly for spacious empty margins. Square transparent PNG.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-240a0b2a-d2f4-40b1-b2d3-1beede7f577b.png",
+  "review": "Reviewed tall triangular angelfish, cloud-gray marbling and two full long ventral filaments. Broad white remnants removed with image-tool edit; subtle pale edge remains."
+}

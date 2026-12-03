@@ -1,0 +1,9 @@
+{
+  "id": "perch",
+  "file": "perch.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 花鲈, spotted sea bass. Long strong silvery-blue body with multiple horizontal rows of distinct small charcoal spots, pointed head with wide hinged mouth, spiny front dorsal and softer rear dorsal, broad strong tail, subtle silver-green highlights. Natural elegant predatory bass anatomy, bright metallic silver scale detail; not a carp.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-45e4aecf-4659-49d1-8121-512818d12e54.png",
+  "review": "Visually checked: Complete spotted silver bass with rows of spots and spiny dorsal, clear predatory head. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "b67f105e0f2ca09a6c44a17cbb5ec0054a8ed46dde6229e5c1f0cafedbf0e474"
+}

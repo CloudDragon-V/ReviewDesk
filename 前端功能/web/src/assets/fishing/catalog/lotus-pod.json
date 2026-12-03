@@ -1,0 +1,8 @@
+{
+  "id": "lotus-pod",
+  "file": "lotus-pod.png",
+  "tool": "image_gen",
+  "prompt": "Single collectible inventory illustration for a cozy woodland fishing game. A small fresh green lotus seedpod, tilted round conical top with circular seed holes and two visible dark seeds, a short curved stalk. Naturalistic hand-painted storybook art, warm gentle highlights, beautiful tactile detail readable at 80 pixels. Entire subject centered with generous 15% empty padding. Transparent background, isolated clean cutout. No halo, floor, shadow, scenery, border or lettering. No cut off appendages. 768 square.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-221c1edf-08e3-47a1-a724-51ea7ec83e1b.png",
+  "review": "已目视确认物种特征和完整轮廓，透明背景原图；实际小图显示再由界面验收。"
+}

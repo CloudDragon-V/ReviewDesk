@@ -1,0 +1,8 @@
+{
+  "id": "bottle-cap",
+  "file": "bottle-cap.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 汽水瓶盖, a single old mint-green metal soda crown cap. Low circular top and carefully folded toothed crimped rim clearly visible in oblique top-down view. Muted mint enamel with small chips revealing dull silver, a little brown patina in creases, plain top with absolutely no branding or writing. Keep entire cap within central 68 percent of canvas, generous empty transparent margins, no bottle and no extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-06956fcb-8651-4401-8dc4-ee7919bad0a6.png",
+  "review": "Visually inspected: single mint crown bottle cap with crimped rim, chipped paint and no branding, full isolated silhouette."
+}

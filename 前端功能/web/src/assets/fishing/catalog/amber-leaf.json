@@ -1,0 +1,8 @@
+{
+  "id": "amber-leaf",
+  "file": "amber-leaf.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 叶脉琥珀, one irregular polished golden amber gemstone enclosing a single complete delicate small leaf. Amber is translucent honey-gold with softly rounded natural edges, warm inner refraction and a few tiny ancient bubbles. The enclosed leaf lies flat and clearly visible through the amber, fine branching veins and slender stem preserved, deep russet-gold colour. No jewelry setting. One whole amber piece within central 64 percent canvas, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-45932967-e7d3-4632-b788-34048270e05a.png",
+  "review": "Visually inspected: translucent golden amber enclosing one complete leaf with fine branching veins and stem, polished natural outline."
+}

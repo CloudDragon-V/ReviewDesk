@@ -220,10 +220,11 @@ class _Analyzer:
                 decorated = bool(node.decorator_list)
                 scope.bindings[node.name].append(("unknown" if conditional or decorated else "symbol", child, node.lineno))
                 self._collect(child, node.body)
-                args = getattr(node, "args", None)
-                header_expressions = [*node.decorator_list, *getattr(args, "defaults", []), *[v for v in getattr(args, "kw_defaults", []) if v is not None]]
+                header_expressions = list(node.decorator_list)
                 if isinstance(node, ast.ClassDef):
                     header_expressions += [*node.bases, *[kw.value for kw in node.keywords]]
+                else:
+                    header_expressions += [*node.args.defaults, *[v for v in node.args.kw_defaults if v is not None]]
                 for expr in header_expressions:
                     self._collect_namedexpr(scope, expr)
             elif isinstance(node, ast.Import):
@@ -550,7 +551,7 @@ class _Analyzer:
                     self._event(scope, name, node.lineno, "iteration", f"{iterable} 的当前迭代项", "每轮更新循环目标；可能一次也不绑定", _condition(active, loop_condition))
             self._suite(scope, node.body, _condition(active, loop_condition))
             self._suite(scope, node.orelse, _condition(active, "循环自然结束且未被 break 中断，才执行循环 else"))
-        elif isinstance(node, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+        elif isinstance(node, (ast.Try, ast.TryStar)):
             step["text"] = "进入异常处理结构：先执行 try；出现匹配异常时转到处理分支；无异常并正常走完 try 才执行 else；离开结构时执行 finally（若有）。"
             body_stops = self._suite(scope, node.body, _condition(active, "进入 try，尚未发生转入处理分支的异常"))
             handlers_stop = []

@@ -1,0 +1,8 @@
+{
+  "id": "embroidered-pouch",
+  "file": "embroidered-pouch.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 荷叶香囊, one small traditional Chinese green silk sachet. Soft pale sage fabric gathered at drawstring neck, rounded leaf-shaped pouch body, beautiful darker green lotus-leaf embroidery with radiating leaf veins. Fine fabric weave and tiny hand stitches visible, braided green drawstring loop and short silky tassel. This is a delicate cloth scent sachet, NOT a leather satchel, no buckle or strap. Keep full tassel and drawstring within central 66 percent canvas.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-922ba280-64c4-4211-979a-f07d59a1440b.png",
+  "review": "Visually inspected: green fabric sachet with lotus-leaf embroidery, visible fine stitches, drawstring and full tassel; distinct from leather satchel."
+}

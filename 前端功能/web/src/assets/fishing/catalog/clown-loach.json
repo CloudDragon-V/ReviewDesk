@@ -1,0 +1,9 @@
+{
+  "id": "clown-loach",
+  "file": "clown-loach.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. Single clown loach 三带花鳅, full side view facing right: warm orange-gold longish body with EXACTLY three broad black vertical bands, first over eye, second midbody, third near caudal peduncle. Small downward mouth and tiny barbels, orange-red fins, recognizable natural clown-loach anatomy. Beautiful naturalistic hand-painted storybook fishing game item with delicate scales, wet highlights, gentle warm light. Entire fish in central 65% of square 768px canvas with empty transparent padding all sides. True transparent alpha, no background, ground, drop shadow, text, labels, borders, UI or second fish; no cropping.",
+  "revision_prompt": "Use case: background-extraction. Keep the clown loach exactly as drawn, including its three dark bands and all fins/barbels. Remove ALL black backdrop and the orange/brown halo or blurred glow outside the fish. The result must be a clean isolated sprite on TRUE transparent alpha, with no shadow or glow outside its silhouette. Put the whole fish at the center of a square canvas with clear empty margins. No other changes, no text, no border.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-e8ea8fec-d9fc-4b95-a954-5441f42d823c.png",
+  "review": "Visually verified three dark bands, loach barbels, full silhouette and clean transparent background after halo removal."
+}

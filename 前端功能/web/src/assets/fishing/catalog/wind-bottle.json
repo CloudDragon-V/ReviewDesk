@@ -1,0 +1,8 @@
+{
+  "id": "wind-bottle",
+  "file": "wind-bottle.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 季风玻璃瓶, one tall elegant sea-green glass bottle containing a softly visible white mist spiral, a captured monsoon breeze. Slightly loosened old cork sits at a small angle in its narrow neck, a thin delicate curling wind wisp escapes at mouth. Long bottle body, round shoulders, thick luminous jade glass edges, tiny glass bubbles, mist clearly curled inside. NO parchment or message, NO label. Full bottle and short wind wisp entirely within central 66 percent canvas, transparent surroundings.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-47eefde8-aa40-4e64-8d59-4d69cc881444.png",
+  "review": "Visually inspected: tall green glass bottle filled with a white spiral of mist, loosened cork and escaping wind curl; no parchment."
+}

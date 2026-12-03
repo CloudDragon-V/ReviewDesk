@@ -1,0 +1,9 @@
+{
+  "id": "goby",
+  "file": "goby.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 石缝虾虎, freshwater goby. Short mottled sandy amber fish with big broad blunt head, high-set alert eyes, broad translucent pectoral fins spread like fans, small fused pelvic suction fin visible under chest, two separate dorsal fins, tapering body and rounded tail. Brown irregular stone-like blotches, very different silhouette from carp. Side slightly three-quarter view to show spread fins.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-2b642d0d-2e1b-4ed1-8156-aa222c3e357d.png",
+  "review": "Visually checked: Complete mottled goby, wide head, spread pectorals and two dorsal fins; recognizable distinct silhouette. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "bd7a6bade41b60b0746dc4157b8fa7efd81d43ac357c679a8e120b7420203aea"
+}

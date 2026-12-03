@@ -1,0 +1,8 @@
+{
+  "id": "green-shrimp",
+  "file": "green-shrimp.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. Create one finished, exquisite hand-painted naturalistic storybook inventory sprite for a cozy fishing game. Subject 河青虾, one realistic freshwater river prawn, translucent jade-green shell with mint highlights, delicate visible segmented abdomen, small front pincers, many fine walking legs and TWO especially long graceful antennae as feelers. Side three-quarter profile, head to the right, curved tail tucked gently down-left. Fine shell translucency and anatomically coherent details, tiny black eyes, warm gentle highlights. Not lobster, not crab, not a generic red shrimp. Entire single animal and both antennae fully visible inside square canvas, 14% empty padding on all sides, readable at 80px. Target 768x768. TRUE transparent alpha background, no water, no ground, no scene, no external shadow, no labels/text/UI/border. Painted detailed game art matching warm jade/cream antique natural-history illustrations.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-b6399d5c-da52-460e-936c-f40468a5cbdb.png",
+  "review": "Viewed generated image: complete green translucent prawn and long antennae, isolated on alpha."
+}

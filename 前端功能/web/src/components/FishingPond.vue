@@ -1,32 +1,24 @@
 <script setup>
-import { ref } from 'vue'
 import scenery from '../assets/fishing/pond-dawn.png'
 import heldRod from '../assets/fishing/held-rod.png'
-import catchAtlas from '../assets/fishing/catch-atlas.png'
-import FishingPondFallback from './FishingPondFallback.vue'
+import bobber from '../assets/fishing/catalog/bobber.png'
 
 defineProps({
   phase: { type: String, default: 'idle' },
   motion: { type: String, default: 'idle' },
 })
-const artFailed = ref(false)
 </script>
 
 <template>
-  <FishingPondFallback v-if="artFailed" :phase="phase" :motion="motion" />
-  <svg v-else class="pond" :class="['phase-' + phase, motion]" :data-action="motion" data-art="generated" viewBox="0 0 160 106.667" role="img" aria-label="第一人称池边：晨光照着林间池塘，手握鱼竿，面向水面的浮漂">
-    <!-- Independent local image layers: the scenery never contains a baked-in rod. -->
-    <image class="pond-scenery" :href="scenery" width="160" height="106.667" @error="artFailed = true" />
+  <svg class="pond" :class="['phase-' + phase, motion]" :data-action="motion" data-art="generated" viewBox="0 0 160 106.667" role="img" aria-label="第一人称池边：晨光照着林间池塘，手握鱼竿，面向水面的浮漂">
+    <image class="pond-scenery" :href="scenery" width="160" height="106.667" />
     <g v-if="phase !== 'idle' || motion === 'reeling'" class="tackle">
       <path class="cast-line" fill="none" stroke="#fff3cf" stroke-width=".28" d="M85.5 20.2 Q84 43 77 64" />
       <g class="bobber-travel">
         <g class="float" :class="{ bite: phase === 'ready' }">
           <ellipse class="water-ring ring-outer" cx="77" cy="66" rx="5.5" ry="1.35" />
           <ellipse class="water-ring ring-inner" cx="77" cy="66" rx="3.6" ry=".85" />
-          <!-- The last cell of the generated 4 x 4 atlas is the cream/red bobber. -->
-          <svg class="bobber-art" x="72" y="57" width="10" height="10" viewBox="300 300 100 100" overflow="hidden">
-            <image :href="catchAtlas" width="400" height="400" @error="artFailed = true" />
-          </svg>
+          <image class="bobber-art" :href="bobber" x="72" y="57" width="10" height="10" preserveAspectRatio="xMidYMid meet" />
         </g>
       </g>
       <g v-if="motion === 'casting'" class="splash" fill="none" stroke="#e6f2d4" stroke-width=".55" stroke-linecap="round">
@@ -39,7 +31,7 @@ const artFailed = ref(false)
     </g>
     <!-- Anchors follow the actual generated silhouette, in the same SVG coordinate space. -->
     <g class="held-rod">
-      <image class="rod-art" :href="heldRod" x="54" y="8" width="108" height="108" @error="artFailed = true" />
+      <image class="rod-art" :href="heldRod" x="54" y="8" width="108" height="108" />
       <g v-if="phase === 'idle' && motion !== 'reeling'" fill="none" stroke="#f8e9bd" stroke-width=".3">
         <path d="M85.5 20.2 Q87 27 87 33" />
         <path stroke="#d0d8cb" stroke-width=".5" d="M87 33v1.8q-1.4 1.2-1.8-.2" />

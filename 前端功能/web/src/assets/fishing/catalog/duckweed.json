@@ -1,0 +1,8 @@
+{
+  "id": "duckweed",
+  "file": "duckweed.png",
+  "tool": "image_gen",
+  "prompt": "Single collectible inventory illustration for a cozy woodland fishing game. A miniature boatlike cluster of delicate fresh green duckweed, small overlapping round leaves and a bright large clear dewdrop resting among them, a few tiny roots beneath, no boat object. Naturalistic hand-painted storybook art, warm gentle highlights, beautiful tactile detail readable at 80 pixels. Entire subject centered with generous 15% empty padding. Transparent background, isolated clean cutout. No halo, floor, shadow, scenery, border or lettering. No cut off appendages. 768 square.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-b6f4212e-3c29-4c69-8abb-1688626319a2.png",
+  "review": "已目视确认条目特征、完整轮廓与透明背景；使用原始PNG。"
+}

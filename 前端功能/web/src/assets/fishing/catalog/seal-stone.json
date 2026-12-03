@@ -1,0 +1,8 @@
+{
+  "id": "seal-stone",
+  "file": "seal-stone.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 睡龙砚台, one exquisite deep ink-grey Chinese carved stone INKSTONE. Low heavy oval form with a shallow glossy dark ink-water basin in center. A beautifully sculpted SLEEPING CHINESE DRAGON curls around the outer rim, eyes peacefully closed, long sinuous scaled body wrapping the bowl, tiny horns and whiskers, two little carved paws rest partly inside the water. All one dark slate stone object, fine worn stone texture and softly polished relief edges. Oblique top view, entire inkstone within central 66 percent canvas. No brush, no text, no live dragon.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-ad573993-e226-4f2f-9e27-adaf0bf29411.png",
+  "review": "Visually inspected: dark stone inkstone, sleeping carved Chinese dragon curled around ink basin, closed eyes and paws partly touching ink water."
+}

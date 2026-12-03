@@ -1,0 +1,9 @@
+{
+  "id": "rainbow-trout",
+  "file": "rainbow-trout.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 虹鳟, rainbow trout. Elegant torpedo-shaped silver trout with a luminous coral-pink iridescent band along the flank, blue-green back densely dotted with tiny black spots extending onto dorsal and tail fins, small adipose fin near tail, pale belly and slightly forked tail. Subtle rainbow shine in flank band, realistic trout proportions.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-7a4ef948-f1ca-4771-9752-dfbb5049f703.png",
+  "review": "Visually checked: complete rainbow trout, pink lateral band, dark spots and adipose fin, recognizable streamlined silhouette.",
+  "sha256": "fb6546f0af5493b3e4509c6d33c1e23d566a0f87dcdef5a490110d4eeb11bf42"
+}

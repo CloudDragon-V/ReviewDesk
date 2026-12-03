@@ -1,0 +1,8 @@
+{
+  "id": "river-clam",
+  "file": "river-clam.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished individual inventory PNG for a cozy Chinese pond fishing game. Exquisite naturalistic hand-painted storybook art, detailed material and gentle warm highlights, restrained natural colors. Single isolated whole subject centered on square 768px canvas, 14% transparent padding all sides, readable at 80px. TRUE transparent alpha, no text, UI, border, floor, scenery or outer shadow. Subject 河蚌: one large dark slate-blue freshwater mussel, elongated oval slightly asymmetrical closed two-part shell, natural glossy charcoal and ink-blue material with many fine concentric irregular growth ridges like contour lines, thin brown-green rim and a narrow pearl seam. Three-quarter angle showing convex shell depth. No pearl sitting outside, no snail spiral, no scallop fan. Complete single closed mussel shell.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-0250b33a-650d-4ab0-a038-6e75e4ef7d5f.png",
+  "review": "Visually checked full dark elongated mussel shell with concentric ridges."
+}

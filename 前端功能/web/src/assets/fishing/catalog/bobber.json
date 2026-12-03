@@ -1,0 +1,8 @@
+{
+  "id": "bobber",
+  "file": "bobber.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory sprite for a cozy Chinese pond fishing game: a single vertically upright slender old WOODEN FISHING BOBBER, its entire length visible from a fine faded coral-red tip through a narrow warm cream/white spindle-shaped body down to a fine brown wooden lower stem. Delicate chipped red paint, visible tiny wood grain, refined soft dimensional shading. This is a float only, no hook, no line, no fish, no water. Hand-painted naturalistic storybook game item with exquisite materials and gentle warm light, muted coral-red, ivory and honey wood; elegant clear silhouette legible at 80px. Isolated centered object, occupies about 72% of square height, minimum 14% clear padding each side, 768x768 square intent. True transparent alpha background, no floor, no scene, no external shadow, no border, no text, no letters, no watermark, no UI. Individual PNG asset, not an atlas.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-269245ac-aca0-490f-abc1-0656d49a4bbe.png",
+  "review": "Visually inspected: full upright slender red-and-cream wooden float, chipped paint and grain, isolated transparent background."
+}

@@ -111,7 +111,7 @@ function playMotion(action) {
     </button>
     <section v-else class="pond-panel" @keydown.esc.stop="collapse">
       <header class="pond-header">
-        <span class="pond-emblem"><CatchSprite color="#8bc19f" /></span>
+        <span class="pond-emblem"><CatchSprite /></span>
         <div><small>CREEK JOURNAL</small><h2>像素鱼塘</h2></div>
         <button ref="closeButton" class="fold" type="button" aria-label="收起鱼塘" title="收起鱼塘" @click="collapse">−</button>
       </header>
@@ -138,7 +138,7 @@ function playMotion(action) {
           }}</button>
         </div>
         <div v-if="last" class="catch-slip">
-          <div class="catch-picture"><CatchSprite :item-id="last.id" :sprite="last.sprite" :color="last.color" /></div>
+          <div class="catch-picture"><CatchSprite :item-id="last.id" /></div>
           <div class="catch-copy"><small>{{ state.records[last.id].count === 1 ? '初次发现' : '最近渔获' }} · {{ qualityMap[last.quality].name }}</small>
             <b>{{ last.name }} <span>{{ state.lastCatch.size }} cm</span></b>
             <p>{{ last.note }}</p>
@@ -158,7 +158,7 @@ function playMotion(action) {
           <li v-for="item in entries" :key="item.id" class="catch-entry" :class="{ locked: !state.records[item.id] }">
             <div class="entry-top"><span>{{ qualityMap[item.quality].name }}</span><i :style="{background:qualityMap[item.quality].color}"></i></div>
             <template v-if="state.records[item.id]">
-              <div class="entry-sprite"><CatchSprite :item-id="item.id" :sprite="item.sprite" :color="item.color" /></div>
+              <div class="entry-sprite"><CatchSprite :item-id="item.id" /></div>
               <b>{{ item.name }}</b><small>{{ item.category }} · {{ state.records[item.id].count }} 次</small>
               <small>纪录 {{ state.records[item.id].best }} cm</small>
               <button type="button" class="read-note" :aria-label="'读' + item.name + '的札记'" :aria-expanded="selectedId === item.id" @click="selectedId = selectedId === item.id ? '' : item.id">{{ selectedId === item.id ? '收起札记' : '读札记' }}</button>

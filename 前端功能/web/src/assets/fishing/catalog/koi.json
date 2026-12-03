@@ -1,0 +1,9 @@
+{
+  "id": "koi",
+  "file": "koi.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One Tancho koi 丹顶锦鲤 full body side view facing right. Entire body is pure creamy porcelain WHITE, single bold round vermilion RED patch centered on forehead, no other red patches and no black markings. Elegant realistic koi, two tiny barbels, natural rounded forked tail, finely detailed white pearl scales, pale flowing but modest fins. Exquisite naturalistic hand-painted storybook fishing inventory icon, warm soft light and brush texture, no scene. Center the complete fish within middle 65% of square canvas with generous transparent margins on every side; no cropped fin or tail. 768 square intent. True transparent alpha background. No text, frame, other objects, ground, outside shadows or glow halos.",
+  "revision_prompt": "BACKGROUND REMOVAL ONLY. Precisely extract the koi fish into a transparent PNG cutout. Delete EVERY pixel of the black background and all gray white red glow outside the anatomical outline. Fish silhouette is the only visible object. No halo, no vignette, no aura. Keep full koi with red head, fins, tail, whiskers. Transparent alpha elsewhere. Square canvas.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-1a20016a-6eb4-48dc-964c-566a62b822af.png",
+  "review": "Reviewed porcelain white koi, single red forehead crown, full tail and mouth barbels. Removed broad aura with image tool; thin pale antialiased edge remains."
+}

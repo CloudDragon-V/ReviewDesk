@@ -1,0 +1,8 @@
+{
+  "id": "north-window",
+  "file": "north-window.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Subject: 北窗玻璃画 / north-window stained glass miniature: a single antique rectangular stained-glass panel in a slender weathered blue-grey wooden frame, depicting a tiny cottage beneath a night-blue sky, with one warm amber glowing cottage window. Jewel-like translucent blue and pale jade glass pieces and delicate dark leading; small chips and subtle water droplets. This MUST look like a framed stained-glass picture, NOT a bag, chest, window in a real room, or scenery. Hand-painted naturalistic storybook game item, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines, restrained jade/cream/honey palette with blue glass. Isolated centered object in three-quarter front view, entire frame visible, 14% clear padding on every side, designed legible at 80px. Square canvas around 768x768. True transparent alpha background, no scenery, no floor, no external shadow, no text, no lettering, no watermark, no UI, no other objects. Final individual PNG asset.",
+  "source": "C:/Users/hq/.codex/generated_images/01a237a1-7d7d-7a83-ae94-e857c9248a17/exec-7714a9a4-8a3a-46de-a9db-5661ca693362.png",
+  "review": "Framed stained-glass cottage with glowing window; transparent isolated object. Visual inspected."
+}

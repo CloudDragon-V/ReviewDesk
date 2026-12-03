@@ -1,0 +1,9 @@
+{
+  "id": "white-minnow",
+  "file": "white-minnow.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. ONE finished individual production fish inventory illustration for a cozy Chinese pond fishing game. Refined naturalistic hand-painted storybook style, detailed anatomy, delicate scales and fin rays, soft dimensional shading, gentle warm highlights, natural muted colors, no heavy outlines, readable at 80px. Entire fish and every fin/tail must be visible in centered full side profile facing RIGHT unless otherwise specified. Square canvas approximately 768x768 with generous transparent padding. TRUE transparent alpha background. No water, no bubbles, no scenery, no floor, no cast shadow outside fish, no text, letters, labels, watermark or UI. Never draw a generic goldfish in place of the named species. Subject: 白条, slender white minnow. A very slim elongated silvery freshwater fish with a bright narrow silver lateral stripe, blue-grey back, almost translucent belly and fins, small upturned mouth and a sharply forked tail. Distinctively light and delicate streamlined body, not a large deep-bodied carp. Beautiful silvery reflected highlight along its entire flank.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-9d55a6fa-182a-4139-970b-3ce9ff0f73aa.png",
+  "review": "Visually inspected: slim silver minnow, bright lateral stripe, forked tail, complete independent cutout. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "43e97fa2ece8a52b2402db7814f2a3b2baadc0b6f5c66ede601fa0a95e0a6ff7"
+}

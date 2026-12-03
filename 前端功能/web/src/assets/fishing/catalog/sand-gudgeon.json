@@ -1,0 +1,9 @@
+{
+  "id": "sand-gudgeon",
+  "file": "sand-gudgeon.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 沙底棒花鱼, sand gudgeon. Slender small sand-gold bottom fish with broad slightly flattened head, small subterminal mouth and a pair of tiny mouth barbels, pale belly, row of dark blotches along flank and finer sand-like speckles along back and fins, modest fan pectorals and forked tail. Fine natural earthy reed coloration.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-65b48a12-6320-4daf-b6aa-ee20749cfa2d.png",
+  "review": "Visually checked: Complete slender sand-gold gudgeon with row of dark spots and tiny mouth barbels. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "b7a61ef558d0a1a15e85bc4a5b70961152f288dd38ab81e591145774d3208930"
+}

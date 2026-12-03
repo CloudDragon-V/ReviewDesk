@@ -1,0 +1,9 @@
+{
+  "id": "rosy-barb",
+  "file": "rosy-barb.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 胭脂鳑鲏, rosy bitterling. Tiny laterally compressed oval freshwater fish with attractive pearly silver scales, gentle coral-pink blush concentrated around gills and cheek, a subtle narrow blue-green stripe on rear body, fine warm translucent fins, small mouth and forked tail. Compact graceful body, blush understated rather than fully red goldfish.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-896cef69-960b-4238-b79d-d0dce8f1ce51.png",
+  "review": "Visually checked: Complete rosy bitterling, blush gills and rear blue stripe, pale silver compact body. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "63ee3ba2021c02bf364a658b85f0dc87f355629488a36e328c3e4b4e5eaec24a"
+}

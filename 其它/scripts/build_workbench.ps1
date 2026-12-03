@@ -116,8 +116,6 @@ try {
     $taskNotices = Join-Path $taskOther 'WORKBENCH_THIRD_PARTY_NOTICES.md'
     & $taskPython (Join-Path $PSScriptRoot 'collect_workbench_licenses.py')
     if ($LASTEXITCODE -ne 0) { throw 'Runtime license collection failed.' }
-    $taskNoticeText = (Get-Content -LiteralPath $taskNotices -Raw -Encoding UTF8) -replace 'ReviewDesk Reading 0\.5\.13', ('ReviewDesk Reading ' + $taskMetadata.version)
-    [IO.File]::WriteAllText($taskNotices, $taskNoticeText, [Text.UTF8Encoding]::new($false))
     & $taskPython -m PyInstaller --noupx --clean --noconfirm --windowed --name ReviewDeskReading --paths $taskBackend --distpath $taskStageDist --workpath (Join-Path $taskStage 'pyinstaller') --specpath (Join-Path $taskOther ('packaging\' + $taskTag)) --icon (Join-Path $taskFrontend 'resources\reviewdesk.ico') --add-binary ($taskRuff+';tools') --add-data ($taskWeb+'\dist;web') --add-data ($taskRuntime+';python-runtime') --add-data ($taskOther+'\licenses-workbench;licenses') --add-data ($taskOther+'\LICENSE;.') --add-data ($taskNotices+';.') --exclude-module PySide6 --exclude-module shiboken6 --exclude-module tkinter --exclude-module pytest --exclude-module uvicorn.loops.uvloop --exclude-module uvicorn.protocols.http.httptools_impl --exclude-module uvicorn.protocols.websockets (Join-Path $taskFrontend 'workbench.py')
     if ($LASTEXITCODE -ne 0) { throw 'Workbench PyInstaller build failed.' }
     $taskBundle = Join-Path $taskStageDist 'ReviewDeskReading'

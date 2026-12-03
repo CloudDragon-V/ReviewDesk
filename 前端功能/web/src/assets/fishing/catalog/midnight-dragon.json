@@ -1,0 +1,9 @@
+{
+  "id": "midnight-dragon",
+  "file": "midnight-dragon.png",
+  "tool": "image_gen built-in",
+  "prompt": "One legendary midnight ink dragon 子夜墨龙, full small Chinese aquatic dragon curled into elegant S pose, head facing right. Long serpentine scaled body charcoal ink blue and midnight indigo, dignified dragon head with two short branching antler horns, flowing whiskers, delicate mane, four small dragon legs and clawed feet, long finlike tail. Numerous tiny silver celestial glints scattered within dark scales, refined mysterious but gentle expression. Recognizable Chinese water dragon, NOT eel, NOT western winged dragon; no large wings. Finely hand-painted naturalistic cozy storybook fishing inventory fantasy creature, exquisite scales and subtle silvery fin details. Compose WHOLE dragon including every claw, horn, whisker, tail in central65% of square canvas with generous transparent margin. True transparent alpha everywhere outside creature, no stars backdrop or scene, no smoke aura, ground, external shadow, text or UI. 768square.",
+  "revision_prompt": "Background removal ONLY, precise cutout of this four-legged blue dragon. Erase entire black/gray luminous background, keeping only dragon anatomical silhouette including wispy mane, all four feet, horns, whiskers and tail. Outside dragon is entirely transparent alpha with no halo or shadows. Output a SQUARE transparent PNG with full dragon centered and ample empty margins. Keep exact body details and correct four legs.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-8929b90f-58ac-4e41-b380-ab2b44033562.png",
+  "review": "Reviewed complete midnight Chinese water dragon with branching horns, flowing whiskers, four clawed legs, star-speckled scales and finlike tail. Corrected extra limb with image edit and extracted transparent cutout."
+}

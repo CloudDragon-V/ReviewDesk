@@ -211,7 +211,6 @@ async function createDemo() {
 
 function locateRequirement(requirement) {
   selectedRequirement.value = requirement.id
-  // Keep the review dialog open; show the exact source anchor in its detail area.
 }
 const selectedBlock = computed(() => requirements.value.find(item => item.id === selectedRequirement.value) || requirements.value[0])
 function curve(edge) {

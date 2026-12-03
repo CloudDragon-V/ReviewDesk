@@ -1,0 +1,9 @@
+{
+  "id": "crucian",
+  "file": "crucian.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. Finished individual transparent inventory sprite for a cozy Chinese fishing game. Draw one 河鲫, a natural crucian carp: deep oval laterally compressed silver-teal body, small rounded head, short mouth without whiskers, subtly olive-grey back, pale cream belly, neatly patterned overlapping silver scales, soft translucent brown-grey fins and forked tail. Full side view facing right, calm curved posture, realistic recognizable freshwater fish anatomy. Refined hand-painted storybook game illustration, delicate scales and gill detail, gentle warm highlights, soft dimensional shading, no heavy outlines, tasteful natural colors. Entire fish including tail and fins visible centered with at least 14% transparent padding on all sides. Square canvas approximately 768x768, silhouette readable at 80px. True transparent alpha background. No water, no bubbles, no scenery, no ground, no external shadow, no text or lettering, no UI, no watermark, no other fish. One complete fish only.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-4a1f892e-69d4-418f-ac13-a1fb344d64ec.png",
+  "review": "Visually inspected: complete silver-teal deep-bodied crucian with no barbels, independent transparent sprite. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "7320f59447f597212143391d58f2f3ddac7a7b465f5a4d63ec723bd011e88cec"
+}

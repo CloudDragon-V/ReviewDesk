@@ -1,0 +1,11 @@
+{
+  "id": "pond-loach",
+  "file": "pond-loach.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. ONE finished individual production fish inventory illustration for a cozy Chinese pond fishing game. Refined naturalistic hand-painted storybook style, detailed anatomy, delicate scales and fin rays, soft dimensional shading, gentle warm highlights, natural muted colors, no heavy outlines, readable at 80px. Entire fish and every fin/tail must be visible in centered full side profile facing RIGHT unless otherwise specified. Square canvas approximately 768x768 with generous transparent padding. TRUE transparent alpha background. No water, no bubbles, no scenery, no floor, no cast shadow outside fish, no text, letters, labels, watermark or UI. Never draw a generic goldfish in place of the named species. Strict clean cutout: absolutely no grey gradient, halo, glow or haze outside the fish silhouette. Subject: 泥鳅, pond loach. Smooth long cylindrical eel-like olive-brown body in a gentle S curve, rounded blunt head with several tiny short whiskers around mouth, small low rounded fins, rounded paddle tail. Fine irregular dark speckles and warm amber highlights over slippery wet skin; no big carp scales. Whole loach fully visible.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-c82906a7-8f15-4c2d-a828-ecfbafb22994.png",
+  "review": "Visually checked: distinct species anatomy and complete fish. Background removed by imagegen edit. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "original_source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-19230210-4093-4dfa-8651-269705317cab.png",
+  "edit_prompt": "Precise background extraction edit. Preserve this pond loach exactly, all anatomy, whiskers, golden-olive speckles, fins, colors and shape. REMOVE the diffuse gold halo/glow and every background pixel outside the fish silhouette. Background genuinely transparent alpha right up to the crisp natural silhouette, no shadow or haze. Entire fish intact with padding, no cropping, no added objects or text. Output a clean transparent inventory sprite.",
+  "sha256": "6a4bbf18fcde08b96e43aa454cdfc7cb974799b642ea195ed8d3ecaf94d209ad"
+}

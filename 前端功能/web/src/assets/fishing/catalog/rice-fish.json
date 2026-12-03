@@ -1,0 +1,9 @@
+{
+  "id": "rice-fish",
+  "file": "rice-fish.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 稻田青鳉, rice fish medaka. Tiny delicate translucent mint-silver fish, disproportionately clear large dark eye, short rounded head and tiny upward mouth, slim nearly transparent body with subtle jade-green lateral shine and visible delicate spine, tiny dorsal fin placed near rounded fan tail. A tender small freshwater rice-paddy fish, not a carp.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-3246a225-ae20-4e64-9731-1210e1e3ac74.png",
+  "review": "Visually checked: Complete delicate mint-silver rice fish, large eye and soft fan tail; recognizable small-fish proportions. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "8379318cc58ae8dca4d156af8af6c938e36c98573d76ef3030592699e7aa1976"
+}

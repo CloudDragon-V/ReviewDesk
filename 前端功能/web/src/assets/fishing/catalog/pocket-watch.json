@@ -1,0 +1,8 @@
+{
+  "id": "pocket-watch",
+  "file": "pocket-watch.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 停摆怀表, one antique round bronze pocket watch, ivory enamel dial under gently aged glass, slender black clock hands stopped around four seventeen. Use only fine minimal tick marks on dial, no numbers or writing. Winding crown and small top suspension ring, subtly ornate bronze rim, warm copper patina with a few turquoise oxidation freckles. Watch tilted slightly, entire complete silhouette centered within middle 68 percent canvas. No chain, no extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-33927289-9e6b-4334-963b-800a8d002257.png",
+  "review": "Visually inspected: complete bronze pocket watch, ivory dial, stopped hands, top crown and ring, aged patina; no lettering."
+}

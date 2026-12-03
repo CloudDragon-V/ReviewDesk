@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { displayDate } from '../utils.js'
 import { parseEvidenceJson } from '../v3-utils.js'
 
-const props = defineProps({ api: { type: Function, required: true }, revision: { type: Object, required: true }, revisions: { type: Array, default: () => [] }, review: { type: Object, default: null }, reviews: { type: Array, default: () => [] }, busy: Boolean, specificationId: { type: String, default: '' }, gitScopeId: { type: String, default: '' } })
+const props = defineProps({ api: { type: Function, required: true }, revision: { type: Object, required: true }, revisions: { type: Array, default: () => [] }, review: { type: Object, default: null }, busy: Boolean, specificationId: { type: String, default: '' }, gitScopeId: { type: String, default: '' } })
 const emit = defineEmits(['update:specificationId', 'update:gitScopeId', 'evidence', 'evidence-saved', 'import', 'open-review', 'error', 'notice'])
 const specifications = ref([]), scopes = ref([]), scope = ref(null), evidence = ref([]), loading = ref(false), saving = ref(false), localError = ref('')
 const spec = ref({ title: '', text: '', source: 'user_requirement', version: '', confirmed_by: '' })

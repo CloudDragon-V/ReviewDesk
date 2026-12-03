@@ -1,0 +1,9 @@
+{
+  "id": "pearl-gourami",
+  "file": "pearl-gourami.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. Draw one individual pearl gourami (珍珠丝足) for a cozy fishing game inventory. Full side profile facing right, oval cream-gold freshwater fish with fine pearl-like white spots, subtle dark horizontal stripe, delicate translucent fins and TWO distinctly long threadlike pelvic feelers hanging gracefully beneath its body. Accurate gourami silhouette, not generic carp. Exquisite naturalistic hand-painted storybook illustration, finely modeled scales, gentle warm light, refined jade and honey highlights, readable at 80px. Entire creature centered on square canvas around 768px, 14% clear padding including feeler tips. TRUE transparent alpha background, no scenery, no water rectangle, no ground or outside shadow, no text, labels, border, UI or extra objects.",
+  "revision_prompt": "Use case: precise-object-edit. Preserve this exact pearl gourami illustration, colors, pearl spots, two threadlike pelvic feelers, pose and lighting. Expand the transparent canvas and center the whole fish so that the entire tail at the LEFT and the tips of both feelers at BOTTOM are clearly inside the frame. Reconstruct only any clipped tail edge. The animal must occupy only the central 70% of the square canvas, with obvious 15% transparent blank margins on ALL FOUR sides. No frame, text, water, backdrop or extra items. True transparent alpha. Do not crop any anatomy.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-96a4d031-a343-474b-9493-e121a09d0dcd.png",
+  "review": "Visually verified: pearled gourami, dark lateral stripe, two complete pelvic feelers, entire tail and transparent margin after revision."
+}

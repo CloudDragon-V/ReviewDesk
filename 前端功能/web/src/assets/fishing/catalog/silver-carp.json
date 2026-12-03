@@ -1,0 +1,9 @@
+{
+  "id": "silver-carp",
+  "file": "silver-carp.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 白鲢, silver carp. Pale ivory-silver deep-bodied freshwater fish, broad rounded forehead with eyes positioned unusually low on the large head, fine bright silver scales, strongly compressed silvery body, translucent pale grey fins and deeply forked tail. Characteristic low-set eye and pale fan-like silhouette; no whiskers.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-2d59efc1-0461-4b98-b7e0-33bf24e7098c.png",
+  "review": "Visually checked: Complete silver carp with characteristic low-set eye, large pale forehead and fine bright scales. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "b8db421aca31317421aa8dffcc42f282f15a9637ab844425144391d5b9581979"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "rain-chime",
+  "file": "rain-chime.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 收雨铜铃, one small ancient bronze rain bell suspended from a short thin braided dark teal cord. Graceful dome-shaped bell with slightly flared open mouth visible toward viewer, small dark bronze clapper inside. Delicate raindrop-shaped relief ornaments around bell shoulder, warm old bronze patina with faint turquoise oxidation. A single clear droplet hangs from lower rim. Cord forms small loop above bell. Entire bell and short cord within central 64 percent canvas, no rain scene or other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-128e5003-d8d6-46ab-a1e1-44ff05699c52.png",
+  "review": "Visually inspected: aged bronze bell with raindrop relief, open mouth and clapper, short teal suspension loop and one rim droplet."
+}

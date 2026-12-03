@@ -1,0 +1,9 @@
+{
+  "id": "arowana",
+  "file": "arowana.png",
+  "tool": "image_gen built-in",
+  "prompt": "Single silver arowana 银龙鱼, entire elongated fish side profile facing right. Long narrow ribbonlike muscular silver body, very large orderly overlapping metallic scales, strongly upturned mouth with two short lower-jaw barbels, long low dorsal and anal fins near small rounded tail. Precise natural silver arowana anatomy, no goldfish tail or carp shape. Soft silver sage aqua highlights, delicately hand-painted naturalistic storybook inventory art. Full fish occupying central 65% square image, generous empty margins; tail, barbels and fins completely visible. Transparent alpha everywhere outside silhouette. No glow, shadow, water, scene, frame or text. 768square intent.",
+  "revision_prompt": "Zoom out this full silver arowana to half canvas width on a square transparent canvas. Preserve realistic fish, finish both right mouth barbels and left tail tips. Every part must be inside image with at least 15% completely transparent margin on left and right. Remove pale background halo; crisp isolated cutout alpha exactly around fish. No background or shadow.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-f5dc7dea-3da6-455f-a9d2-55fda9f1d435.png",
+  "review": "Reviewed long silver arowana, upturned mouth barbels, large silver scales. Image-tool revision zoomed out to restore complete silhouette and clear margins."
+}

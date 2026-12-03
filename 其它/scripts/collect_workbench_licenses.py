@@ -6,6 +6,8 @@ from pathlib import Path
 import shutil
 import sys
 
+from release_metadata import metadata as release_metadata
+
 ROOT = Path(__file__).resolve().parents[2]
 OTHER = ROOT / "其它"
 DEST = OTHER / "licenses-workbench"
@@ -70,7 +72,7 @@ def main() -> None:
     copy_license(python_license, DEST, "PYTHON-LICENSE.txt")
     copy_license(inno_license, DEST, "INNO-SETUP-LICENSE.txt")
     (DEST / "inventory.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    rows = ["# ReviewDesk Reading 0.5.13 — third-party notices", "",
+    rows = [f"# ReviewDesk Reading {release_metadata()['version']} — third-party notices", "",
             "ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.",
             "Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.",
             "This application includes the Ruff executable and CodeMirror editor. It does not bundle PySide6 or Qt.", "",

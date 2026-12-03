@@ -1,0 +1,8 @@
+{
+  "id": "tile",
+  "file": "tile.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 青瓦片, one broken piece of an old curved Chinese blue-grey roof tile. Convex ceramic back, shallow half-cylinder curvature, irregular chipped corners exposing pale terracotta clay at edges. Quiet slate blue-grey surface with fine granular fired-clay texture, gentle weathering and water-softened edges. Oblique view showing thickness and curved profile. The single shard fills central 66 percent of canvas; no architecture, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-7ec95799-7124-431e-a50d-3633ce475b88.png",
+  "review": "Visually inspected: curved blue-grey roof tile shard with exposed pale terracotta broken edges and granular weathered surface."
+}

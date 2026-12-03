@@ -20,8 +20,7 @@ async function main() {
   const { catalog, qualities } = await import(pathToFileURL(path.resolve(__dirname, '../src/fishing.js')).href)
   const evidence = { passed: false, url: address.origin, checks: [], screenshots: [], assets: [],
     network_assets: [], external_requests: [], forbidden_requests: [], page_errors: [], http_errors: [],
-    saves: [], intentional_resource_failures: [], fallback_cases: [], no_paid_api: true, source_executed: false, fixture_seeded: false }
-  let blockedAssetPath = null
+    saves: [], no_paid_api: true, source_executed: false, fixture_seeded: false }
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge', headless: true })
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' })
   page.setDefaultTimeout(15000)
@@ -42,10 +41,6 @@ async function main() {
     const request = route.request(), url = new URL(request.url())
     if (['http:', 'https:'].includes(url.protocol) && url.origin !== address.origin) {
       evidence.external_requests.push(url.origin)
-      return route.abort('blockedbyclient')
-    }
-    if (blockedAssetPath === url.pathname) {
-      evidence.intentional_resource_failures.push(url.pathname)
       return route.abort('blockedbyclient')
     }
     if (url.pathname.startsWith('/api/') && !['GET', 'HEAD'].includes(request.method())) {
@@ -213,9 +208,17 @@ async function main() {
     assert.equal(await page.locator('.catch-entry').count(), catalog.length)
     assert.equal(await page.locator('.catch-entry.locked').count(), 0)
     await textures('.catch-entry .catch-sprite', 'all synthetic collection textures')
-    Object.assign(evidence.asset_roles, await page.locator('.catch-entry .catch-sprite').evaluateAll(elements => Object.fromEntries(elements.map(element => [
-      element.dataset.artTile.split(':')[0] + '_atlas', new URL(element.querySelector('image').getAttribute('href'), location.href).pathname,
-    ]))))
+    for (const image of await page.locator('.catch-entry .catch-sprite').all()) {
+      await image.scrollIntoViewIfNeeded()
+      await image.evaluate(element => element.decode())
+    }
+    evidence.catalog_images = await page.locator('.catch-entry .catch-sprite').evaluateAll(elements => elements.map(element => ({
+      id: element.dataset.itemId, url: element.currentSrc, width: element.naturalWidth, height: element.naturalHeight,
+      fit: getComputedStyle(element).objectFit,
+    })))
+    assert.deepEqual(evidence.catalog_images.map(image => image.id), catalog.map(item => item.id))
+    assert.equal(new Set(evidence.catalog_images.map(image => image.url)).size, 120)
+    assert.ok(evidence.catalog_images.every(image => image.width > 0 && image.height > 0 && image.fit === 'contain'))
     for (const quality of qualities) {
       await button(quality.name).click()
       const expected = catalog.filter(item => item.quality === quality.id)
@@ -246,57 +249,6 @@ async function main() {
     assert.deepEqual(await api('/fishing'), seeded)
     evidence.checks.push('390px/320px widths and 420px short viewport fit, scroll, expose notes and keep the cast control reachable')
 
-    // Abort exact rendered asset URLs (including Vite hashes), never substitute a successful load.
-    await page.setViewportSize({ width: 1440, height: 960 })
-    for (const role of ['scenery', 'rod', 'catch_atlas', 'relic_atlas']) {
-      blockedAssetPath = evidence.asset_roles[role]
-      assert.ok(blockedAssetPath)
-      const failuresBefore = evidence.intentional_resource_failures.length
-      await page.reload({ waitUntil: 'networkidle' })
-      await open()
-      const before = await api('/fishing')
-      if (role.endsWith('_atlas')) {
-        await button('打开渔获图鉴').click()
-        const atlas = role.split('_')[0]
-        const selector = '.catch-entry .catch-sprite[data-art-tile^="' + atlas + ':"]'
-        await page.waitForFunction(selector => {
-          const sprites = [...document.querySelectorAll(selector)]
-          return sprites.length > 0 && sprites.every(element => element.dataset.art === 'fallback' && !element.querySelector('image'))
-        }, selector)
-        assert.ok(await page.locator(selector + ' path').count() > 0, 'failed atlas must retain visible vector silhouettes')
-        await page.locator(selector).first().scrollIntoViewIfNeeded()
-        await screenshot('10-fallback-' + role + '-collection')
-        await button('返回池边').click()
-      }
-      if (role === 'scenery' || role === 'rod') {
-        await page.waitForFunction(() => document.querySelector('.pond-panel .pond')?.dataset.art !== 'generated')
-        assert.equal(await pond().locator('image').count(), 0)
-      }
-      const fallbackCast = await saveClick('抛竿')
-      await button('等鱼中').waitFor()
-      if (role !== 'relic_atlas') {
-        await page.waitForFunction(() => document.querySelector('.pond-panel .pond')?.dataset.art !== 'generated')
-        assert.equal(await pond().getAttribute('data-art'), null)
-      } else assert.equal(await pond().getAttribute('data-art'), 'generated')
-      await awaitBite(fallbackCast)
-      await screenshot('11-fallback-' + role + '-ready')
-      const fallbackCatch = await saveClick('收竿')
-      await button('抛竿').waitFor()
-      assert.equal(total(fallbackCatch), total(before) + 1)
-      assert.equal(await button('抛竿').isEnabled(), true)
-      assert.ok(evidence.intentional_resource_failures.length > failuresBefore, 'failure case must actually block its requested texture')
-      evidence.fallback_cases.push({ role, path: blockedAssetPath, blocked_requests: evidence.intentional_resource_failures.length - failuresBefore,
-        vector_fallback_visible: true, continued_cast_and_catch: true, count_before: total(before), count_after: total(fallbackCatch) })
-    }
-    blockedAssetPath = null
-    const afterFallbacks = await api('/fishing')
-    await page.reload({ waitUntil: 'networkidle' })
-    await open()
-    await textures('.pond-panel .pond', 'scene restored after intentional resource failures')
-    await button('打开渔获图鉴').click()
-    await textures('.catch-entry .catch-sprite', 'collection restored after intentional resource failures')
-    assert.deepEqual(await api('/fishing'), afterFallbacks)
-    evidence.checks.push('scenery/rod/catch/relic image failures are intentionally blocked, use visible vector fallback and preserve cast/reel; reload restores art')
     assert.deepEqual(evidence.http_errors, [])
     assert.deepEqual(evidence.external_requests, [])
     assert.deepEqual(evidence.forbidden_requests, [])

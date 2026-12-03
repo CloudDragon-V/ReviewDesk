@@ -1,0 +1,9 @@
+{
+  "id": "stone-loach",
+  "file": "stone-loach.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 花斑条鳅, stone loach. Slender cylindrical olive-moss fish with blunt head, several tiny mouth barbels, soft rounded fins and rounded/slightly notched tail. Distinct repeated irregular dark green-brown blotches along the entire body continuing onto tail, pale yellowish belly, smooth fine skin rather than big carp scales. Whole fish in gentle curve.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-86a5209c-d5b8-4249-bd69-9f2e49d60d58.png",
+  "review": "Visually checked: Complete slender loach with repeated dark blotches and small barbels. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "78adf9727a7c8cc33ca4dbb9d01920c2018f046c34fcc861432ddc8098d5ab77"
+}

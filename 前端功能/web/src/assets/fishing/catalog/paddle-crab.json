@@ -1,0 +1,8 @@
+{
+  "id": "paddle-crab",
+  "file": "paddle-crab.png",
+  "tool": "image_gen",
+  "prompt": "Single collectible inventory illustration for a cozy woodland fishing game. A blue swimming crab with wide pointed blue-gray carapace and elegant long claws, four pairs walking legs with the last pair distinctly flattened into paddle-shaped fins. Natural accurate anatomy. Naturalistic hand-painted storybook art, warm gentle highlights, beautiful tactile detail readable at 80 pixels. Entire subject centered with generous 15% empty padding. Transparent background, isolated clean cutout. No halo, floor, shadow, scenery, border or lettering. No cut off appendages. 768 square.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-7447150d-d506-416b-b74d-7ee8dbf599df.png",
+  "review": "已目视确认条目特征、完整轮廓与透明背景；使用原始PNG。"
+}

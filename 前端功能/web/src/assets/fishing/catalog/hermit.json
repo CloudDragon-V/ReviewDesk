@@ -1,0 +1,8 @@
+{
+  "id": "hermit",
+  "file": "hermit.png",
+  "tool": "image_gen",
+  "prompt": "Single collectible inventory illustration for a cozy woodland fishing game. One tiny amber-red hermit crab peeking out of a borrowed weathered ivory spiral shell; two stalk eyes and small claws, curled spiral shell is prominently visible. Refined hand-painted storybook art, warm gentle highlights, beautiful tactile detail readable at 80 pixels. Entire subject centered with generous 15% empty padding. Transparent background, isolated clean cutout. No halo, floor, shadow, scenery, border or lettering. No cut off appendages. 768 square.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-eb816c3f-39f1-4c87-8bc1-b3a07c92a6d5.png",
+  "review": "已目视确认主体与条目描述相符，透明PNG；实际显示由浏览器逐项验收。"
+}

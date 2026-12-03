@@ -1,0 +1,8 @@
+{
+  "id": "red-sword",
+  "file": "red-sword.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One red swordtail fish 红剑尾, accurate bright coral-red freshwater swordtail with a small streamlined body, translucent orange fins, and unmistakable long straight sword extension from ONLY the lower caudal fin, pointing backward left. Full right-facing side profile, all fins and the entire sword tail visible. Refined naturalistic hand-painted storybook fishing-game inventory illustration, fine scales, gentle honey highlights, no heavy outlines. Center creature in central 65% of square canvas, at least 15% empty transparent margin on ALL sides. True transparent alpha, no water/scenery/ground/shadow/text/border/UI/other animals. Individual square PNG around 768px. Do not crop tail.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-d9c8-7202-9757-7eecdd9f7aae\\exec-514afd79-48b2-4d34-8fc4-c04e2762c6ad.png",
+  "review": "Visually verified coral swordtail with single elongated lower tail ray, full body and tail in frame."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "wax-seal",
+  "file": "wax-seal.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 渡鸦火漆印, one antique wax-seal stamp laid diagonally so its round brass stamping FACE is visible toward viewer. Elegant turned dark plum-brown wooden handle, small brass collar, heavy circular brass stamp base. On the brass stamping face a sharply engraved raven bird carrying a leafy twig in its beak, graphic bird silhouette and engraved wing details, no lettering. Warm worn wood, aged brass. Whole stamp within central 66 percent canvas. No wax blob or paper or extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-888123a7-a88b-4fee-8b9c-acbcf3ab6cf8.png",
+  "review": "Visually inspected: plum wood handled wax stamp with visible circular brass face engraved with raven carrying leafy twig."
+}

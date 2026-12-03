@@ -1,0 +1,9 @@
+{
+  "id": "bream",
+  "file": "bream.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 团头鲂, bluntnose bream. Tall flattened diamond-oval silvery body, distinctly small blunt head and tiny mouth, silver-blue overlapping scales, pale cream belly, pointed triangular dark dorsal fin, long low anal fin and forked grey tail. Broad compressed body clearly different from long carp, gently luminous silver.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-47c05f92-30ef-4d70-adbf-d9d9d7d09672.png",
+  "review": "Visually checked: Complete broad silver bream with compressed body and long anal fin; recognizable shape. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "d5e8076b65955cb8e370b8c598f281d984b93c69314c8f6460b65981e284bc6e"
+}

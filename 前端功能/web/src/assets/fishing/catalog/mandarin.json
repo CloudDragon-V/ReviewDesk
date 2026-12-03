@@ -1,0 +1,9 @@
+{
+  "id": "mandarin",
+  "file": "mandarin.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 桂花鳜, mandarin fish. Thick olive-gold predatory fish with striking irregular black and ochre camouflage patches like scattered osmanthus flowers, large angular head and wide mouth, dramatic spiny dorsal fin, rounded pectorals and fan-shaped tail. Distinct robust bass-like silhouette with realistic intricate mottled pattern.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-2866b52f-931e-425f-b704-210a644e84c3.png",
+  "review": "Visually checked: Complete mandarin fish with large mouth, spiny dorsal and distinctive golden-dark camouflage. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "8c11b788f407fc33cd0bb70637472499a69de7d5b95dbbc3a15f1d30b4083ab7"
+}

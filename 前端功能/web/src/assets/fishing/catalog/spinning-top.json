@@ -1,0 +1,8 @@
+{
+  "id": "spinning-top",
+  "file": "spinning-top.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 木陀螺, one charming antique amber wood spinning top. Broad round bulbous body tapering down into a sharp short conical tip, small straight finger-grip stem at top. Fine lathe-turned concentric rings and beautiful honey-brown wood grain, polished worn highlights, a simple thin reddish painted band around widest part. Top tipped slightly to show full geometry. Entire item within central 64 percent of canvas. No string, no motion lines, no floor.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-7ac7ac33-3d85-4bfa-8b38-04e059dda5bb.png",
+  "review": "Visually inspected: full amber wooden spinning top with grip, bulbous body, conical tip, lathe rings and red band."
+}

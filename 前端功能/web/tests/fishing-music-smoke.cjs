@@ -149,7 +149,7 @@ async function main() {
     await close()
     await page.evaluate(() => { window.__pondAudioProbe.rejectNext = true })
     await open(); await button('点此开启配乐').waitFor()
-    assert.equal(await button('抛竿').isEnabled(), true)
+    await button('抛竿').click({ trial: true })
     await screenshot('02-permission-retry')
     await button('点此开启配乐').click(); await playing()
     await close()
@@ -165,7 +165,7 @@ async function main() {
     await open(); await button('点此开启配乐').waitFor()
     evidence.resource_error_code = (await media()).error_code
     assert.ok(evidence.resource_error_code > 0, 'must exercise a real media loading failure, not only a play mock')
-    assert.equal(await button('抛竿').isEnabled(), true)
+    await button('抛竿').click({ trial: true })
     await screenshot('03-resource-retry')
     const before = await api('/fishing')
     assert.equal(before.state.biteAt, null, 'fixture must have no pending cast')

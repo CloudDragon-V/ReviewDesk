@@ -1,0 +1,11 @@
+{
+  "id": "wheat-fish",
+  "file": "wheat-fish.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. ONE finished individual production fish inventory illustration for a cozy Chinese pond fishing game. Refined naturalistic hand-painted storybook style, detailed anatomy, delicate scales and fin rays, soft dimensional shading, gentle warm highlights, natural muted colors, no heavy outlines, readable at 80px. Entire fish and every fin/tail must be visible in centered full side profile facing RIGHT unless otherwise specified. Square canvas approximately 768x768 with generous transparent padding. TRUE transparent alpha background. No water, no bubbles, no scenery, no floor, no cast shadow outside fish, no text, letters, labels, watermark or UI. Never draw a generic goldfish in place of the named species. Strict clean cutout: absolutely no grey gradient, halo, glow or haze outside the fish silhouette. Subject: 麦穗鱼, tiny topmouth gudgeon. Small slender reed-gold minnow with dark subtle lateral stripe from eye to tail, olive back, tiny neat scales, short triangular dorsal fin, light belly, little upturned mouth and forked tail. Delicate compact proportions, understated straw gold and sage coloring, not generic carp.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-9215aa48-b642-4e69-9d7d-f9f34d2d35a7.png",
+  "review": "Visually checked: distinct species anatomy and complete fish. Background removed by imagegen edit. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "original_source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-11bdf8c0-829e-4878-ac4e-be9492188d0d.png",
+  "edit_prompt": "Precise background extraction edit. Preserve this wheat fish exactly, all anatomy, straw-gold scales, stripe, fins, colors and shape. REMOVE diffuse gold halo/glow and all background pixels outside the fish silhouette. Genuinely transparent alpha right up to crisp natural silhouette, no shadow or haze or colored fringing. Entire fish intact with padding, no cropping, no added objects or text. Output a clean transparent inventory sprite.",
+  "sha256": "2f20aa98970279d502980ce538cd5042dc2a10f774d1df1828fe3a00a5c70af0"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "compass",
+  "file": "compass.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 渡口罗盘, one antique brass nautical pocket compass. Round aged brass case with worn stepped rim, clear glass dial, long red north-pointing needle and shorter pale silver south end, delicate navy compass rose underneath, fine calibration ticks but NO letters and NO numbers. Small suspension loop at top, subtle green patina spots, warm detailed metal. View obliquely from above. Single full compass within central 64 percent canvas.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-316b13ff-8730-4d02-ba7d-a238ef0b1afa.png",
+  "review": "Visually inspected: brass nautical compass with red and silver needle, compass rose, patina and top ring; no letters."
+}

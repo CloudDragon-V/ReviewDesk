@@ -1,0 +1,9 @@
+{
+  "id": "yellow-catfish",
+  "file": "yellow-catfish.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 黄颡鱼, yellow catfish. Smooth golden-ochre belly and dark olive-brown back with irregular mottled bands, broad flattened head, prominent long barbels around mouth, small strong triangular spiny dorsal fin, little rear adipose fin, forked tail. No scales. Distinct long whiskers fully visible, warm gold and ink coloring.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-3e8b609a-f876-4a42-bbf1-b74b03110d4b.png",
+  "review": "Visually checked: Complete yellow catfish, long intact barbels, gold and dark mottled body, spiny dorsal and adipose fin. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "4324b04ea7041575d12f0a9d3ab44fa16e9c8996f1ddbdf91039f8d19e5cd27f"
+}

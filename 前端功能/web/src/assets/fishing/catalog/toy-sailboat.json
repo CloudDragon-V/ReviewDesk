@@ -1,0 +1,8 @@
+{
+  "id": "toy-sailboat",
+  "file": "toy-sailboat.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 软木帆船, one tiny handmade toy boat made from a warm pale tan cork hull with pointed bow. A thin wooden mast stands in the middle with a short cross spar and thread rigging; its paper sail has been LOST, only a small torn off-white paper scrap remains tied to the mast. Show porous cork grain and a simple carved shallow deck groove. Three-quarter view, full miniature boat and mast within central 66 percent canvas. No complete sail, no water, no extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-e0310c6f-469a-445e-b10e-edfb3841a2a1.png",
+  "review": "Visually inspected: miniature cork boat with mast and rigging; missing sail represented only by a torn paper scrap, complete silhouette."
+}

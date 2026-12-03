@@ -1,0 +1,8 @@
+{
+  "id": "glass-inkwell",
+  "file": "glass-inkwell.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 方玻璃墨水瓶, one squat square pale jade glass ink bottle, thick beveled square base, four straight transparent walls, short round neck and small matching faceted glass stopper. A thin blue-black ring of dried ink sits at bottom inside and a little ink residue below neck. Antique delicate handmade glass, warm reflections and translucent mint edges. Keep within middle 64 percent of canvas. No label, no pen, no paper, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-09a9ec0a-821d-4fad-9abe-32d7d79ca01a.png",
+  "review": "Visually inspected: squat square jade glass ink bottle with faceted stopper and dark ink ring along the thick base."
+}

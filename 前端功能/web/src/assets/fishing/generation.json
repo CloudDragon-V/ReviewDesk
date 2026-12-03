@@ -1,7 +1,7 @@
 {
   "tool": "image_gen built-in",
   "created": "2026-12-03",
-  "notes": "Original generated PNGs copied without pixel modification. Runtime SVG viewBox clips atlas cells; alpha is preserved. No generation occurs during gameplay.",
+  "notes": "池塘与手竿沿用原始生成图；120个图鉴条目各用独立原图，完整显示，不再裁切图集或换色。",
   "assets": [
     {
       "file": "pond-dawn.png",
@@ -12,12 +12,484 @@
       "prompt": "Use case: stylized-concept. A single production foreground sprite for a beautiful first-person fishing game. Transparent background, 1024x1024 square canvas. Draw ONLY one right hand with a muted sage green jacket sleeve gripping a warm bamboo-and-cork fishing rod with a small elegant brass spinning reel. The hand and sleeve enter from the BOTTOM RIGHT corner, grip around x=78%, y=82%. Rod is a long tapered delicate diagonal running from x=88%,y=100% to its upper tip exactly around x=31%,y=12%. Its entire tip is in frame. The rod points away from the player's own eyes, convincing foreshortening: close large grip/reel, fine far-away tip. Natural well-drawn hand, five fingers coherently wrapping the grip, visible thumb, no extra hands. Detailed hand-painted pixel-art / high-detail cozy game sprite with warm dawn highlights, tasteful jade, honey wood, brass and cream palette, fine readable texture, crisp irregular pixel clusters, subtle dimensional shading, not blocky low-res, no thick black outlines. The rest of canvas must be TRUE transparent alpha, no sky, no pond, no surface, no fishing line, no hook, no fish, no bobber, no scene, no drop shadow outside the object, no text, no border, no UI. Keep hand and sleeve entirely in lower-right quarter so the pond remains visible."
     },
     {
-      "file": "catch-atlas.png",
-      "prompt": "Use case: stylized-concept. Production 2D fishing game sprite ATLAS on a truly TRANSPARENT background. A perfectly regular 4 by 4 grid, 16 evenly sized square cells, total square canvas. Each subject completely contained in its own cell with generous transparent margin of 14% all around; no overlap across cell boundaries. NO grid lines, NO labels, NO numbers, NO words, NO backgrounds, NO shadows beyond the object. Beautiful high-detail hand-painted pixel-art matching a cozy jade forest-pond fishing game at dawn, jewel-like scales and fins, warm cream highlights, rich muted colors, clean silhouettes readable as small 60px icons, restrained realistic anatomy and illustrative charm, not cartoon faces. EXACT row-major order: row1 cell1 a teal-green common carp in side view facing right, cell2 a slim silvery blue rainbow trout facing right, cell3 a round-bodied bronze-and-silver crucian fish facing right, cell4 a russet river crab front view with two claws. row2 cell1 a translucent jade river shrimp curved with delicate feelers, cell2 a mossy amber spiral pond snail, cell3 a luminous lavender jellyfish with trailing tentacles, cell4 three round green water-lily leaves and one small pale pink flower. row3 cell1 a white-and-vermilion koi carp facing right, cell2 a golden catfish with long whiskers facing right, cell3 a silvery triangular angelfish with tall fins facing right, cell4 a dark teal eel in a graceful S curve. row4 cell1 a single pearly blue bivalve clam shell, cell2 a coral red crayfish with two claws, cell3 a green lotus seedpod with its cut stem, cell4 a single slender cream-and-red wooden fishing bobber vertically upright. This is one texture atlas to crop into individual game sprites. Maintain absolutely exact four-by-four evenly spaced grid, all 16 items separate on transparent alpha."
+      "file": "catalog/crucian.png",
+      "record": "catalog/crucian.json"
     },
     {
-      "file": "relic-atlas.png",
-      "prompt": "Use case: stylized-concept. One production sprite atlas for a cozy first-person pond fishing game. TRUE TRANSPARENT BACKGROUND. Exactly 4 by 4 equally sized square cells, 16 isolated objects, one centered object per cell, no lines or dividers. Each object entirely within its cell with at least 14% transparent padding. Sophisticated detailed painted pixel-art with antique storybook charm, jade, brass, cream, terracotta palette, warm dawn highlights and fine readable material texture; match naturalistic beautifully painted game inventory items. These are small found treasures from a pond, slightly worn but charming, clear unique silhouettes readable at 60px. Strict row-major cell order: row1: a single moss-green old rubber rain boot; a horizontal antique brass key with a round bow; a corked turquoise glass message bottle with rolled parchment inside; a squat square jade glass ink bottle with stopper. row2: an ornate round brass pocket watch; a brass nautical compass with red needle; a single blue four-hole sewing button; a rolled-edge parchment star chart with only star symbols NO words. row3: a bent silver teaspoon diagonal; a tiny brass ship lantern with amber glass; a miniature wooden sailboat with cream sail; a weathered indigo iron ship anchor. row4: a small antique bronze bell; a delicate pale celadon teacup with handle; a single ivory mahjong tile with blank face and jade green back; a small weathered leather treasure satchel with brass clasp. No text, NO letters, no logos, no ground, no backdrop, no external shadows, no graphic interface. Objects must not cross cell boundaries. Keep exactly sixteen isolated illustrations in a perfectly regular 4x4 atlas on transparent alpha."
+      "file": "catalog/grass-carp.png",
+      "record": "catalog/grass-carp.json"
+    },
+    {
+      "file": "catalog/white-minnow.png",
+      "record": "catalog/white-minnow.json"
+    },
+    {
+      "file": "catalog/pond-loach.png",
+      "record": "catalog/pond-loach.json"
+    },
+    {
+      "file": "catalog/wheat-fish.png",
+      "record": "catalog/wheat-fish.json"
+    },
+    {
+      "file": "catalog/common-carp.png",
+      "record": "catalog/common-carp.json"
+    },
+    {
+      "file": "catalog/bream.png",
+      "record": "catalog/bream.json"
+    },
+    {
+      "file": "catalog/sharpbelly.png",
+      "record": "catalog/sharpbelly.json"
+    },
+    {
+      "file": "catalog/rice-fish.png",
+      "record": "catalog/rice-fish.json"
+    },
+    {
+      "file": "catalog/rosy-barb.png",
+      "record": "catalog/rosy-barb.json"
+    },
+    {
+      "file": "catalog/goby.png",
+      "record": "catalog/goby.json"
+    },
+    {
+      "file": "catalog/yellow-catfish.png",
+      "record": "catalog/yellow-catfish.json"
+    },
+    {
+      "file": "catalog/black-carp.png",
+      "record": "catalog/black-carp.json"
+    },
+    {
+      "file": "catalog/silver-carp.png",
+      "record": "catalog/silver-carp.json"
+    },
+    {
+      "file": "catalog/sand-gudgeon.png",
+      "record": "catalog/sand-gudgeon.json"
+    },
+    {
+      "file": "catalog/stone-loach.png",
+      "record": "catalog/stone-loach.json"
+    },
+    {
+      "file": "catalog/green-shrimp.png",
+      "record": "catalog/green-shrimp.json"
+    },
+    {
+      "file": "catalog/rice-shrimp.png",
+      "record": "catalog/rice-shrimp.json"
+    },
+    {
+      "file": "catalog/field-snail.png",
+      "record": "catalog/field-snail.json"
+    },
+    {
+      "file": "catalog/river-clam.png",
+      "record": "catalog/river-clam.json"
+    },
+    {
+      "file": "catalog/button-clam.png",
+      "record": "catalog/button-clam.json"
+    },
+    {
+      "file": "catalog/pond-crab.png",
+      "record": "catalog/pond-crab.json"
+    },
+    {
+      "file": "catalog/duckweed.png",
+      "record": "catalog/duckweed.json"
+    },
+    {
+      "file": "catalog/water-chestnut.png",
+      "record": "catalog/water-chestnut.json"
+    },
+    {
+      "file": "catalog/hornwort.png",
+      "record": "catalog/hornwort.json"
+    },
+    {
+      "file": "catalog/pebble.png",
+      "record": "catalog/pebble.json"
+    },
+    {
+      "file": "catalog/cork.png",
+      "record": "catalog/cork.json"
+    },
+    {
+      "file": "catalog/button.png",
+      "record": "catalog/button.json"
+    },
+    {
+      "file": "catalog/tin-spoon.png",
+      "record": "catalog/tin-spoon.json"
+    },
+    {
+      "file": "catalog/old-boot.png",
+      "record": "catalog/old-boot.json"
+    },
+    {
+      "file": "catalog/bamboo-ring.png",
+      "record": "catalog/bamboo-ring.json"
+    },
+    {
+      "file": "catalog/bobber.png",
+      "record": "catalog/bobber.json"
+    },
+    {
+      "file": "catalog/driftwood.png",
+      "record": "catalog/driftwood.json"
+    },
+    {
+      "file": "catalog/bottle-cap.png",
+      "record": "catalog/bottle-cap.json"
+    },
+    {
+      "file": "catalog/marble.png",
+      "record": "catalog/marble.json"
+    },
+    {
+      "file": "catalog/tile.png",
+      "record": "catalog/tile.json"
+    },
+    {
+      "file": "catalog/perch.png",
+      "record": "catalog/perch.json"
+    },
+    {
+      "file": "catalog/mandarin.png",
+      "record": "catalog/mandarin.json"
+    },
+    {
+      "file": "catalog/rainbow-trout.png",
+      "record": "catalog/rainbow-trout.json"
+    },
+    {
+      "file": "catalog/snakehead.png",
+      "record": "catalog/snakehead.json"
+    },
+    {
+      "file": "catalog/sunfish.png",
+      "record": "catalog/sunfish.json"
+    },
+    {
+      "file": "catalog/yellow-perch.png",
+      "record": "catalog/yellow-perch.json"
+    },
+    {
+      "file": "catalog/redfin.png",
+      "record": "catalog/redfin.json"
+    },
+    {
+      "file": "catalog/butterfly-loach.png",
+      "record": "catalog/butterfly-loach.json"
+    },
+    {
+      "file": "catalog/chub.png",
+      "record": "catalog/chub.json"
+    },
+    {
+      "file": "catalog/glass-catfish.png",
+      "record": "catalog/glass-catfish.json"
+    },
+    {
+      "file": "catalog/pearl-gourami.png",
+      "record": "catalog/pearl-gourami.json"
+    },
+    {
+      "file": "catalog/red-sword.png",
+      "record": "catalog/red-sword.json"
+    },
+    {
+      "file": "catalog/clown-loach.png",
+      "record": "catalog/clown-loach.json"
+    },
+    {
+      "file": "catalog/golden-tench.png",
+      "record": "catalog/golden-tench.json"
+    },
+    {
+      "file": "catalog/paddle-crab.png",
+      "record": "catalog/paddle-crab.json"
+    },
+    {
+      "file": "catalog/mitten-crab.png",
+      "record": "catalog/mitten-crab.json"
+    },
+    {
+      "file": "catalog/crayfish.png",
+      "record": "catalog/crayfish.json"
+    },
+    {
+      "file": "catalog/fan-shrimp.png",
+      "record": "catalog/fan-shrimp.json"
+    },
+    {
+      "file": "catalog/ramshorn.png",
+      "record": "catalog/ramshorn.json"
+    },
+    {
+      "file": "catalog/water-lily.png",
+      "record": "catalog/water-lily.json"
+    },
+    {
+      "file": "catalog/lotus-pod.png",
+      "record": "catalog/lotus-pod.json"
+    },
+    {
+      "file": "catalog/pocket-watch.png",
+      "record": "catalog/pocket-watch.json"
+    },
+    {
+      "file": "catalog/brass-key.png",
+      "record": "catalog/brass-key.json"
+    },
+    {
+      "file": "catalog/ceramic-whistle.png",
+      "record": "catalog/ceramic-whistle.json"
+    },
+    {
+      "file": "catalog/glass-inkwell.png",
+      "record": "catalog/glass-inkwell.json"
+    },
+    {
+      "file": "catalog/spinning-top.png",
+      "record": "catalog/spinning-top.json"
+    },
+    {
+      "file": "catalog/embroidered-pouch.png",
+      "record": "catalog/embroidered-pouch.json"
+    },
+    {
+      "file": "catalog/toy-sailboat.png",
+      "record": "catalog/toy-sailboat.json"
+    },
+    {
+      "file": "catalog/mahjong-tile.png",
+      "record": "catalog/mahjong-tile.json"
+    },
+    {
+      "file": "catalog/green-glass.png",
+      "record": "catalog/green-glass.json"
+    },
+    {
+      "file": "catalog/koi.png",
+      "record": "catalog/koi.json"
+    },
+    {
+      "file": "catalog/gar.png",
+      "record": "catalog/gar.json"
+    },
+    {
+      "file": "catalog/knifefish.png",
+      "record": "catalog/knifefish.json"
+    },
+    {
+      "file": "catalog/discus.png",
+      "record": "catalog/discus.json"
+    },
+    {
+      "file": "catalog/arowana.png",
+      "record": "catalog/arowana.json"
+    },
+    {
+      "file": "catalog/moor.png",
+      "record": "catalog/moor.json"
+    },
+    {
+      "file": "catalog/sailfin.png",
+      "record": "catalog/sailfin.json"
+    },
+    {
+      "file": "catalog/angel.png",
+      "record": "catalog/angel.json"
+    },
+    {
+      "file": "catalog/puffer.png",
+      "record": "catalog/puffer.json"
+    },
+    {
+      "file": "catalog/ghost-eel.png",
+      "record": "catalog/ghost-eel.json"
+    },
+    {
+      "file": "catalog/seahorse.png",
+      "record": "catalog/seahorse.json"
+    },
+    {
+      "file": "catalog/moon-jelly.png",
+      "record": "catalog/moon-jelly.json"
+    },
+    {
+      "file": "catalog/blue-lobster.png",
+      "record": "catalog/blue-lobster.json"
+    },
+    {
+      "file": "catalog/hermit.png",
+      "record": "catalog/hermit.json"
+    },
+    {
+      "file": "catalog/cowrie.png",
+      "record": "catalog/cowrie.json"
+    },
+    {
+      "file": "catalog/feather-star.png",
+      "record": "catalog/feather-star.json"
+    },
+    {
+      "file": "catalog/scarlet-anemone.png",
+      "record": "catalog/scarlet-anemone.json"
+    },
+    {
+      "file": "catalog/message-bottle.png",
+      "record": "catalog/message-bottle.json"
+    },
+    {
+      "file": "catalog/compass.png",
+      "record": "catalog/compass.json"
+    },
+    {
+      "file": "catalog/music-box.png",
+      "record": "catalog/music-box.json"
+    },
+    {
+      "file": "catalog/porcelain-cup.png",
+      "record": "catalog/porcelain-cup.json"
+    },
+    {
+      "file": "catalog/wax-seal.png",
+      "record": "catalog/wax-seal.json"
+    },
+    {
+      "file": "catalog/lantern.png",
+      "record": "catalog/lantern.json"
+    },
+    {
+      "file": "catalog/amber-leaf.png",
+      "record": "catalog/amber-leaf.json"
+    },
+    {
+      "file": "catalog/ammonite.png",
+      "record": "catalog/ammonite.json"
+    },
+    {
+      "file": "catalog/silver-hairpin.png",
+      "record": "catalog/silver-hairpin.json"
+    },
+    {
+      "file": "catalog/lantern-koi.png",
+      "record": "catalog/lantern-koi.json"
+    },
+    {
+      "file": "catalog/paper-kite-ray.png",
+      "record": "catalog/paper-kite-ray.json"
+    },
+    {
+      "file": "catalog/reed-flute-eel.png",
+      "record": "catalog/reed-flute-eel.json"
+    },
+    {
+      "file": "catalog/frost-fin.png",
+      "record": "catalog/frost-fin.json"
+    },
+    {
+      "file": "catalog/mirror-fish.png",
+      "record": "catalog/mirror-fish.json"
+    },
+    {
+      "file": "catalog/ink-carp.png",
+      "record": "catalog/ink-carp.json"
+    },
+    {
+      "file": "catalog/sunset-ribbon.png",
+      "record": "catalog/sunset-ribbon.json"
+    },
+    {
+      "file": "catalog/umbrella-jelly.png",
+      "record": "catalog/umbrella-jelly.json"
+    },
+    {
+      "file": "catalog/clockwork-shrimp.png",
+      "record": "catalog/clockwork-shrimp.json"
+    },
+    {
+      "file": "catalog/potter-crab.png",
+      "record": "catalog/potter-crab.json"
+    },
+    {
+      "file": "catalog/stargazer-snail.png",
+      "record": "catalog/stargazer-snail.json"
+    },
+    {
+      "file": "catalog/windbell-weed.png",
+      "record": "catalog/windbell-weed.json"
+    },
+    {
+      "file": "catalog/north-window.png",
+      "record": "catalog/north-window.json"
+    },
+    {
+      "file": "catalog/tide-clock.png",
+      "record": "catalog/tide-clock.json"
+    },
+    {
+      "file": "catalog/old-star-map.png",
+      "record": "catalog/old-star-map.json"
+    },
+    {
+      "file": "catalog/moon-coin.png",
+      "record": "catalog/moon-coin.json"
+    },
+    {
+      "file": "catalog/rain-chime.png",
+      "record": "catalog/rain-chime.json"
+    },
+    {
+      "file": "catalog/seal-stone.png",
+      "record": "catalog/seal-stone.json"
+    },
+    {
+      "file": "catalog/star-sturgeon.png",
+      "record": "catalog/star-sturgeon.json"
+    },
+    {
+      "file": "catalog/gilded-koi.png",
+      "record": "catalog/gilded-koi.json"
+    },
+    {
+      "file": "catalog/cloud-whale.png",
+      "record": "catalog/cloud-whale.json"
+    },
+    {
+      "file": "catalog/midnight-dragon.png",
+      "record": "catalog/midnight-dragon.json"
+    },
+    {
+      "file": "catalog/solar-jelly.png",
+      "record": "catalog/solar-jelly.json"
+    },
+    {
+      "file": "catalog/island-crab.png",
+      "record": "catalog/island-crab.json"
+    },
+    {
+      "file": "catalog/dawn-lotus.png",
+      "record": "catalog/dawn-lotus.json"
+    },
+    {
+      "file": "catalog/lighthouse-seed.png",
+      "record": "catalog/lighthouse-seed.json"
+    },
+    {
+      "file": "catalog/wind-bottle.png",
+      "record": "catalog/wind-bottle.json"
+    },
+    {
+      "file": "catalog/sky-anchor.png",
+      "record": "catalog/sky-anchor.json"
     }
   ]
 }

@@ -14,7 +14,6 @@ const paths = {
   overview: ['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
   settings: ['M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6'],
   panel: ['M3 4h18v16H3zM9 4v16'],
-  task: ['M4 6h2M10 6h10M4 12h2M10 12h10M4 18h2M10 18h10'],
   folder: ['M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11H3z'],
   more: ['M5 11v2M12 11v2M19 11v2'],
   collapse: ['m5 9 7-5 7 5M5 18l7-5 7 5'],

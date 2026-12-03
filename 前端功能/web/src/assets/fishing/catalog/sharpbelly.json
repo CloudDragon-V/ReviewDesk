@@ -1,0 +1,9 @@
+{
+  "id": "sharpbelly",
+  "file": "sharpbelly.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 翘嘴鲌, sharpbelly culter. Sleek very long creamy-silver fish with strongly upturned projecting lower jaw, pointed head, pale olive back, narrow silver scales, dorsal fin set far back, long pointed anal fin and deeply forked tail. Elegantly elongated active silhouette with characteristic upturned mouth.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-97ebabab-e7bd-4617-b96f-d42638b850b5.png",
+  "review": "Visually checked: Complete long silver culter with upturned mouth; distinctive slender silhouette. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "dfa900ad630803db6639685fd3583cb37e0268bf27d68a04de2ffabb1531f536"
+}

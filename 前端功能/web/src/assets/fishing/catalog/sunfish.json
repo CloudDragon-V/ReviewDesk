@@ -1,0 +1,11 @@
+{
+  "id": "sunfish",
+  "file": "sunfish.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 蓝鳃太阳鱼, bluegill sunfish. Small high round flattened body, iridescent blue-green cheek, very distinct dark navy ear-like spot just behind gill cover, warm tawny-gold belly, subtle vertical bars on olive-blue flank, long spiny dorsal, rounded translucent fins and slightly notched tail. Natural round bluegill shape, beautiful clear blue gill patch.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-97d6aab9-d4c0-4134-b740-199e106e4d9e.png",
+  "review": "Visually checked: complete round bluegill with blue cheek, dark ear spot and golden belly. Parent verified clean transparency in Edge browser preview.",
+  "original_source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-e1a3ccfa-a716-4df6-b967-52cc2071b40c.png",
+  "revision_prompt": "A single hand-painted natural history illustration of a bluegill sunfish, side profile facing right. Round olive green body with blue cheek, dark blue ear patch and golden belly. Complete fish with all fins and tail. Isolated transparent PNG cutout. Crisp silhouette with NO background, NO glow, NO shadows. Flat even illumination. No text.",
+  "sha256": "92be4a98fd1f5669529c87a7f42e2e8a52880b3db110ef40ad0d22f5e3a4ac56"
+}

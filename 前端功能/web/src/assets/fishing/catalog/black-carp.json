@@ -1,0 +1,9 @@
+{
+  "id": "black-carp",
+  "file": "black-carp.png",
+  "tool": "image_gen built-in",
+  "prompt": "ONE isolated fish sticker for a cozy fishing game: exquisite hand painted natural history illustration with storybook charm, delicate accurate scale and fin details. Complete side profile facing right, all fins, tail and mouth intact. Clean natural silhouette on completely transparent alpha background. No external lighting effects, halo, shadow, scenery, ground, water, decoration or text. Center the fish with generous padding. Subject: 塘口青鱼, black carp. Long thick muscular cylindrical freshwater fish, dark blue-slate scales with subtle bronze edges, rounded dark head and terminal mouth without barbels, cream-grey underside, compact dorsal fin, strong forked slate tail. Deep charcoal-ink olive palette, elegant naturalistic scales; not a black goldfish.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a23bd2-a0d3-7a12-af73-8bf9b19bd6fc\\exec-9109c88d-5c4a-4d0e-af4b-65581dbd31b4.png",
+  "review": "Visually checked: Complete long dark slate carp with muscular body and intact fork tail, without whiskers. Parent confirmed clean alpha composite in Edge browser preview; colored tool-preview edges were display artifacts.",
+  "sha256": "e344c84554d3b20e0f892f4397c611a379375377066dff3bface559f3461c4a7"
+}

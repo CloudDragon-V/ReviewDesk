@@ -1,0 +1,8 @@
+{
+  "id": "marble",
+  "file": "marble.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 猫眼弹珠, one small clear glass marble. Perfectly round glass sphere with a beautiful curved cobalt blue cat-eye ribbon suspended inside, translucent folded blue inclusion like a single narrow iris. Crisp highlights and delicate internal refraction, very slight pale aqua glass tint, tiny bubbles. No pedestal, no reflection on any surface, no cast shadow. Keep sphere centered within central 64 percent canvas, fully transparent surrounding space.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-65d5345b-7400-48dd-9e2c-a818e66a5335.png",
+  "review": "Visually inspected: clear round glass marble with curved cobalt cat-eye inclusion, refraction, bubbles and ample transparent margin."
+}

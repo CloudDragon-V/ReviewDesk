@@ -1,0 +1,8 @@
+{
+  "id": "porcelain-cup",
+  "file": "porcelain-cup.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 裂纹青瓷盏, one small pale mint celadon Chinese tea cup. Simple elegant shallow rounded bowl, thin slightly flaring lip and low circular foot. Delicate network of fine golden-grey crackle glaze across exterior and interior, luminous translucent pale jade ceramic surface, subtle handmade irregularity. Empty cup viewed from above at three-quarter angle, no handle, no decoration, no liquid. Whole cup within central 64 percent canvas, no saucer or other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-04766abb-3bf0-4b70-a4e0-a732107cc0df.png",
+  "review": "Visually inspected: handleless pale mint celadon tea cup, fine crackle glaze inside and outside, thin lip and low foot."
+}

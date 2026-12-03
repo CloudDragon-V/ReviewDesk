@@ -1,0 +1,8 @@
+{
+  "id": "rice-shrimp",
+  "file": "rice-shrimp.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. A finished individual inventory illustration for a cozy pond fishing game: 米虾, one tiny delicate freshwater dwarf shrimp, pale creamy ivory translucent body, a few subtle pale amber dots, dark small eyes, fine modest antennae, transparent fan tail and slender little legs. Side profile with head facing right, gently curved pearly abdomen. Clearly a tiny dainty dwarf shrimp, without large pincers, NOT lobster or green river prawn. Naturalistic hand-painted storybook style, exquisite soft shell details, warm morning highlights, quiet cream and pale gold palette. Entire animal visible and isolated, centered with 14% empty padding on all sides, legible at 80px, square 768x768 canvas. TRUE transparent alpha background; no water, ground, text, letters, numbers, frame, UI, other animals, or outer shadow. One production PNG sprite.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-9e3a1c07-e018-445f-82bd-74e61aaae575.png",
+  "review": "Viewed output: pale translucent small shrimp, fine antennae and tail, full animal on transparent background."
+}

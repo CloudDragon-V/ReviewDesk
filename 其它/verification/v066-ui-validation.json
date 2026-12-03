@@ -1,0 +1,2386 @@
+{
+  "version": "0.6.6",
+  "build_id": "20261203.10",
+  "catalog_images": 120,
+  "all_art_originals_audited": true,
+  "all_art_visually_inspected": true,
+  "catalog_identity_and_gameplay_data_unchanged": true,
+  "art_browser": {
+    "passed": true,
+    "url": "http://127.0.0.1:52288",
+    "checks": [
+      "real cast/reel persists exactly one catch despite double click; scene and caught-item textures decode",
+      "locked entries stay hidden; discovered filter and note work without writes; reload restores catch without replay",
+      "reduced motion preserves ready/catch states without animation or a control delay",
+      "synthetic complete collection renders every item and all five quality filters with exact names/counts",
+      "390px/320px widths and 420px short viewport fit, scroll, expose notes and keep the cast control reachable"
+    ],
+    "screenshots": [
+      "01-art-idle.png",
+      "01-art-idle-panel.png",
+      "02-art-casting.png",
+      "02-art-casting-panel.png",
+      "03-art-ready.png",
+      "03-art-ready-panel.png",
+      "04-real-catch.png",
+      "04-real-catch-panel.png",
+      "05-real-catch-journal.png",
+      "05-real-catch-journal-panel.png",
+      "06-reduced-motion-ready.png",
+      "06-reduced-motion-ready-panel.png",
+      "07-collection-common.png",
+      "07-collection-common-panel.png",
+      "07-collection-uncommon.png",
+      "07-collection-uncommon-panel.png",
+      "07-collection-rare.png",
+      "07-collection-rare-panel.png",
+      "07-collection-epic.png",
+      "07-collection-epic-panel.png",
+      "07-collection-legendary.png",
+      "07-collection-legendary-panel.png",
+      "08-collection-390x844.png",
+      "08-collection-390x844-panel.png",
+      "09-pond-390x844.png",
+      "09-pond-390x844-panel.png",
+      "08-collection-320x540.png",
+      "08-collection-320x540-panel.png",
+      "09-pond-320x540.png",
+      "09-pond-320x540-panel.png",
+      "08-collection-800x420.png",
+      "08-collection-800x420-panel.png",
+      "09-pond-800x420.png",
+      "09-pond-800x420-panel.png"
+    ],
+    "assets": [
+      {
+        "label": "first-person pond",
+        "decoded": [
+          {
+            "url": "/assets/pond-dawn-CaFFkvX9.png",
+            "width": 1536,
+            "height": 1024
+          },
+          {
+            "url": "/assets/held-rod-Cortx8Ij.png",
+            "width": 1254,
+            "height": 1254
+          }
+        ]
+      },
+      {
+        "label": "real catch",
+        "decoded": [
+          {
+            "url": "/assets/puffer-H63bbMwC.png",
+            "width": 1254,
+            "height": 1254
+          }
+        ]
+      },
+      {
+        "label": "all synthetic collection textures",
+        "decoded": [
+          {
+            "url": "/assets/crucian-DRQHe1o1.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/grass-carp-DpDJTGqi.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/white-minnow-CFsflQdj.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/pond-loach-JlIRXTy9.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/wheat-fish-BzFTza9T.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/common-carp-gI_X1JGn.png",
+            "width": 1774,
+            "height": 887
+          },
+          {
+            "url": "/assets/bream--CXXSFvc.png",
+            "width": 1774,
+            "height": 887
+          },
+          {
+            "url": "/assets/sharpbelly-Sy7T_bXI.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/rice-fish-BWpD4C2P.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/rosy-barb-kXjzaQ9p.png",
+            "width": 1774,
+            "height": 887
+          },
+          {
+            "url": "/assets/goby-CVsBPLef.png",
+            "width": 1920,
+            "height": 819
+          },
+          {
+            "url": "/assets/yellow-catfish-CNZMXWfs.png",
+            "width": 1983,
+            "height": 793
+          },
+          {
+            "url": "/assets/black-carp-BM-bb5T_.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/silver-carp-4dERZrdO.png",
+            "width": 1881,
+            "height": 836
+          },
+          {
+            "url": "/assets/sand-gudgeon-DC6cDbdX.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/stone-loach-D1NDH2AN.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/green-shrimp-DWW_C137.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/rice-shrimp-Cu0Pxqyw.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/field-snail-DEPsIsXC.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/river-clam-DUCz0F-W.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/button-clam-CnbDZu9A.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/pond-crab-DGwEf6kB.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/duckweed-BwA0Yrwt.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/water-chestnut-C8PEp93X.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/hornwort-Df9-Eo2w.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/pebble-CJG9sjoO.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/cork-Cupjq4Uc.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/button-Do9xqrYx.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/tin-spoon-UA09mD8_.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/old-boot-DMlAXA3R.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/bamboo-ring-BrtNtyDq.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/bobber-BxI0aMyC.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/driftwood-lVq2qWyO.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/bottle-cap-Cpp_76vF.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/marble-CMhYBQwh.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/tile-IekMOU1a.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/perch-Nwr_eGRx.png",
+            "width": 1920,
+            "height": 819
+          },
+          {
+            "url": "/assets/mandarin-B3te5Uic.png",
+            "width": 1774,
+            "height": 887
+          },
+          {
+            "url": "/assets/rainbow-trout-DS3KtsLL.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/snakehead-CVzl-ksB.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/sunfish-LxTC1b3K.png",
+            "width": 1536,
+            "height": 1024
+          },
+          {
+            "url": "/assets/yellow-perch-Bcb5abRq.png",
+            "width": 1774,
+            "height": 887
+          },
+          {
+            "url": "/assets/redfin-ZiSJPhGJ.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/butterfly-loach-bMEyiLZH.png",
+            "width": 1536,
+            "height": 1024
+          },
+          {
+            "url": "/assets/chub-BQ8HJbn7.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/glass-catfish-BSKfok80.png",
+            "width": 2172,
+            "height": 724
+          },
+          {
+            "url": "/assets/pearl-gourami-BI_H9mFk.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/red-sword-CYQI8V6l.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/clown-loach-B3PK0nv0.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/golden-tench-ClQpanzY.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/paddle-crab-CabjVtEg.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/mitten-crab-C3zJ_itQ.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/crayfish-DiZB2d39.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/fan-shrimp-DieXRD3M.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/ramshorn-BwqaZNkS.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/water-lily-Bby2WT5s.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/lotus-pod-BKDhezCA.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/pocket-watch-BZUjvb8Q.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/brass-key-ByuWjVkK.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/ceramic-whistle-8v1SBP6a.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/glass-inkwell-B1uo2AOC.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/spinning-top-D6BayTHL.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/embroidered-pouch-Chl6VPM_.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/toy-sailboat-CbbgHflK.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/mahjong-tile-hGDFAAa2.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/green-glass-DDYMBEJP.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/koi-C1VO8pG8.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/gar-80UB8htX.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/knifefish-D0XdKyL0.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/discus-BQxRS5gu.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/arowana-D78qdVEl.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/moor-CZX9-ISq.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/sailfin-wTUw_Y6L.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/angel--ZYIFOoz.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/puffer-H63bbMwC.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/ghost-eel-DvT1EgNV.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/seahorse-UDSm9VPP.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/moon-jelly-CaxIdBK7.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/blue-lobster-xHD4aPWO.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/hermit-Bs4k88Hw.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/cowrie-CGXQTnnL.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/feather-star-DPU0OQXt.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/scarlet-anemone-Bg2eB0EV.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/message-bottle-COGngwRe.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/compass-BOfYkZJi.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/music-box-Nb0JVJj7.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/porcelain-cup-DBpc5Pqi.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/wax-seal-RpgPOv6X.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/lantern-BiiQD97S.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/amber-leaf-BHt3h8T6.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/ammonite-CoJCJR8a.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/silver-hairpin-CD0ryQqH.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/lantern-koi-Cj44YE5U.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/paper-kite-ray-Dd_ygsel.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/reed-flute-eel-tKU7kD4Y.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/frost-fin-CkLZDHXw.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/mirror-fish-CXXyfcld.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/ink-carp-CAiwcT_Q.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/sunset-ribbon-fWNA7IRP.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/umbrella-jelly-CsBwAuNQ.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/clockwork-shrimp-ccNG5CDR.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/potter-crab-C7IM3a_p.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/stargazer-snail-BMfksnoy.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/windbell-weed-CdLE5TS2.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/north-window-C7Q3VJJ5.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/tide-clock-AAZrwL7h.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/old-star-map-d3u71d5T.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/moon-coin-C1HdiJOk.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/rain-chime-incYuTGK.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/seal-stone-Cb9Yddiz.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/star-sturgeon-QnIq4Yi5.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/gilded-koi-D8YytF1s.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/cloud-whale-BZwIHxIC.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/midnight-dragon-BJhAvZcH.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/solar-jelly-B2SrDQ5E.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/island-crab-Cde09r6I.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/dawn-lotus-BA5L-Bm3.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/lighthouse-seed-B-Ddqnky.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/wind-bottle-BfhcX9Rm.png",
+            "width": 1254,
+            "height": 1254
+          },
+          {
+            "url": "/assets/sky-anchor-6z3r2_yW.png",
+            "width": 1254,
+            "height": 1254
+          }
+        ]
+      }
+    ],
+    "network_assets": [
+      {
+        "path": "/assets/crucian-DRQHe1o1.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/held-rod-Cortx8Ij.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pond-dawn-CaFFkvX9.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bobber-BxI0aMyC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/puffer-H63bbMwC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/crucian-DRQHe1o1.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/held-rod-Cortx8Ij.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/puffer-H63bbMwC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pond-dawn-CaFFkvX9.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bobber-BxI0aMyC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/field-snail-DEPsIsXC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/crucian-DRQHe1o1.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/held-rod-Cortx8Ij.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/puffer-H63bbMwC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pond-dawn-CaFFkvX9.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/grass-carp-DpDJTGqi.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/common-carp-gI_X1JGn.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/wheat-fish-BzFTza9T.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/white-minnow-CFsflQdj.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pond-loach-JlIRXTy9.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bream--CXXSFvc.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/rice-fish-BWpD4C2P.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sharpbelly-Sy7T_bXI.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sand-gudgeon-DC6cDbdX.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/black-carp-BM-bb5T_.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/rosy-barb-kXjzaQ9p.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/goby-CVsBPLef.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/silver-carp-4dERZrdO.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/yellow-catfish-CNZMXWfs.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/stone-loach-D1NDH2AN.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/green-shrimp-DWW_C137.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/rice-shrimp-Cu0Pxqyw.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/field-snail-DEPsIsXC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/river-clam-DUCz0F-W.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/button-clam-CnbDZu9A.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pond-crab-DGwEf6kB.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/water-chestnut-C8PEp93X.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pebble-CJG9sjoO.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/duckweed-BwA0Yrwt.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/button-Do9xqrYx.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/cork-Cupjq4Uc.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/hornwort-Df9-Eo2w.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/tin-spoon-UA09mD8_.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/old-boot-DMlAXA3R.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/driftwood-lVq2qWyO.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bamboo-ring-BrtNtyDq.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bobber-BxI0aMyC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/marble-CMhYBQwh.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/bottle-cap-Cpp_76vF.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/tile-IekMOU1a.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/perch-Nwr_eGRx.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/mandarin-B3te5Uic.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/rainbow-trout-DS3KtsLL.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/snakehead-CVzl-ksB.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sunfish-LxTC1b3K.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/yellow-perch-Bcb5abRq.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/redfin-ZiSJPhGJ.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/butterfly-loach-bMEyiLZH.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/chub-BQ8HJbn7.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/glass-catfish-BSKfok80.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pearl-gourami-BI_H9mFk.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/red-sword-CYQI8V6l.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/clown-loach-B3PK0nv0.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/golden-tench-ClQpanzY.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/paddle-crab-CabjVtEg.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/mitten-crab-C3zJ_itQ.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/crayfish-DiZB2d39.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/fan-shrimp-DieXRD3M.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/ramshorn-BwqaZNkS.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/water-lily-Bby2WT5s.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/glass-inkwell-B1uo2AOC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/brass-key-ByuWjVkK.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/spinning-top-D6BayTHL.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/pocket-watch-BZUjvb8Q.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/ceramic-whistle-8v1SBP6a.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/lotus-pod-BKDhezCA.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/embroidered-pouch-Chl6VPM_.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/knifefish-D0XdKyL0.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/gar-80UB8htX.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/koi-C1VO8pG8.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/toy-sailboat-CbbgHflK.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/green-glass-DDYMBEJP.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/mahjong-tile-hGDFAAa2.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/arowana-D78qdVEl.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/discus-BQxRS5gu.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/angel--ZYIFOoz.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sailfin-wTUw_Y6L.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/moor-CZX9-ISq.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/ghost-eel-DvT1EgNV.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/seahorse-UDSm9VPP.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/moon-jelly-CaxIdBK7.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/cowrie-CGXQTnnL.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/scarlet-anemone-Bg2eB0EV.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/hermit-Bs4k88Hw.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/feather-star-DPU0OQXt.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/blue-lobster-xHD4aPWO.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/message-bottle-COGngwRe.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/compass-BOfYkZJi.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/music-box-Nb0JVJj7.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/porcelain-cup-DBpc5Pqi.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/wax-seal-RpgPOv6X.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/lantern-BiiQD97S.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/amber-leaf-BHt3h8T6.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/ammonite-CoJCJR8a.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/silver-hairpin-CD0ryQqH.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/lantern-koi-Cj44YE5U.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/paper-kite-ray-Dd_ygsel.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/reed-flute-eel-tKU7kD4Y.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/frost-fin-CkLZDHXw.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/mirror-fish-CXXyfcld.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/ink-carp-CAiwcT_Q.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sunset-ribbon-fWNA7IRP.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/umbrella-jelly-CsBwAuNQ.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/clockwork-shrimp-ccNG5CDR.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/potter-crab-C7IM3a_p.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/stargazer-snail-BMfksnoy.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/windbell-weed-CdLE5TS2.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/tide-clock-AAZrwL7h.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/north-window-C7Q3VJJ5.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/old-star-map-d3u71d5T.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/moon-coin-C1HdiJOk.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/rain-chime-incYuTGK.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/seal-stone-Cb9Yddiz.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/star-sturgeon-QnIq4Yi5.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/gilded-koi-D8YytF1s.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/cloud-whale-BZwIHxIC.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/midnight-dragon-BJhAvZcH.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/solar-jelly-B2SrDQ5E.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/island-crab-Cde09r6I.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/dawn-lotus-BA5L-Bm3.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/lighthouse-seed-B-Ddqnky.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/wind-bottle-BfhcX9Rm.png",
+        "status": 200,
+        "content_type": "image/png"
+      },
+      {
+        "path": "/assets/sky-anchor-6z3r2_yW.png",
+        "status": 200,
+        "content_type": "image/png"
+      }
+    ],
+    "external_requests": [],
+    "forbidden_requests": [],
+    "page_errors": [],
+    "http_errors": [],
+    "saves": [
+      {
+        "revision": 0,
+        "record_count": 0,
+        "pending": true,
+        "synthetic": false
+      },
+      {
+        "revision": 1,
+        "record_count": 1,
+        "pending": false,
+        "synthetic": false
+      },
+      {
+        "revision": 2,
+        "record_count": 1,
+        "pending": true,
+        "synthetic": false
+      },
+      {
+        "revision": 3,
+        "record_count": 2,
+        "pending": false,
+        "synthetic": false
+      },
+      {
+        "revision": 4,
+        "record_count": 120,
+        "pending": false,
+        "synthetic": true
+      }
+    ],
+    "no_paid_api": true,
+    "source_executed": false,
+    "fixture_seeded": true,
+    "version": "0.6.6",
+    "build_id": "20261203.10",
+    "frontend_assets": [
+      "./assets/index-DXX_m6-I.js",
+      "./assets/index-DB7T2T4-.css"
+    ],
+    "asset_roles": {
+      "scenery": "/assets/pond-dawn-CaFFkvX9.png",
+      "rod": "/assets/held-rod-Cortx8Ij.png"
+    },
+    "actual_catch": {
+      "id": "puffer",
+      "name": "斑点河豚",
+      "count": 1
+    },
+    "synthetic_collection": {
+      "entries": 120,
+      "purpose": "texture and collection UI coverage only; not earned catches"
+    },
+    "catalog_images": [
+      {
+        "id": "crucian",
+        "url": "http://127.0.0.1:52288/assets/crucian-DRQHe1o1.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "grass-carp",
+        "url": "http://127.0.0.1:52288/assets/grass-carp-DpDJTGqi.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "white-minnow",
+        "url": "http://127.0.0.1:52288/assets/white-minnow-CFsflQdj.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "pond-loach",
+        "url": "http://127.0.0.1:52288/assets/pond-loach-JlIRXTy9.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "wheat-fish",
+        "url": "http://127.0.0.1:52288/assets/wheat-fish-BzFTza9T.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "common-carp",
+        "url": "http://127.0.0.1:52288/assets/common-carp-gI_X1JGn.png",
+        "width": 1774,
+        "height": 887,
+        "fit": "contain"
+      },
+      {
+        "id": "bream",
+        "url": "http://127.0.0.1:52288/assets/bream--CXXSFvc.png",
+        "width": 1774,
+        "height": 887,
+        "fit": "contain"
+      },
+      {
+        "id": "sharpbelly",
+        "url": "http://127.0.0.1:52288/assets/sharpbelly-Sy7T_bXI.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "rice-fish",
+        "url": "http://127.0.0.1:52288/assets/rice-fish-BWpD4C2P.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "rosy-barb",
+        "url": "http://127.0.0.1:52288/assets/rosy-barb-kXjzaQ9p.png",
+        "width": 1774,
+        "height": 887,
+        "fit": "contain"
+      },
+      {
+        "id": "goby",
+        "url": "http://127.0.0.1:52288/assets/goby-CVsBPLef.png",
+        "width": 1920,
+        "height": 819,
+        "fit": "contain"
+      },
+      {
+        "id": "yellow-catfish",
+        "url": "http://127.0.0.1:52288/assets/yellow-catfish-CNZMXWfs.png",
+        "width": 1983,
+        "height": 793,
+        "fit": "contain"
+      },
+      {
+        "id": "black-carp",
+        "url": "http://127.0.0.1:52288/assets/black-carp-BM-bb5T_.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "silver-carp",
+        "url": "http://127.0.0.1:52288/assets/silver-carp-4dERZrdO.png",
+        "width": 1881,
+        "height": 836,
+        "fit": "contain"
+      },
+      {
+        "id": "sand-gudgeon",
+        "url": "http://127.0.0.1:52288/assets/sand-gudgeon-DC6cDbdX.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "stone-loach",
+        "url": "http://127.0.0.1:52288/assets/stone-loach-D1NDH2AN.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "green-shrimp",
+        "url": "http://127.0.0.1:52288/assets/green-shrimp-DWW_C137.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "rice-shrimp",
+        "url": "http://127.0.0.1:52288/assets/rice-shrimp-Cu0Pxqyw.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "field-snail",
+        "url": "http://127.0.0.1:52288/assets/field-snail-DEPsIsXC.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "river-clam",
+        "url": "http://127.0.0.1:52288/assets/river-clam-DUCz0F-W.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "button-clam",
+        "url": "http://127.0.0.1:52288/assets/button-clam-CnbDZu9A.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "pond-crab",
+        "url": "http://127.0.0.1:52288/assets/pond-crab-DGwEf6kB.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "duckweed",
+        "url": "http://127.0.0.1:52288/assets/duckweed-BwA0Yrwt.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "water-chestnut",
+        "url": "http://127.0.0.1:52288/assets/water-chestnut-C8PEp93X.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "hornwort",
+        "url": "http://127.0.0.1:52288/assets/hornwort-Df9-Eo2w.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "pebble",
+        "url": "http://127.0.0.1:52288/assets/pebble-CJG9sjoO.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "cork",
+        "url": "http://127.0.0.1:52288/assets/cork-Cupjq4Uc.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "button",
+        "url": "http://127.0.0.1:52288/assets/button-Do9xqrYx.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "tin-spoon",
+        "url": "http://127.0.0.1:52288/assets/tin-spoon-UA09mD8_.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "old-boot",
+        "url": "http://127.0.0.1:52288/assets/old-boot-DMlAXA3R.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "bamboo-ring",
+        "url": "http://127.0.0.1:52288/assets/bamboo-ring-BrtNtyDq.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "bobber",
+        "url": "http://127.0.0.1:52288/assets/bobber-BxI0aMyC.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "driftwood",
+        "url": "http://127.0.0.1:52288/assets/driftwood-lVq2qWyO.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "bottle-cap",
+        "url": "http://127.0.0.1:52288/assets/bottle-cap-Cpp_76vF.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "marble",
+        "url": "http://127.0.0.1:52288/assets/marble-CMhYBQwh.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "tile",
+        "url": "http://127.0.0.1:52288/assets/tile-IekMOU1a.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "perch",
+        "url": "http://127.0.0.1:52288/assets/perch-Nwr_eGRx.png",
+        "width": 1920,
+        "height": 819,
+        "fit": "contain"
+      },
+      {
+        "id": "mandarin",
+        "url": "http://127.0.0.1:52288/assets/mandarin-B3te5Uic.png",
+        "width": 1774,
+        "height": 887,
+        "fit": "contain"
+      },
+      {
+        "id": "rainbow-trout",
+        "url": "http://127.0.0.1:52288/assets/rainbow-trout-DS3KtsLL.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "snakehead",
+        "url": "http://127.0.0.1:52288/assets/snakehead-CVzl-ksB.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "sunfish",
+        "url": "http://127.0.0.1:52288/assets/sunfish-LxTC1b3K.png",
+        "width": 1536,
+        "height": 1024,
+        "fit": "contain"
+      },
+      {
+        "id": "yellow-perch",
+        "url": "http://127.0.0.1:52288/assets/yellow-perch-Bcb5abRq.png",
+        "width": 1774,
+        "height": 887,
+        "fit": "contain"
+      },
+      {
+        "id": "redfin",
+        "url": "http://127.0.0.1:52288/assets/redfin-ZiSJPhGJ.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "butterfly-loach",
+        "url": "http://127.0.0.1:52288/assets/butterfly-loach-bMEyiLZH.png",
+        "width": 1536,
+        "height": 1024,
+        "fit": "contain"
+      },
+      {
+        "id": "chub",
+        "url": "http://127.0.0.1:52288/assets/chub-BQ8HJbn7.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "glass-catfish",
+        "url": "http://127.0.0.1:52288/assets/glass-catfish-BSKfok80.png",
+        "width": 2172,
+        "height": 724,
+        "fit": "contain"
+      },
+      {
+        "id": "pearl-gourami",
+        "url": "http://127.0.0.1:52288/assets/pearl-gourami-BI_H9mFk.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "red-sword",
+        "url": "http://127.0.0.1:52288/assets/red-sword-CYQI8V6l.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "clown-loach",
+        "url": "http://127.0.0.1:52288/assets/clown-loach-B3PK0nv0.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "golden-tench",
+        "url": "http://127.0.0.1:52288/assets/golden-tench-ClQpanzY.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "paddle-crab",
+        "url": "http://127.0.0.1:52288/assets/paddle-crab-CabjVtEg.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "mitten-crab",
+        "url": "http://127.0.0.1:52288/assets/mitten-crab-C3zJ_itQ.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "crayfish",
+        "url": "http://127.0.0.1:52288/assets/crayfish-DiZB2d39.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "fan-shrimp",
+        "url": "http://127.0.0.1:52288/assets/fan-shrimp-DieXRD3M.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "ramshorn",
+        "url": "http://127.0.0.1:52288/assets/ramshorn-BwqaZNkS.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "water-lily",
+        "url": "http://127.0.0.1:52288/assets/water-lily-Bby2WT5s.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "lotus-pod",
+        "url": "http://127.0.0.1:52288/assets/lotus-pod-BKDhezCA.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "pocket-watch",
+        "url": "http://127.0.0.1:52288/assets/pocket-watch-BZUjvb8Q.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "brass-key",
+        "url": "http://127.0.0.1:52288/assets/brass-key-ByuWjVkK.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "ceramic-whistle",
+        "url": "http://127.0.0.1:52288/assets/ceramic-whistle-8v1SBP6a.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "glass-inkwell",
+        "url": "http://127.0.0.1:52288/assets/glass-inkwell-B1uo2AOC.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "spinning-top",
+        "url": "http://127.0.0.1:52288/assets/spinning-top-D6BayTHL.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "embroidered-pouch",
+        "url": "http://127.0.0.1:52288/assets/embroidered-pouch-Chl6VPM_.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "toy-sailboat",
+        "url": "http://127.0.0.1:52288/assets/toy-sailboat-CbbgHflK.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "mahjong-tile",
+        "url": "http://127.0.0.1:52288/assets/mahjong-tile-hGDFAAa2.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "green-glass",
+        "url": "http://127.0.0.1:52288/assets/green-glass-DDYMBEJP.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "koi",
+        "url": "http://127.0.0.1:52288/assets/koi-C1VO8pG8.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "gar",
+        "url": "http://127.0.0.1:52288/assets/gar-80UB8htX.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "knifefish",
+        "url": "http://127.0.0.1:52288/assets/knifefish-D0XdKyL0.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "discus",
+        "url": "http://127.0.0.1:52288/assets/discus-BQxRS5gu.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "arowana",
+        "url": "http://127.0.0.1:52288/assets/arowana-D78qdVEl.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "moor",
+        "url": "http://127.0.0.1:52288/assets/moor-CZX9-ISq.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "sailfin",
+        "url": "http://127.0.0.1:52288/assets/sailfin-wTUw_Y6L.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "angel",
+        "url": "http://127.0.0.1:52288/assets/angel--ZYIFOoz.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "puffer",
+        "url": "http://127.0.0.1:52288/assets/puffer-H63bbMwC.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "ghost-eel",
+        "url": "http://127.0.0.1:52288/assets/ghost-eel-DvT1EgNV.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "seahorse",
+        "url": "http://127.0.0.1:52288/assets/seahorse-UDSm9VPP.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "moon-jelly",
+        "url": "http://127.0.0.1:52288/assets/moon-jelly-CaxIdBK7.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "blue-lobster",
+        "url": "http://127.0.0.1:52288/assets/blue-lobster-xHD4aPWO.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "hermit",
+        "url": "http://127.0.0.1:52288/assets/hermit-Bs4k88Hw.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "cowrie",
+        "url": "http://127.0.0.1:52288/assets/cowrie-CGXQTnnL.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "feather-star",
+        "url": "http://127.0.0.1:52288/assets/feather-star-DPU0OQXt.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "scarlet-anemone",
+        "url": "http://127.0.0.1:52288/assets/scarlet-anemone-Bg2eB0EV.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "message-bottle",
+        "url": "http://127.0.0.1:52288/assets/message-bottle-COGngwRe.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "compass",
+        "url": "http://127.0.0.1:52288/assets/compass-BOfYkZJi.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "music-box",
+        "url": "http://127.0.0.1:52288/assets/music-box-Nb0JVJj7.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "porcelain-cup",
+        "url": "http://127.0.0.1:52288/assets/porcelain-cup-DBpc5Pqi.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "wax-seal",
+        "url": "http://127.0.0.1:52288/assets/wax-seal-RpgPOv6X.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "lantern",
+        "url": "http://127.0.0.1:52288/assets/lantern-BiiQD97S.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "amber-leaf",
+        "url": "http://127.0.0.1:52288/assets/amber-leaf-BHt3h8T6.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "ammonite",
+        "url": "http://127.0.0.1:52288/assets/ammonite-CoJCJR8a.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "silver-hairpin",
+        "url": "http://127.0.0.1:52288/assets/silver-hairpin-CD0ryQqH.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "lantern-koi",
+        "url": "http://127.0.0.1:52288/assets/lantern-koi-Cj44YE5U.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "paper-kite-ray",
+        "url": "http://127.0.0.1:52288/assets/paper-kite-ray-Dd_ygsel.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "reed-flute-eel",
+        "url": "http://127.0.0.1:52288/assets/reed-flute-eel-tKU7kD4Y.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "frost-fin",
+        "url": "http://127.0.0.1:52288/assets/frost-fin-CkLZDHXw.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "mirror-fish",
+        "url": "http://127.0.0.1:52288/assets/mirror-fish-CXXyfcld.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "ink-carp",
+        "url": "http://127.0.0.1:52288/assets/ink-carp-CAiwcT_Q.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "sunset-ribbon",
+        "url": "http://127.0.0.1:52288/assets/sunset-ribbon-fWNA7IRP.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "umbrella-jelly",
+        "url": "http://127.0.0.1:52288/assets/umbrella-jelly-CsBwAuNQ.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "clockwork-shrimp",
+        "url": "http://127.0.0.1:52288/assets/clockwork-shrimp-ccNG5CDR.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "potter-crab",
+        "url": "http://127.0.0.1:52288/assets/potter-crab-C7IM3a_p.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "stargazer-snail",
+        "url": "http://127.0.0.1:52288/assets/stargazer-snail-BMfksnoy.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "windbell-weed",
+        "url": "http://127.0.0.1:52288/assets/windbell-weed-CdLE5TS2.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "north-window",
+        "url": "http://127.0.0.1:52288/assets/north-window-C7Q3VJJ5.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "tide-clock",
+        "url": "http://127.0.0.1:52288/assets/tide-clock-AAZrwL7h.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "old-star-map",
+        "url": "http://127.0.0.1:52288/assets/old-star-map-d3u71d5T.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "moon-coin",
+        "url": "http://127.0.0.1:52288/assets/moon-coin-C1HdiJOk.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "rain-chime",
+        "url": "http://127.0.0.1:52288/assets/rain-chime-incYuTGK.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "seal-stone",
+        "url": "http://127.0.0.1:52288/assets/seal-stone-Cb9Yddiz.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "star-sturgeon",
+        "url": "http://127.0.0.1:52288/assets/star-sturgeon-QnIq4Yi5.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "gilded-koi",
+        "url": "http://127.0.0.1:52288/assets/gilded-koi-D8YytF1s.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "cloud-whale",
+        "url": "http://127.0.0.1:52288/assets/cloud-whale-BZwIHxIC.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "midnight-dragon",
+        "url": "http://127.0.0.1:52288/assets/midnight-dragon-BJhAvZcH.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "solar-jelly",
+        "url": "http://127.0.0.1:52288/assets/solar-jelly-B2SrDQ5E.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "island-crab",
+        "url": "http://127.0.0.1:52288/assets/island-crab-Cde09r6I.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "dawn-lotus",
+        "url": "http://127.0.0.1:52288/assets/dawn-lotus-BA5L-Bm3.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "lighthouse-seed",
+        "url": "http://127.0.0.1:52288/assets/lighthouse-seed-B-Ddqnky.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "wind-bottle",
+        "url": "http://127.0.0.1:52288/assets/wind-bottle-BfhcX9Rm.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      },
+      {
+        "id": "sky-anchor",
+        "url": "http://127.0.0.1:52288/assets/sky-anchor-6z3r2_yW.png",
+        "width": 1254,
+        "height": 1254,
+        "fit": "contain"
+      }
+    ],
+    "narrow_layouts": [
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "bounds": {
+          "x": 21,
+          "y": 193.984375,
+          "width": 360,
+          "height": 586.015625
+        },
+        "widths": {
+          "scroll": 358,
+          "client": 358
+        }
+      },
+      {
+        "viewport": {
+          "width": 320,
+          "height": 540
+        },
+        "bounds": {
+          "x": 19,
+          "y": 12,
+          "width": 292,
+          "height": 464
+        },
+        "widths": {
+          "scroll": 290,
+          "client": 290
+        }
+      },
+      {
+        "viewport": {
+          "width": 800,
+          "height": 420
+        },
+        "bounds": {
+          "x": 431,
+          "y": 12,
+          "width": 360,
+          "height": 344
+        },
+        "widths": {
+          "scroll": 358,
+          "client": 358
+        }
+      }
+    ]
+  },
+  "packaged_music_browser": {
+    "passed": true,
+    "url": "http://127.0.0.1:58227",
+    "checks": [
+      "no audio before click; real local WAV decodes nonzero PCM, plays at 25%, crosses its native loop boundary and resumes one player after fold",
+      "volume/mute survive reload; visibility events pause real media and only restore an open unmuted pond",
+      "synthetic permission denial exposes retry; a delayed native play request cannot keep a closed pond playing",
+      "aborted WAV gives actual media error; fishing still saves a catch; explicit retry reloads the resource and resumes native playback",
+      "320px controls fit; Vue unmount pauses, releases media source and removes visibility playback behavior"
+    ],
+    "media_requests": [
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": false
+      },
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": false
+      },
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": false
+      },
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": false
+      },
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": true
+      },
+      {
+        "path": "/assets/creek-reverie-DGpcvReE.wav",
+        "intentionally_failed": false
+      }
+    ],
+    "forbidden_requests": [],
+    "external_requests": [],
+    "page_errors": [],
+    "screenshots": [
+      "01-music-playing.png",
+      "02-permission-retry.png",
+      "03-resource-retry.png",
+      "04-narrow-music-controls.png"
+    ],
+    "simulated_visibility_events": true,
+    "no_paid_api": true,
+    "source_executed": false,
+    "version": "0.6.6",
+    "build_id": "20261203.10",
+    "decoded_audio": {
+      "duration": 53.333333333333336,
+      "channels": 2,
+      "sample_rate": 22050,
+      "peak": 0.6199951171875,
+      "rms": 0.15319256781090781
+    },
+    "loop_boundary": {
+      "duration": 53.333333,
+      "seek_from": 53.083333,
+      "crossed_boundary": true,
+      "time_after": 0
+    },
+    "resource_error_code": 4
+  },
+  "generation_browser_log": "GENERATION_BROWSER_SMOKE_OK",
+  "python_tests": {
+    "run": 492,
+    "passed": 490,
+    "skipped": 2
+  },
+  "frontend_tests": {
+    "run": 178,
+    "passed": 178
+  },
+  "source_model_api_called": false,
+  "image_generation_tool": "image_gen built-in",
+  "other_physical_computer_tested": false,
+  "test_harness_corrections": [
+    "Music and generation browser checks use separate fixture stores to avoid project autoload during media-only network checks.",
+    "Music assertions wait for the asynchronous fishing state request to finish before checking the cast control."
+  ]
+}

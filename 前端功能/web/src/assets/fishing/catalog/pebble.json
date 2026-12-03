@@ -1,0 +1,8 @@
+{
+  "id": "pebble",
+  "file": "pebble.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 条纹卵石, exactly ONE smooth oval river pebble. Slate blue-grey stone, modest natural mottling, one distinct continuous ivory quartz stripe wraps around the middle, visible following the curved surface. Gently wet polished highlights and fine mineral pores; charming small river treasure. Show the entire pebble, no other stones, no platform, no pouch or chest.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-b30b043e-c4a0-4d70-9c58-add350f24539.png",
+  "review": "Visually inspected: one rounded blue-grey pebble, continuous ivory mineral band, complete isolated object."
+}

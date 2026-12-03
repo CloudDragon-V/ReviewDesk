@@ -1,0 +1,8 @@
+{
+  "id": "lantern",
+  "file": "lantern.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 小舷灯, one small antique ship navigation lantern. Aged brass frame, domed ventilated top with round hanging ring, short cylinder with beautiful RUBY RED GLASS PANES divided by slim vertical brass bars. A half-used ivory candle with small warm flame visible inside through red glass. Tiny green patina, fine brass seams and rivets. This is a small red-glass ship lantern, full upright object centered within central 66 percent canvas. No scenery, no big glowing background halo.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-094bc3e5-1ccc-4f75-b6a2-9ec6a48ddd10.png",
+  "review": "Visually inspected: complete aged brass ship lantern, vivid red glass panes, hanging ring and half-used candle visible inside."
+}

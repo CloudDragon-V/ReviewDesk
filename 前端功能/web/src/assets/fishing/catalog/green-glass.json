@@ -1,0 +1,8 @@
+{
+  "id": "green-glass",
+  "file": "green-glass.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 海磨绿玻璃, one irregular triangular shard of sea-green glass polished by water. Soft rounded asymmetric corners, thick translucent emerald-aqua body, frosted satin surface with tiny ocean-worn pits and luminous thin edges, subtly curved like a fragment of an old bottle. Single palm-size shard only, oblique view revealing thickness. Centered within central 62 percent canvas, clear transparent margins, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-e6d8021f-1184-4736-abd5-6e2a6fbfd401.png",
+  "review": "Visually inspected: single sea-green glass shard with rounded irregular outline, frosted pores and luminous translucent edges."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "field-snail",
+  "file": "field-snail.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished individual inventory PNG for a cozy Chinese pond fishing game. Exquisite naturalistic hand-painted storybook art, detailed material and gentle warm highlights, restrained natural colors. Single isolated whole subject centered on square 768px canvas, 14% transparent padding all sides, readable at 80px. TRUE transparent alpha, no text, UI, border, floor, scenery or outer shadow. Subject 田螺: one closed freshwater river snail shell, olive moss green and dark earthy brown, large rounded conical spiral with five descending whorls and subtly weathered growth bands; the circular dark operculum tightly seals its opening. No visible snail head or tentacles. Three-quarter view so the sealed aperture and spiral are both obvious. Natural small Chinese pond snail, not a flat ramshorn or sea conch.",
+  "source": "C:\\Users\\hq\\.codex\\generated_images\\01a237a1-7d7d-7a83-ae94-e857c9248a17\\exec-80fa7b42-675e-451b-b94c-747913a0f920.png",
+  "review": "Visually checked full conical mossy snail shell with closed operculum."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "ceramic-whistle",
+  "file": "ceramic-whistle.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 陶鸟哨, a small handmade coral terracotta bird-shaped clay whistle. Rounded plump simple bird body, small raised head, tiny black inset eye, short tapering tail, an obvious circular whistle blowhole in the protruding beak. Delicate hand-incised wing lines, matte warm peach-red earthenware with traces of damp clay in seams. It is a ceramic toy, not a live bird. Oblique side view. Whole object within central 64 percent canvas, no extra objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-fc5a96fc-6a6b-4049-8f95-530fe914143b.png",
+  "review": "Visually inspected: coral terracotta bird whistle, rounded body and clear open beak blowhole, handmade wing incisions."
+}

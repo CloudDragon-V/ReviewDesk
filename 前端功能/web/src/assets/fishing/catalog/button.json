@@ -1,0 +1,8 @@
+{
+  "id": "button",
+  "file": "button.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 蓝纽扣, a single cobalt-blue round four-hole sewing button, thick rounded rim with a recessed ring. Four clearly separated thread holes in a square arrangement have a few tiny grains of sand lodged inside. Slight glossy enamel-like worn blue finish, gentle edge chips and lovely dimensional reflections. Oblique top-down three-quarter view, no thread, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-f68a9208-c413-431b-b6da-159e58add7fd.png",
+  "review": "Visually inspected: one cobalt blue four-hole button with recessed rim, edge chips and small sand grains, fully isolated."
+}

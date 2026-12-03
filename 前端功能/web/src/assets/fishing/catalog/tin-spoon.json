@@ -1,0 +1,8 @@
+{
+  "id": "tin-spoon",
+  "file": "tin-spoon.png",
+  "tool": "image_gen built-in",
+  "prompt": "Use case: stylized-concept. One finished production inventory illustration for a cozy Chinese pond fishing game. Hand-painted naturalistic storybook style, exquisite readable materials, gentle warm highlights, soft dimensional shading, no heavy outlines. Entire isolated object centered in three-quarter view, minimum 14% clear padding all around, legible at 80px. Square canvas around 768x768. True transparent alpha background, no floor, no scenery, no external shadow, no text, no lettering, no watermark, no UI. Final individual PNG, not a sprite sheet. Subject: 弯柄锡勺, one antique silver-grey tin teaspoon, slender handle visibly bent into a gentle angular kink, shallow oval spoon bowl. The whole spoon lies diagonally across composition, its concave bowl faces viewer. Worn pewter surface with fine scratches, softly reflective wet gleam, gently rolled handle tip. No food, no table, no other objects.",
+  "source": "C:/Users/hq/.codex/generated_images/01a23bcf-9bde-7183-8049-3d5cc145faba/exec-c9edda6a-24d0-4838-8782-d8699f561c3e.png",
+  "review": "Visually inspected: single pewter spoon, shallow bowl and strongly bent thin handle, scratches and complete silhouette."
+}

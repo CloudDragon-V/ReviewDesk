@@ -71,7 +71,7 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
             required = {
                 "前端功能/workbench.py", "前端功能/启动软件.cmd", "前端功能/启动经典版.cmd",
                 "前端功能/web/package.json", "前端功能/web/package-lock.json", "前端功能/web/src/App.vue",
-                "前端功能/web/src/fishing.js", "前端功能/web/src/relic-stamps.js", "前端功能/web/src/components/PixelFishing.vue",
+                "前端功能/web/src/fishing.js", "前端功能/web/src/fishing-art.js", "前端功能/web/src/components/PixelFishing.vue",
                 "前端功能/web/src/components/FishingPond.vue", "前端功能/web/src/components/CatchSprite.vue",
                 "前端功能/web/src/components/pixel-fishing.css", "前端功能/web/tests/fishing-release-smoke.cjs",
                 "前端功能/web/tests/fishing.test.js",

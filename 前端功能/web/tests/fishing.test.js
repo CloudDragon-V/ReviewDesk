@@ -16,7 +16,7 @@ test('图鉴有一百种以上独立渔获，五种品质涵盖整张概率表',
   assert.deepEqual(new Set(catalog.map(item => item.quality)), new Set(qualities.map(quality => quality.id)))
   for (const item of catalog) {
     assert.ok(item.minSize > 0 && item.maxSize >= item.minSize, item.name)
-    assert.ok(item.note && item.sprite && item.category && /^#[0-9a-f]{6}$/i.test(item.color), item.name)
+    assert.ok(item.note && ['游鱼', '水族', '拾遗'].includes(item.category), item.name)
   }
 })
 
