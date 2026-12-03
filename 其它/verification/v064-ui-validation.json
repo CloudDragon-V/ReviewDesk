@@ -1,0 +1,103 @@
+{
+  "version": "0.6.4",
+  "build_id": "20261203.8",
+  "source_browser": {
+    "ok": true,
+    "test_kind": "real Edge browser and local backend with fixed synthetic model transport",
+    "before_revision": "0817ef745f4143f195c16935220e3941",
+    "after_revision": "de32e9f150bf4f8c8a3a0c14abf1c52c",
+    "files": [
+      "items.py",
+      "main.py"
+    ],
+    "graph_counts": [
+      {
+        "nodes": 1,
+        "edges": 0
+      },
+      {
+        "nodes": 3,
+        "edges": 2
+      }
+    ],
+    "scan_and_generation_did_not_write": true,
+    "created_file_visible_and_openable": true,
+    "old_revision_preserved": true,
+    "notebook_updated": true,
+    "remaining_requirements": 0,
+    "compiled_and_ran_synthetic_program": true,
+    "stdout": "20.0",
+    "real_model_requests": 0,
+    "mock_model_requests": 1,
+    "page_errors": [],
+    "console_errors": [],
+    "failures": [],
+    "external_requests": [],
+    "screenshots": [
+      "01-scanned-requirement.png",
+      "02-new-file-proposal.png",
+      "03-modified-file-proposal.png",
+      "04-new-functions-and-parameters.png",
+      "05-new-call-relations.png",
+      "06-updated-notebook-preview.png",
+      "07-created-file-in-editor.png"
+    ]
+  },
+  "synthetic_live_generation": {
+    "ok": true,
+    "synthetic_only": true,
+    "automatic_retry": false,
+    "model": "gpt-6-astra",
+    "limit_usd": "10",
+    "api_called": true,
+    "reserved_usd": "0.44441250",
+    "usage": {
+      "model": "gpt-6-astra",
+      "prompt_tokens": 873,
+      "completion_tokens": 326,
+      "cache_hit_tokens": 0,
+      "estimated_cost_cny": "0.18021600",
+      "actual": true,
+      "price_source": "https://developers.openai.com/api/docs/pricing",
+      "price_checked_at": "2026-11-22",
+      "recorded_at": "2026-12-03T10:23:20.450001+00:00",
+      "note": "API 返回 token 用量；按标准档单价估算美元费用并折算预算。",
+      "provider": "openai",
+      "estimated_cost_usd": "0.02503000",
+      "budget_usd_to_cny": "7.20",
+      "pricing_note": "美元单价按 1 USD = 7.20 CNY 的固定预算系数折算；该系数用于预算，不是实时汇率。",
+      "cache_write_tokens": 0
+    },
+    "operations": [
+      {
+        "action": "replace",
+        "path": "main.py"
+      },
+      {
+        "action": "create",
+        "path": "items.py"
+      }
+    ],
+    "added_functions": [
+      "items.read_items",
+      "main.calculate_discount_price"
+    ],
+    "created_paths": [
+      "items.py"
+    ],
+    "new_revision": true,
+    "notebook_contains_new_file": true,
+    "old_revision_preserved": true,
+    "source_executed": false
+  },
+  "backend_suite": {
+    "run": 134,
+    "passed": 133,
+    "skipped": 1,
+    "skip_reason": "Windows symbolic-link creation privilege"
+  },
+  "frontend_suite": {
+    "passed": 182,
+    "failed": 0
+  }
+}

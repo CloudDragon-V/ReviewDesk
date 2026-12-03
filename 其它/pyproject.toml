@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reviewdesk"
-version = "0.6.3"
+version = "0.6.4"
 description = "Evidence-oriented Python code review desktop for Windows"
 requires-python = ">=3.14,<3.15"
 dependencies = ["fastapi==0.141.1", "uvicorn==0.53.0", "ruff==0.17.2", "httpx==0.28.1"]

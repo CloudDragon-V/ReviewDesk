@@ -99,3 +99,21 @@ test('successful apply clears only matching committed drafts and preserves later
     assert.equal(f.state.generationOpen.value, false)
   } finally { f.stop() }
 })
+
+test('applying generation refreshes the file tree and opens a newly created data module', async () => {
+  const f = await workspace()
+  try {
+    f.state.editorDrafts.value['p1:a.py'].content += '## 把商品数据放进 items.py ##\n'
+    const captured = JSON.parse(JSON.stringify(f.state.generationContext.value))
+    f.files['a.py'] = 'from items import items\n'
+    f.files['items.py'] = 'items = [{"name": "茶", "price": 20}]\n'
+    f.committed()
+    await f.state.generationApplied({ result: { project_id: 'p1', revision_id: 'r2', changed_paths: ['a.py', 'items.py'] }, snapshot: captured })
+    assert.equal(f.state.revision.value.revision_id, 'r2')
+    assert.equal(f.state.revision.value.sources.find(file => file.path === 'items.py').content, f.files['items.py'])
+    await f.state.ensureEditorDraft('p1', 'r2', 'items.py')
+    assert.equal(f.state.editorDrafts.value['p1:items.py'].content, f.files['items.py'])
+    assert.equal(f.state.isDirty(f.state.editorDrafts.value['p1:items.py']), false)
+    assert.equal(f.state.generationOpen.value, false)
+  } finally { f.stop() }
+})

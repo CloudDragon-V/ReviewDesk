@@ -20,8 +20,8 @@ from .review_workflow import ReviewWorkflow
 from .production_workflow import ProductionWorkflow
 from .editor_workflow import EditorWorkflow
 
-APP_VERSION = "0.6.3"
-BUILD_ID = "20261203.7"
+APP_VERSION = "0.6.4"
+BUILD_ID = "20261203.8"
 
 
 def validated_sources(files: list[dict], language: str = "python") -> list[SourceFile]:

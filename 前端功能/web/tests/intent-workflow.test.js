@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { parse, compileScript } from '@vue/compiler-sfc'
+import { parse, compileScript, compileTemplate } from '@vue/compiler-sfc'
 import * as Vue from 'vue'
 import * as VueSSR from 'vue/server-renderer'
 import * as utils from '../src/utils.js'
@@ -24,7 +24,7 @@ function loadPanel(modules, hooks, ssr = false) {
   return new Function('modules', 'document', source)(modules, { activeElement: { focus() {} } })
 }
 
-async function panel({ failGeneration = false, failApply = false, failedJobMessage = '', delayedPreview = null, previewHandler = null, notebookHandler = null, beforeApply = null, beforeGenerate = null } = {}) {
+async function panel({ failGeneration = false, failApply = false, failedJobMessage = '', delayedPreview = null, previewHandler = null, notebookHandler = null, beforeApply = null, beforeGenerate = null, proposalResult = null, applyResult = null } = {}) {
   const mounted = [], unmounted = [], calls = [], events = []
   const modules = { vue: { ...Vue, onMounted: callback => mounted.push(callback), onBeforeUnmount: callback => unmounted.push(callback) },
     '../utils.js': utils, '../intent-workflow.js': intent, 'vue/server-renderer': VueSSR }
@@ -53,18 +53,110 @@ async function panel({ failGeneration = false, failApply = false, failedJobMessa
     const started = await request()
     if (failedJobMessage && started.job_id === 'generate') { props.jobError = failedJobMessage; return }
     const result = started.job_id === 'generate'
-      ? { proposal_id: 'proposal-1', revision_id: 'revision-1', requirements: [{ id: 'req-1', path: 'a.py', text: '筛选' }],
+      ? proposalResult || { proposal_id: 'proposal-1', revision_id: 'revision-1', requirements: [{ id: 'req-1', path: 'a.py', text: '筛选' }],
         edits: [{ path: 'a.py', diff: '@@ -1 +1 @@\n-value = 1\n+value = 2\n', reason: '<img src=x onerror=alert(1)>' }],
         symbol_changes: [], program_before: { symbols: [], calls: [] }, program_after: { symbols: [], calls: [] }, usage: null }
-      : { project_id: 'project-1', revision_id: 'revision-2', changed_paths: ['a.py', 'b.py'] }
+      : applyResult || { project_id: 'project-1', revision_id: 'revision-2', changed_paths: ['a.py', 'b.py'] }
     await after(result)
   }
   const scope = Vue.effectScope()
   const state = scope.run(() => component.setup(props, { expose() {}, emit: (name, value) => events.push({ name, value }) }))
   for (const callback of mounted) await callback()
   if (!delayedPreview) await new Promise(resolve => setImmediate(resolve))
-  return { props, state, calls, events, stop() { for (const callback of unmounted) callback(); scope.stop() } }
+  return { props, state, calls, events, component, stop() { for (const callback of unmounted) callback(); scope.stop() } }
 }
+
+async function renderPanel(fixture) {
+  const { descriptor } = parse(fs.readFileSync(new URL('../src/components/GenerationPanel.vue', import.meta.url), 'utf8'))
+  const script = compileScript(descriptor, { id: 'generation-test' })
+  const template = compileTemplate({ source: descriptor.template.content, filename: 'GenerationPanel.vue', id: 'generation-test',
+    ssr: true, ssrCssVars: [], compilerOptions: { bindingMetadata: script.bindings } })
+  assert.deepEqual(template.errors, [])
+  const source = template.code.replace(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g, (_, bindings, module) =>
+    `const {${bindings.replace(/\s+as\s+/g, ':')}} = ${module === 'vue' ? 'Vue' : 'VueSSR'}`)
+    .replace('export function ssrRender', 'return function ssrRender')
+  const ssrRender = new Function('Vue', 'VueSSR', source)(Vue, VueSSR)
+  return VueSSR.renderToString(Vue.createSSRApp({ ...fixture.component, setup: () => fixture.state, ssrRender }, fixture.props))
+}
+
+const createFileProposal = () => ({
+  proposal_id: 'create-proposal', revision_id: 'revision-1', requirements: [{ id: 'req-1', path: 'a.py', text: '新建商品数据文件并以五折输出' }],
+  edits: [
+    { path: 'a.py', action: 'replace', before: '## 计算五折价格 ##\n', after: 'from items import items\nprint(items[0]["price"] * 0.5)\n',
+      diff: '--- before/a.py\n+++ after/a.py\n@@ -1 +1,2 @@\n-## 计算五折价格 ##\n+from items import items\n+print(items[0]["price"] * 0.5)\n', reason: '引入商品数据，输出五折价格。' },
+    { path: 'items.py', action: 'create', before: '', after: 'items = [{"name": "茶", "price": 20}]\n\ndef get_items():\n    return items\n',
+      diff: '--- /dev/null\n+++ after/items.py\n@@ -0,0 +1,4 @@\n+items = [{"name": "茶", "price": 20}]\n+\n+def get_items():\n+    return items\n', reason: '新建商品数据模块。' },
+  ],
+  symbol_changes: [
+    { kind: 'added', path: 'items.py', name: 'get_items', before_signature: '', after_signature: 'get_items()', parameters: [] },
+    { kind: 'added', path: 'pricing.py', name: 'discount', before_signature: '', after_signature: 'discount(price: float, rate: float = 0.5)',
+      parameters: ['price: 无 → price: float', 'rate: 无 → rate: float; 默认值 0.5'] },
+  ],
+  program_before: { symbols: [], calls: [] }, program_after: { symbols: [], calls: [] }, usage: null,
+})
+
+test('mixed create and replace proposals render distinct file actions and a complete new-file diff', async () => {
+  const fixture = await panel({ proposalResult: createFileProposal() })
+  try {
+    await fixture.state.generate()
+    assert.equal(fixture.state.createdFileCount.value, 1)
+    let html = await renderPanel(fixture)
+    assert.match(html, /新建 1 个文件 · 修改 1 个文件/)
+    assert.match(html, /a.py<\/span><small>修改文件/)
+    assert.match(html, /items.py<\/span><small>新建文件/)
+    assert.doesNotMatch(html, /这是新文件，原先不存在/)
+    fixture.state.selectedFile.value = 1
+    html = await renderPanel(fixture)
+    assert.match(html, /这是新文件，原先不存在/)
+    assert.match(html, /--- \/dev\/null/)
+    assert.match(html, /\+def get_items\(\):/)
+    assert.equal(fixture.calls.some(call => call.path === '/generation/apply'), false)
+    assert.equal(fixture.events.some(event => event.name === 'applied'), false)
+  } finally { fixture.stop() }
+})
+
+test('added functions show their new signatures and parameters without implying previous implementations existed', async () => {
+  const fixture = await panel({ proposalResult: createFileProposal() })
+  try {
+    await fixture.state.generate()
+    fixture.state.detailTab.value = 'symbols'
+    const html = await renderPanel(fixture)
+    assert.match(html, /原先不存在/)
+    assert.match(html, /get_items\(\)/)
+    assert.match(html, /discount\(price: float, rate: float = 0.5\)/)
+    assert.match(html, /无参数。/)
+    assert.match(html, /rate: 无 → rate: float; 默认值 0.5/)
+    assert.doesNotMatch(html, /参数未变/)
+  } finally { fixture.stop() }
+})
+
+test('confirming mixed file actions applies the server proposal once and forwards every created and modified path', async () => {
+  const result = { project_id: 'project-1', revision_id: 'revision-2', changed_paths: ['a.py', 'items.py'] }
+  const fixture = await panel({ proposalResult: createFileProposal(), applyResult: result })
+  try {
+    const original = JSON.stringify(fixture.props.context)
+    await fixture.state.generate()
+    await fixture.state.apply()
+    assert.deepEqual(fixture.calls.filter(call => call.path === '/generation/apply'), [
+      { path: '/generation/apply', body: { proposal_id: 'create-proposal', revision_id: 'revision-1' } },
+    ])
+    assert.deepEqual(fixture.events.filter(event => event.name === 'applied').map(event => event.value.result), [result])
+    assert.equal(JSON.stringify(fixture.props.context), original)
+  } finally { fixture.stop() }
+})
+
+test('legacy proposals without an action retain modify labels even when the previous file was empty', async () => {
+  const legacy = createFileProposal()
+  legacy.edits = [{ path: 'a.py', before: '', after: 'value = 1\n', diff: '+value = 1\n', reason: '补全已有空文件' }]
+  const fixture = await panel({ proposalResult: legacy })
+  try {
+    await fixture.state.generate()
+    const html = await renderPanel(fixture)
+    assert.match(html, /新建 0 个文件 · 修改 1 个文件/)
+    assert.match(html, /a.py<\/span><small>修改文件/)
+    assert.doesNotMatch(html, /这是新文件/)
+  } finally { fixture.stop() }
+})
 
 test('captures all project drafts independently and fingerprints content, hash, revision and active file', () => {
   const source = context(), capture = intent.captureIntentContext(source)

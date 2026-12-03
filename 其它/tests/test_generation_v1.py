@@ -5,6 +5,8 @@ import copy
 from decimal import Decimal
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -225,6 +227,89 @@ class GenerationHttpTests(unittest.TestCase):
         complete.assert_called_once()
         self.network.assert_not_called()
         return result, complete.call_args
+
+    def creation_response(self, path='items.py'):
+        module = path[:-3].replace('/', '.')
+        return {'summary': '商品数据移入新模块，主函数输出五折后的价格。', 'edits': [
+            {'action': 'create', 'path': path, 'old': '',
+             'new': 'ITEMS = [{"name": "tea", "price": 40}]\n\ndef load_items():\n    return ITEMS\n',
+             'reason': '新建商品数据模块和读取函数。'},
+            {'action': 'replace', 'path': 'controller.py', 'old': intent.DEMO_FILES['controller.py'],
+             'new': f'from {module} import load_items\n\ndef discounted_price(price, discount=0.5):\n    return price * discount\n\ndef main():\n    for item in load_items():\n        print(discounted_price(item["price"]))\n\nif __name__ == "__main__":\n    main()\n',
+             'reason': '新增折扣函数并更新主函数调用。'}]}
+
+    def test_create_data_module_and_functions_preview_apply_and_run(self):
+        folder, original = self.local_demo()
+        before = {p.name: p.read_bytes() for p in folder.iterdir()}
+        proposal, call = self.ai_proposal(original, self.creation_response())
+        self.assertEqual(before, {p.name: p.read_bytes() for p in folder.iterdir()})
+        created = next(edit for edit in proposal['edits'] if edit['path'] == 'items.py')
+        self.assertEqual('create', created['action'])
+        self.assertEqual('', created['before'])
+        self.assertIn('/dev/null', created['diff'])
+        self.assertIn('project_paths', json.loads(call.args[1]))
+        added = {change['name'].rsplit('.', 1)[-1] for change in proposal['symbol_changes'] if change['kind'] == 'added'}
+        self.assertTrue({'load_items', 'discounted_price', 'main'} <= added)
+        result = self.finish(self.post('/generation/apply', {'proposal_id': proposal['proposal_id'], 'revision_id': original['revision_id']}))
+        self.assertEqual(['items.py'], result['created_paths'])
+        self.assertEqual('file', result['save_target'])
+        self.assertIn('items.py', result['memory'])
+        old_paths = {s['path'] for s in self.workspace.get_revision(original['revision_id'])['sources']}
+        self.assertNotIn('items.py', old_paths)
+        completed = subprocess.run([sys.executable, str(folder/'controller.py')], cwd=folder,
+                                   capture_output=True, text=True, timeout=10, check=True)
+        self.assertEqual('20.0', completed.stdout.strip())
+        self.network.assert_not_called()
+
+    def test_openai_creates_file_in_uploaded_workspace_and_keeps_old_revision(self):
+        original = self.demo()
+        self.workspace.set_key('fixture-openai-generation-key', False, 'openai')
+        preview = self.preview(original, mode='ai', model='gpt-6-astra', max_cost_cny='72')
+        self.assertEqual(200, preview.status_code, preview.text)
+        with patch('reviewdesk.generation_workflow.OpenAIClient.complete', return_value=(
+                self.creation_response(), usage_for_model('gpt-6-astra', note='Offline test'))):
+            proposal = self.finish(self.post('/generation/generate', {'preview_id': preview.json()['preview_id']}))
+        result = self.finish(self.post('/generation/apply', {'proposal_id': proposal['proposal_id'], 'revision_id': original['revision_id']}))
+        self.assertEqual('workspace', result['save_target'])
+        self.assertEqual(['items.py'], result['created_paths'])
+        self.assertNotIn('items.py', {s['path'] for s in self.workspace.get_revision(original['revision_id'])['sources']})
+        self.assertIn('items.py', {s['path'] for s in self.workspace.get_revision(result['revision_id'])['sources']})
+        self.network.assert_not_called()
+
+    def test_created_nested_module_and_directory_roll_back_on_later_write_failure(self):
+        folder, original = self.local_demo()
+        before = {p.name: p.read_bytes() for p in folder.iterdir()}
+        proposal, _ = self.ai_proposal(original, self.creation_response('catalog/items.py'))
+        with patch('reviewdesk.generation_workflow._replace_file', side_effect=OSError('fixture write failure')):
+            self.finish(self.post('/generation/apply', {'proposal_id': proposal['proposal_id'], 'revision_id': original['revision_id']}), 'failed')
+        self.assertEqual(before, {p.name: p.read_bytes() for p in folder.iterdir()})
+        self.assertFalse((folder/'catalog').exists())
+        self.assertEqual(original['revision_id'], self.workspace.knowledge.get_project(original['project_id'])['latest_revision_id'])
+
+    def test_create_does_not_overwrite_an_untracked_destination(self):
+        folder, original = self.local_demo()
+        proposal, _ = self.ai_proposal(original, self.creation_response())
+        (folder/'items.py').mkdir()
+        (folder/'items.py'/'keep.txt').write_text('keep', encoding='utf-8')
+        self.finish(self.post('/generation/apply', {'proposal_id': proposal['proposal_id'], 'revision_id': original['revision_id']}), 'failed')
+        self.assertEqual('keep', (folder/'items.py'/'keep.txt').read_text())
+        self.assertEqual(intent.DEMO_FILES['controller.py'], (folder/'controller.py').read_text(encoding='utf-8'))
+
+    def test_racing_destination_is_preserved_and_prior_addition_rolled_back(self):
+        folder, original = self.local_demo()
+        response = self.creation_response()
+        response['edits'].append({'action': 'create', 'path': 'other.py', 'old': '', 'new': 'VALUE = 2\n', 'reason': 'Add module'})
+        proposal, _ = self.ai_proposal(original, response)
+        publish = generation_workflow._publish_new_file
+        def race(target, data):
+            if target.name == 'other.py':
+                target.write_text('EXTERNAL = True\n', encoding='utf-8')
+            return publish(target, data)
+        with patch('reviewdesk.generation_workflow._publish_new_file', side_effect=race):
+            self.finish(self.post('/generation/apply', {'proposal_id': proposal['proposal_id'], 'revision_id': original['revision_id']}), 'failed')
+        self.assertFalse((folder/'items.py').exists())
+        self.assertEqual('EXTERNAL = True\n', (folder/'other.py').read_text())
+        self.assertEqual(intent.DEMO_FILES['controller.py'], (folder/'controller.py').read_text(encoding='utf-8'))
 
     def test_preview_and_demo_generation_do_not_write_source_or_create_revision(self):
         folder, original = self.local_demo()

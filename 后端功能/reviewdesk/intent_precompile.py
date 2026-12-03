@@ -9,6 +9,7 @@ from collections import defaultdict
 import difflib
 import hashlib
 import io
+import ntpath
 import re
 import tokenize
 import warnings
@@ -17,6 +18,7 @@ from .analysis import MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES
 from .knowledge import _relative_path
 from .languages import get_adapter
 from .models import SourceFile
+from .project_sources import prepare_uploaded_sources
 
 
 MAX_BLOCKS = 32
@@ -342,23 +344,43 @@ def _changes(before_files: dict, after_files: dict, before: dict, after: dict) -
 
 
 def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> dict:
+    """Validate replacements and file creations against one immutable snapshot."""
     checked = _files(files)
     requirements = scan_requirements(checked)
     if (not isinstance(response, dict) or not isinstance(response.get('summary'), str)
             or not response['summary'].strip() or len(response['summary']) > 8000):
         raise ValueError("生成结果缺少有效的 summary。")
     raw_edits = response.get('edits')
+    if isinstance(raw_edits, list) and not raw_edits:
+        raise ValueError("模型没有返回可应用的代码改动。请补充实现所需的项目上下文或明确需求后重新生成。")
     if not isinstance(raw_edits, list) or not 1 <= len(raw_edits) <= MAX_EDITS:
-        raise ValueError(f"生成结果应包含 1 至 {MAX_EDITS} 个精确替换。")
+        raise ValueError(f"生成结果应包含 1 至 {MAX_EDITS} 项文件改动，支持修改已有文件或新建 Python 文件。")
     allowed = set(checked) if allowed_paths is None else set(allowed_paths)
     grouped = defaultdict(list)
+    created = {}
     for edit in raw_edits:
         if not isinstance(edit, dict) or any(not isinstance(edit.get(k), str) for k in ('path', 'old', 'new', 'reason')):
             raise ValueError("每项修改必须含字符串 path、old、new、reason。")
         path = _relative_path(edit['path'])
-        if path != edit['path'] or path not in checked or path not in allowed:
-            raise ValueError(f"修改路径不在本次发送的源码内：{edit['path']}")
+        action = edit.get('action', 'replace')
+        if action not in ('replace', 'create'):
+            raise ValueError("文件改动 action 只能是 replace（修改）或 create（新建）。")
+        if path != edit['path']:
+            raise ValueError("文件改动路径必须是规范的项目内相对路径。")
         old, new = edit['old'], edit['new']
+        if action == 'create':
+            if old or len(new) > MAX_FILE_BYTES or len(edit['reason']) > 8000:
+                raise ValueError(f"新建文件应提供空 old 和完整 new 内容，且不能超过长度上限：{path}")
+            if not path.lower().endswith('.py') or ntpath.isreserved(path):
+                raise ValueError("新建文件必须使用有效的 Python 文件路径，例如 items.py 或 data/items.py。")
+            key = path.casefold()
+            occupied = {item.casefold() for item in (*checked, *created)}
+            if any(key == item or key.startswith(item + '/') or item.startswith(key + '/') for item in occupied):
+                raise ValueError(f"新建文件路径已被占用，或与项目中的文件、目录发生冲突：{path}")
+            created[path] = edit
+            continue
+        if path not in checked or path not in allowed:
+            raise ValueError(f"修改路径不在本次发送的源码内：{edit['path']}")
         if not old or old == new or max(len(old), len(new)) > MAX_FILE_BYTES or len(edit['reason']) > 8000:
             raise ValueError(f"替换为空、无实际变化或超过长度上限：{path}")
         start = checked[path].find(old)
@@ -369,9 +391,12 @@ def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> 
             raise ValueError(f"同文件替换重叠或依赖前一次替换：{path}")
         grouped[path].append((start, end, edit))
     after_files, edits = dict(checked), []
-    for path, entries in sorted(grouped.items()):
-        before = checked[path]
+    for path in sorted(grouped.keys() | created.keys()):
+        entries = grouped.get(path, [])
+        before = checked.get(path, '')
         after = before
+        if path in created:
+            after = created[path]['new']
         for start, end, edit in sorted(entries, key=lambda e: e[0], reverse=True):
             after = after[:start] + edit['new'] + after[end:]
         try:
@@ -379,13 +404,22 @@ def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> 
                 warnings.simplefilter('ignore', SyntaxWarning)
                 compile(after, path, 'exec', dont_inherit=True)
         except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
-            raise ValueError(f"修改后 Python 编译检查失败：{path}:{getattr(exc, 'lineno', 1)} {exc}") from None
+            raise ValueError(f"生成后的 Python 编译检查失败：{path}:{getattr(exc, 'lineno', 1)}。源码尚未写入。") from None
         after_files[path] = after
-        edits.append({'path': path, 'before': before, 'after': after,
-                      'reason': '\n'.join(edit['reason'] for _, _, edit in entries),
+        edits.append({'action': 'create' if path in created else 'replace',
+                      'path': path, 'before': before, 'after': after,
+                      'reason': (created[path]['reason'] if path in created else
+                                 '\n'.join(edit['reason'] for _, _, edit in entries)),
                       'diff': ''.join(difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
-                                                          fromfile='before/' + path, tofile='after/' + path))})
+                                                          fromfile='/dev/null' if path in created else 'before/' + path,
+                                                          tofile='after/' + path))})
     _files(after_files)
+    if created:
+        # Reuse import exclusions and package detection, including newly created
+        # __init__.py files. The caller keeps exact source bytes in its proposal.
+        sources, _ = prepare_uploaded_sources([{'path': p, 'content': c} for p, c in after_files.items()])
+        if not set(created).issubset({source.path for source in sources}):
+            raise ValueError("新建文件不能位于隐藏、依赖、构建产物或敏感配置路径中，且必须符合项目容量限制。")
     remaining = scan_requirements(after_files)
     if remaining:
         first = remaining[0]
