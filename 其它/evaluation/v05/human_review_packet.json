@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "packet_id": "v05-independent-review-01",
+  "recruitment_status": "not_started",
+  "data_collection_status": "not_started",
+  "phase": "A: before seeing candidates or provisional labels",
+  "cases": [
+    {
+      "blind_id": "H001",
+      "files": [
+        {
+          "path": "audit/receipt.py",
+          "content": "def confirm_order(log, order):\n    try:\n        log.append(order)\n    except:\n        pass\n    return {'accepted': True}\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "审计日志无法写入时必须报告失败，不得确认订单已记录。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H002",
+      "files": [
+        {
+          "path": "sync/generic_filter.py",
+          "content": "def match_external(incoming_ids, available):\n    matched = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            matched.append(incoming)\n    return matched\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H003",
+      "files": [
+        {
+          "path": "sensors/scale.py",
+          "content": "def scale_reading(raw):\n    return raw / 1000\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H004",
+      "files": [
+        {
+          "path": "audit/retry_note.py",
+          "content": "def write_receipt(channel, logger, receipt):\n    try:\n        channel.write(receipt)\n    except ConnectionError as failure:\n        logger.error('receipt unavailable: %s', failure)\n        raise\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H005",
+      "files": [
+        {
+          "path": "catalog/process_cache.py",
+          "content": "def lookup_code(code, loader, memo={}):\n    \"\"\"The process-wide default cache is intentional.\"\"\"\n    if code not in memo:\n        memo[code] = loader(code)\n    return memo[code]\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "lookup_code的默认缓存必须在进程内各次调用之间共享；显式传入缓存时使用调用者提供的缓存。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H006",
+      "files": [
+        {
+          "path": "logs/opaque_reader.py",
+          "content": "def load_from_adapter(reader):\n    payload = reader.read()\n    return payload\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H007",
+      "files": [
+        {
+          "path": "jobs/opaque_store.py",
+          "content": "def accept_external(store, job):\n    store.save(job)\n    return {'accepted': True}\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H008",
+      "files": [
+        {
+          "path": "dispatch/driver.py",
+          "content": "def find_driver(table, code):\n    return table.get(code)\n\ndef display_driver(table, code):\n    name = find_driver(table, code)\n    return name.strip().title()\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "仓库没有司机记录时，应返回未找到状态，不能把None当司机姓名。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H009",
+      "files": [
+        {
+          "path": "power/diagnostic.py",
+          "content": "def check_voltage(voltage):\n    assert (0 <= voltage <= 48, 'voltage outside range')\n    return voltage\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "开发态诊断必须检查电压处于[0,48]；本题只核查断言表达式，不评价生产校验策略。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H010",
+      "files": [
+        {
+          "path": "telemetry/optional_ping.py",
+          "content": "def notify_probe(probe, sample):\n    try:\n        probe.send(sample)\n    except Exception:\n        pass\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H011",
+      "files": [
+        {
+          "path": "sync/catalog_filter.py",
+          "content": "def filter_catalog(incoming_ids, catalog_ids):\n    available = list(catalog_ids)\n    accepted = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            accepted.append(incoming)\n    return accepted\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "catalog_ids最多十万项，incoming_ids可达百万项；只需要布尔成员关系，元素是整数。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H012",
+      "files": [
+        {
+          "path": "sync/indexed_filter.py",
+          "content": "def preserve_incoming_order(incoming_ids, catalog_ids):\n    available = set(catalog_ids)\n    accepted = []\n    for incoming in incoming_ids:\n        if incoming in available:\n            accepted.append(incoming)\n    return accepted\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H013",
+      "files": [
+        {
+          "path": "dispatch/external_name.py",
+          "content": "from fleet_directory import resolve_driver\n\ndef badge(code):\n    return resolve_driver(code).strip()\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H014",
+      "files": [
+        {
+          "path": "ranking/repeated_weights.py",
+          "content": "def last_ranking(batch_size):\n    weights = [9, 2, 8, 4, 3]\n    ranked = None\n    for batch in range(batch_size):\n        ranked = sorted(weights)\n    return ranked\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "本题weights元素为整数且整个批次期间不变；batch_size非负。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H015",
+      "files": [
+        {
+          "path": "orders/local_table.py",
+          "content": "class LocalTable:\n    def __init__(self, rows):\n        self.rows = dict(rows)\n\n    def get(self, order_id):\n        return self.rows.get(order_id)\n\ndef local_statuses(rows, order_ids):\n    table = LocalTable(rows)\n    output = []\n    for order_id in order_ids:\n        output.append(table.get(order_id))\n    return output\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H016",
+      "files": [
+        {
+          "path": "ranking/external_weights.py",
+          "content": "def external_rankings(weights, batch_size):\n    ranked = None\n    for batch in range(batch_size):\n        ranked = sorted(weights)\n    return ranked\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H017",
+      "files": [
+        {
+          "path": "orders/status_query.py",
+          "content": "import sqlite3\n\ndef query_statuses(database_path, order_ids):\n    connection = sqlite3.connect(database_path)\n    try:\n        output = []\n        for order_id in order_ids:\n            output.append(connection.execute('SELECT status FROM orders WHERE id=?', (order_id,)).fetchone())\n        return output\n    finally:\n        connection.close()\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "可一次请求大量订单状态；查询必须保留输入顺序、重复ID和同一事务可见性。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H018",
+      "files": [
+        {
+          "path": "manifest/parse_rows.py",
+          "content": "def parse_first_row(path):\n    stream = open(path, encoding='utf-8')\n    raw = stream.readline()\n    count = int(raw)\n    stream.close()\n    return count\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "处理清单失败也必须释放当前函数创建的文件句柄。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H019",
+      "files": [
+        {
+          "path": "catalog/default_lookup.py",
+          "content": "def local_code(code, mapping={}):\n    return mapping.get(code, 'unlisted')\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H020",
+      "files": [
+        {
+          "path": "power/protected_diagnostic.py",
+          "content": "def inspect_current(current):\n    assert (current >= 0 and current <= 12), 'current outside range'\n    return current\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H021",
+      "files": [
+        {
+          "path": "logs/full_materialization.py",
+          "content": "def count_records(path):\n    with open(path, encoding='utf-8') as log:\n        rows = log.readlines()\n    return len(rows)\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "日志文件可达数GB，只需统计记录行数，允许逐行扫描。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H022",
+      "files": [
+        {
+          "path": "manifest/managed_rows.py",
+          "content": "from contextlib import closing\n\ndef read_counter(path):\n    with closing(open(path, encoding='utf-8')) as stream:\n        return int(stream.readline())\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H023",
+      "files": [
+        {
+          "path": "power/configured_diagnostic.py",
+          "content": "from product_flags import DIAGNOSTICS\n\ndef inspect_bus(value):\n    if DIAGNOSTICS:\n        return validate_bus(value)\n    return value\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H024",
+      "files": [
+        {
+          "path": "jobs/acceptance.py",
+          "content": "def accept_job(repository, job):\n    repository.stage(job)\n    return {'accepted': True}\n"
+        },
+        {
+          "path": "jobs/repository.py",
+          "content": "class Repository:\n    def __init__(self, database):\n        self.database = database\n        self.pending = []\n\n    def stage(self, job):\n        self.pending.append(job)\n\n    def commit(self):\n        self.database.save_many(self.pending)\n        self.pending.clear()\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "accept_job仅在commit已将任务写入持久存储后返回成功；stage只暂存，不算保存。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H025",
+      "files": [
+        {
+          "path": "billing/fee.py",
+          "content": "def fee(pieces):\n    if pieces < 0:\n        raise ValueError('negative pieces')\n    if pieces > 0:\n        return pieces * 25\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "fee对所有非负整数件数返回整数分；0件返回0分；负数抛出ValueError。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H026",
+      "files": [
+        {
+          "path": "jobs/committed_acceptance.py",
+          "content": "def accept_committed(repository, job):\n    repository.stage(job)\n    repository.commit()\n    return {'accepted': True}\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "repository.commit返回代表持久写入成功；若它抛出异常，不得返回accepted=true。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H027",
+      "files": [
+        {
+          "path": "booking/quota.py",
+          "content": "def accept_slots(slots):\n    if not isinstance(slots, int):\n        return False\n    return 0 <= slots <= 100\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "预约slots必须为1到100之间的整数，含两端；0必须拒绝。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H028",
+      "files": [
+        {
+          "path": "orders/opaque_client.py",
+          "content": "def collect_statuses(client, order_ids):\n    output = []\n    for order_id in order_ids:\n        output.append(client.query_status(order_id))\n    return output\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H029",
+      "files": [
+        {
+          "path": "booking/validated_quota.py",
+          "content": "def valid_reservation(slots):\n    if type(slots) is not int:\n        return False\n    if slots < 1 or slots > 100:\n        return False\n    return True\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "slots必须是非bool整数，范围1到100，含两端。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H030",
+      "files": [
+        {
+          "path": "dispatch/nameplate.py",
+          "content": "def driver_name(table, code):\n    name = table.get(code)\n    if name is None:\n        return '未分配'\n    return name.strip()\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "司机记录缺失时显示未分配；已有姓名去除两侧空格。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H031",
+      "files": [
+        {
+          "path": "billing/notification.py",
+          "content": "def announce_paid(bus, receipt):\n    if receipt.paid:\n        bus.publish(receipt)\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H032",
+      "files": [
+        {
+          "path": "assembly/parts.py",
+          "content": "def build_order(part, collected=[]):\n    collected.append(part)\n    return {'parts': collected}\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "每次组装订单只返回本次part；历史订单零件不能进入新订单。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H033",
+      "files": [
+        {
+          "path": "logs/bounded_payload.py",
+          "content": "def load_small_payload(path):\n    with open(path, 'rb') as log:\n        payload = log.read(8193)\n    if len(payload) > 8192:\n        raise ValueError('payload too large')\n    return payload\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "载荷最多8192字节，过大必须拒绝；下游需要完整的小载荷。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H034",
+      "files": [
+        {
+          "path": "manifest/borrowed_rows.py",
+          "content": "def next_counter(stream):\n    return int(stream.readline())\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H035",
+      "files": [
+        {
+          "path": "ranking/changing_weights.py",
+          "content": "def update_rankings(batch_size):\n    weights = [9, 2, 8]\n    alias = weights\n    ranked = None\n    for batch in range(batch_size):\n        alias[0] = batch\n        ranked = sorted(weights)\n    return ranked\n"
+        }
+      ],
+      "scenario_specification": {},
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    },
+    {
+      "blind_id": "H036",
+      "files": [
+        {
+          "path": "billing/complete_fee.py",
+          "content": "def amount_due(pieces):\n    if pieces < 0:\n        raise ValueError('negative pieces')\n    return pieces * 25\n"
+        }
+      ],
+      "scenario_specification": {
+        "text": "费用函数对非负件数返回整数分，负数抛出ValueError。"
+      },
+      "source_status": "synthetic scenario, read-only; external implementations only if provided"
+    }
+  ]
+}

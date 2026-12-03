@@ -468,7 +468,9 @@ class KnowledgeStore:
         name = unicodedata.normalize("NFC", _bounded_text(project_name, "项目名称", 200)).strip()
         if not name or any(ord(character) < 32 for character in name):
             raise ValueError("项目名称不能为空或包含控制字符。")
-        prepared = self._prepare(sources, program, allow_empty=force_new and expected_revision_id is not None)
+        initial_empty_project = new_project and project_id is None and source_path is None
+        prepared = self._prepare(sources, program, allow_empty=initial_empty_project
+                                 or (force_new and expected_revision_id is not None))
         location, source_key = _source_location(source_path)
         with self._connection(write=True) as connection:
             created_at = _utc_now()

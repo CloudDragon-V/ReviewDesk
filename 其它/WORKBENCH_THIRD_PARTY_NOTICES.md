@@ -1,4 +1,4 @@
-# ReviewDesk Reading 0.5.12 — third-party notices
+# ReviewDesk Reading 0.6.3 — third-party notices
 
 ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.
 Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.
@@ -28,6 +28,9 @@ The original license texts and machine-readable versions are in _internal/licens
 | click | 8.5.0 | BSD-3-Clause | runtime |
 | h11 | 0.16.0 | MIT | runtime |
 | ruff | 0.17.2 | MIT | runtime |
+| httpx | 0.28.1 | BSD-3-Clause | runtime |
+| httpcore | 1.0.9 | BSD-3-Clause | runtime |
+| certifi | 2026.7.22 | MPL-2.0 | runtime |
 | setuptools | 84.0.0 | MIT | runtime |
 | PyInstaller | 6.22.2 | GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones) | build tool / bootloader |
 | pyinstaller-hooks-contrib | 2026.7 | See included text | build tool / bootloader |

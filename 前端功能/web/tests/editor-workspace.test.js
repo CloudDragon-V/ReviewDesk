@@ -67,6 +67,43 @@ function workspace({ saveFailure = false, deleteFailure = false, content = 'valu
   return { state, calls, files, stop: () => scope.stop() }
 }
 
+test('call graph exploration keeps the diagram wide until explicitly locating code', () => {
+  const { state, stop } = workspace()
+  try {
+    state.sourcePath.value = 'a.py'
+    state.selectView('calls')
+    assert.equal(state.rightPaneOpen.value, false)
+    state.focusCallSymbol({ id: 'b.py:worker' })
+    assert.equal(state.selectedId.value, 'b.py:worker')
+    assert.equal(state.sourcePath.value, 'a.py')
+    assert.equal(state.rightPaneOpen.value, false)
+    state.locate('b.py', 7)
+    assert.equal(state.sourcePath.value, 'b.py')
+    assert.equal(state.sourceLine.value, 7)
+    assert.equal(state.rightPaneOpen.value, true)
+  } finally { stop() }
+})
+
+test('explicit repeated locations navigate again but do not apply saved line numbers to dirty drafts', async () => {
+  const { state, stop } = workspace()
+  const locations = []
+  try {
+    await state.ensureEditorDraft('p1', 'r1', 'a.py')
+    state.sourcePath.value = 'a.py'
+    state.editorRef.value = { goToLine: (...args) => locations.push(args) }
+    state.updateEditor('# inserted\nvalue = 1\n')
+    state.locate('a.py', 1)
+    await Vue.nextTick()
+    assert.deepEqual(locations, [])
+    state.updateEditor('value = 1\n')
+    state.locate('a.py', 1)
+    await Vue.nextTick()
+    state.locate('a.py', 1)
+    await Vue.nextTick()
+    assert.deepEqual(locations, [[1, 1], [1, 1]])
+  } finally { stop() }
+})
+
 test('opens raw text, normalizes CRLF and keeps independent drafts while changing files', async () => {
   const { state, stop } = workspace()
   try {

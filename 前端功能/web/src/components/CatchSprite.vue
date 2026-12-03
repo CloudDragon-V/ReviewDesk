@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { relicStamps } from '../relic-stamps.js'
+import { fishingArt, fishingArtTone } from '../fishing-art.js'
 
 const props = defineProps({ sprite: { type: String, default: 'fish' }, color: { type: String, default: '#81bc99' }, itemId: String })
 
@@ -16,15 +17,32 @@ const stamps = {
   plant: ['M8 13v-3H5V9H3V6h3v1h2V5H7V2h2V1h2v4h-1v3h2V6h1V4h4v2h-1v2h-2v1h-3v4z','M4 7h2v1h2v1H6V8H4zM13 7h2V6h1v1h-1v1h-2z','M7 12h5v1H7z'],
   relic: ['M4 4h2V3h1V2h6v1h2v1h1v2h2v5h-2v1H4v-1H2V6h2z','M5 5h10v1H5zM3 8h14v1H3z','M9 7h3v3H9zM5 10h1v2H5zM14 10h1v2h-1z'],
 }
-const stamp = computed(() => relicStamps[props.itemId] ?? stamps[props.sprite])
+const stamp = computed(() => Object.hasOwn(relicStamps, props.itemId) ? relicStamps[props.itemId] : Object.hasOwn(stamps, props.sprite) ? stamps[props.sprite] : stamps.fish)
+const art = computed(() => fishingArt(props.sprite, props.itemId))
+const loadedSource = ref(''), failedSource = ref('')
+const showGenerated = computed(() => loadedSource.value === art.value.url && failedSource.value !== art.value.url)
+const tone = computed(() => fishingArtTone(props.color))
+function imageLoaded(event) {
+  const source = event.currentTarget?.getAttribute('href')
+  if (source === art.value.url) loadedSource.value = source
+}
+function imageFailed(event) {
+  const source = event.currentTarget?.getAttribute('href')
+  if (source === art.value.url) failedSource.value = source
+}
 </script>
 
 <template>
-  <svg class="catch-sprite" viewBox="0 0 20 14" aria-hidden="true" shape-rendering="crispEdges">
-    <path :fill="color" :d="stamp[0]"/>
-    <path fill="#fff3ce" opacity=".82" :d="stamp[1]"/>
-    <path fill="#294752" :d="stamp[2]"/>
+  <svg class="catch-sprite" :viewBox="showGenerated ? art.viewBox : '0 0 20 14'" :data-art="showGenerated ? 'generated' : 'fallback'" :data-art-tile="`${art.atlas}:${art.shape}`" aria-hidden="true" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet">
+    <!-- The square viewport clips the tile itself, including in wide/tall icon hosts. -->
+    <svg :x="art.x" :y="art.y" width="100" height="100" :viewBox="art.viewBox" overflow="hidden">
+      <image v-if="failedSource !== art.url" :key="art.url" class="catch-generated-image" :href="art.url" x="0" y="0" width="400" height="400" preserveAspectRatio="none" :visibility="showGenerated ? 'visible' : 'hidden'" :style="{ filter: tone }" @load="imageLoaded" @error="imageFailed"/>
+    </svg>
+    <g v-if="!showGenerated"><path :fill="color" :d="stamp[0]"/><path fill="#fff3ce" opacity=".82" :d="stamp[1]"/><path fill="#294752" :d="stamp[2]"/></g>
   </svg>
 </template>
 
-<style scoped>.catch-sprite { display:block; width:100%; height:100%; image-rendering:pixelated; }</style>
+<style scoped>
+.catch-sprite { display:block; width:100%; height:100%; image-rendering:pixelated; overflow:hidden; }
+.catch-generated-image { image-rendering:auto; }
+</style>

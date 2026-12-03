@@ -1,0 +1,142 @@
+[
+  {
+    "id": "T01",
+    "project": "iniconfig",
+    "opinion": "调用 lineof 会把第一行标成第 0 行。",
+    "primary": [
+      "iniconfig/__init__.py",
+      182
+    ],
+    "secondary": [
+      "iniconfig/_parse.py",
+      73
+    ],
+    "explanation": "显示处必须加一，修改后直接返回 enumerate 的零基编号。",
+    "truth": true,
+    "replacement": [
+      "return None if lineno is None else lineno + 1",
+      "return lineno"
+    ]
+  },
+  {
+    "id": "T02",
+    "project": "iniconfig",
+    "opinion": "重复出现的同名键会无提示地覆盖先前的值。",
+    "primary": [
+      "iniconfig/_parse.py",
+      59
+    ],
+    "secondary": [
+      "iniconfig/_parse.py",
+      56
+    ],
+    "explanation": "赋值前已有重复检查并抛 ParseError。",
+    "truth": false,
+    "replacement": null
+  },
+  {
+    "id": "T03",
+    "project": "iniconfig",
+    "opinion": "使用节对象 get 方法传入类型转换器时，已存在键的值仍是原字符串。",
+    "primary": [
+      "iniconfig/__init__.py",
+      71
+    ],
+    "secondary": [
+      "iniconfig/__init__.py",
+      234
+    ],
+    "explanation": "包装入口不再传递转换器，内部 get 的默认 convert 是 None。",
+    "truth": true,
+    "replacement": [
+      "convert=convert, default=default",
+      "default=default"
+    ]
+  },
+  {
+    "id": "T04",
+    "project": "iniconfig",
+    "opinion": "异常文字会直接打印内部的第 0 行编号。",
+    "primary": [
+      "iniconfig/exceptions.py",
+      16
+    ],
+    "secondary": [
+      "iniconfig/_parse.py",
+      73
+    ],
+    "explanation": "ParseError.__str__ 在编号上加 1。",
+    "truth": false,
+    "replacement": null
+  },
+  {
+    "id": "T05",
+    "project": "colorama",
+    "opinion": "调用 Cursor.POS(x,y) 会把横纵坐标交换。",
+    "primary": [
+      "colorama/ansi.py",
+      46
+    ],
+    "secondary": [
+      "colorama/ansitowin32.py",
+      252
+    ],
+    "explanation": "构造H序列应按行、列，修改后生成x;y。",
+    "truth": true,
+    "replacement": [
+      "str(y) + ';' + str(x)",
+      "str(x) + ';' + str(y)"
+    ]
+  },
+  {
+    "id": "T06",
+    "project": "colorama",
+    "opinion": "在颜色上下文中途抛异常，会绕过原输出流的恢复。",
+    "primary": [
+      "colorama/initialise.py",
+      99
+    ],
+    "secondary": [
+      "colorama/initialise.py",
+      65
+    ],
+    "explanation": "finally 不论是否抛错都会调用 deinit 恢复原始流。",
+    "truth": false,
+    "replacement": null
+  },
+  {
+    "id": "T07",
+    "project": "colorama",
+    "opinion": "未启用 strip 和 convert 时，即使设了 autoreset，输出也不会自动复位。",
+    "primary": [
+      "colorama/ansitowin32.py",
+      129
+    ],
+    "secondary": [
+      "colorama/initialise.py",
+      115
+    ],
+    "explanation": "修改后 should_wrap 忽略 autoreset，wrap_stream 因而会返回未经包装的流。",
+    "truth": true,
+    "replacement": [
+      "self.convert or self.strip or self.autoreset",
+      "self.convert or self.strip"
+    ]
+  },
+  {
+    "id": "T08",
+    "project": "colorama",
+    "opinion": "相对光标向左移动会增加横坐标。",
+    "primary": [
+      "colorama/ansitowin32.py",
+      256
+    ],
+    "secondary": [
+      "colorama/winterm.py",
+      114
+    ],
+    "explanation": "D 分支令横向增量为负；cursor_adjust 在原坐标上加这个负数。",
+    "truth": false,
+    "replacement": null
+  }
+]

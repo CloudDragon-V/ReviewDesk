@@ -1,6 +1,6 @@
 {
   "name": "reviewdesk-workbench",
-  "version": "0.5.12",
+  "version": "0.6.3",
   "private": true,
   "type": "module",
   "scripts": {

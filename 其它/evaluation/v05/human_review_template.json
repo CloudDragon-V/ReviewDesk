@@ -1,0 +1,554 @@
+{
+  "schema_version": 1,
+  "packet_id": "v05-independent-review-01",
+  "recruitment_status": "not_started",
+  "data_collection_status": "not_started",
+  "assessor": {
+    "anonymous_id": null,
+    "python_experience": null,
+    "implementation_exposure": null,
+    "provisional_label_exposure": null,
+    "result_exposure_before_stage_a": null,
+    "conflict_of_interest": null
+  },
+  "rubric": {
+    "stage_a_action": [
+      "report_candidate",
+      "no_candidate",
+      "insufficient_context"
+    ],
+    "fact_validity": [
+      "supported",
+      "refuted",
+      "uncertain"
+    ],
+    "quality_dimensions": [
+      "robustness",
+      "functionality",
+      "efficiency",
+      "other"
+    ],
+    "ratings": {
+      "1": "poor",
+      "2": "limited",
+      "3": "adequate",
+      "4": "good",
+      "5": "strong",
+      "null": "not assessed or insufficient evidence"
+    },
+    "adoption_intent": [
+      "accept",
+      "reject",
+      "discuss",
+      "not_applicable"
+    ]
+  },
+  "stage_a_freeze_sha256": null,
+  "cases": [
+    {
+      "blind_id": "H001",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H002",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H003",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H004",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H005",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H006",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H007",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H008",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H009",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H010",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H011",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H012",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H013",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H014",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H015",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H016",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H017",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H018",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H019",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H020",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H021",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H022",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H023",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H024",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H025",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H026",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H027",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H028",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H029",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H030",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H031",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H032",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H033",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H034",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H035",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    },
+    {
+      "blind_id": "H036",
+      "stage_a": {
+        "action": null,
+        "issue_locations": [],
+        "quality_dimensions": [],
+        "assumptions": [],
+        "counterevidence": [],
+        "missing_context": [],
+        "rationale": null,
+        "active_reading_seconds": null,
+        "submitted_at": null
+      }
+    }
+  ],
+  "phase": "A: no candidate counts or outputs disclosed"
+}

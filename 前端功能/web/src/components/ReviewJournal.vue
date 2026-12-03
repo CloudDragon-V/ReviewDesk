@@ -10,7 +10,7 @@ const props = defineProps({
 defineEmits(['open'])
 const events = ref([]), cursor = ref(null), loading = ref(false), error = ref('')
 let request = 0
-const kinds = { import: '导入', edit: '编辑', remove: '删除', revision: '版本', review: '审查', evidence: '证据', verification: '核查' }
+const kinds = { create_project: '创建', import: '导入', edit: '编辑', remove: '删除', revision: '版本', generation: '生成', review: '审查', evidence: '证据', verification: '核查' }
 const evidenceStates = { passed: '通过', failed: '失败', not_run: '未运行' }
 const stepStates = { done: '已完成', completed: '已完成', pending: '待执行', running: '执行中', blocked: '等待处理', interrupted: '已中断', uncertain: '结果待核对', passed: '通过', failed: '失败', not_run: '未检查', skipped: '跳过' }
 const dateFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -28,6 +28,7 @@ const days = computed(() => {
   return [...groups.values()]
 })
 function eventContext(event) {
+  if (event.kind === 'generation') return `${event.requirement_count} 个需求` + (Array.isArray(event.changed_paths) ? ` · ${event.changed_paths.length} 个改动文件` : ' · 文件明细未记录')
   if (event.path && ['edit', 'import', 'remove'].includes(event.kind)) return event.path.split(/[\\/]/).at(-1)
   if (event.kind === 'review') {
     const count = event.finding_count == null ? '' : `${event.finding_count} 条意见`
@@ -40,6 +41,7 @@ function eventContext(event) {
   return ''
 }
 function actionLabel(event) {
+  if (event.kind === 'generation') return '打开应用后的版本'
   if (event.evidence_id) return '打开证据记录'
   if (event.kind === 'remove') return '打开删除后的版本'
   if (event.review_id) return event.kind === 'verification' ? '打开核查意见' : '打开审查报告'
@@ -93,6 +95,13 @@ watch(() => [props.projectId, props.refreshKey], ([project], previous) => {
           <div class="journal-detail">
             <p v-if="event.detail && event.kind !== 'review'">{{ event.detail }}</p>
             <div class="journal-meta"><span v-if="event.revision_id">版本 <code>{{ event.revision_id.slice(0, 8) }}</code></span><span v-if="event.model">{{ event.model }}</span><span v-if="event.finding_count != null">{{ event.finding_count }} 条意见</span><span v-if="event.status && evidenceStates[event.status]">{{ evidenceStates[event.status] }}</span><span v-if="event.match_status">{{ event.match_status === 'matched' ? '版本匹配' : '版本不匹配' }}</span></div>
+            <div v-if="event.kind === 'generation'" class="journal-generation">
+              <p>{{ event.mode === 'demo' ? '本地固定示例' : '需求代码生成' }} · {{ event.requirement_count }} 个需求</p>
+              <p v-if="event.changed_paths?.length">改动文件：{{ event.changed_paths.join('、') }}</p>
+              <ol v-if="event.requirements?.length"><li v-for="requirement in event.requirements" :key="requirement.id"><code>{{ requirement.path }}:{{ requirement.start_line }}</code> {{ requirement.text }}</li></ol>
+              <p v-if="event.checked === 'python-compile-only'">已做 Python 编译检查，未运行项目测试。</p>
+              <button v-if="event.source_revision_id" class="text-button" :disabled="busy" @click="$emit('open', { kind: 'revision', revision_id: event.source_revision_id }, projectId)">打开生成前的版本</button>
+            </div>
             <div v-if="event.lab_events?.length" class="journal-lab">
               <strong>虚拟员工 · 实验时间</strong>
               <ol><li v-for="(step, index) in event.lab_events" :key="index">

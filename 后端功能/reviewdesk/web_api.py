@@ -5,12 +5,12 @@ import hmac
 from pathlib import Path
 import secrets
 import sys
-from typing import Callable, Literal
+from typing import Annotated, Callable, Literal
 from urllib.parse import urlsplit, quote
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from .analysis import MAX_FILES, MAX_FILE_BYTES
@@ -18,7 +18,8 @@ from .api import MODELS
 from .providers import REVIEW_MODELS, review_model_options
 from .languages import supported_languages
 from .lab_evidence import preview_lab_evidence
-from .editor_chat import MAX_REPLY_CHARS, editor_reply
+from .editor_chat import MAX_REPLY_CHARS, editor_reply, prepare_editor_request
+from .chat_stream import stream_editor_reply
 from .workbench import APP_VERSION, BUILD_ID, Workbench
 
 
@@ -70,6 +71,45 @@ class EditorFormatInput(Input):
     content: str = Field(max_length=262144)
 
 
+class GenerationDraft(SourceInput):
+    expected_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
+    disk_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
+
+
+class GenerationInput(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    active_path: str = Field(default='', max_length=500)
+    drafts: list[GenerationDraft] = Field(default_factory=list, max_length=MAX_FILES)
+    model: str = Field(default='deepseek-flash', max_length=60)
+    max_cost_cny: str | None = Field(default=None, max_length=30)
+    max_cost_usd: str | None = Field(default=None, max_length=30)
+    budget: int = Field(default=24000, ge=2000, le=64000, strict=True)
+    mode: Literal['ai', 'demo'] = 'ai'
+
+
+class GenerationStart(Input):
+    preview_id: str = Field(min_length=1, max_length=100)
+
+
+class GenerationApply(Input):
+    proposal_id: str = Field(min_length=1, max_length=100)
+    revision_id: str = Field(min_length=1, max_length=100)
+
+
+class ExecutionCompileInput(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    drafts: list[GenerationDraft] = Field(default_factory=list, max_length=MAX_FILES)
+
+
+class ExecutionStartInput(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    entry_path: str = Field(min_length=1, max_length=500)
+    interpreter_path: str = Field(default='', max_length=2000)
+    args: list[Annotated[str, Field(max_length=2000)]] = Field(default_factory=list, max_length=32)
+    stdin: str = Field(default='', max_length=65536)
+    timeout_seconds: int = Field(default=30, ge=1, le=300, strict=True)
+
+
 class CatchRecord(Input):
     count: int = Field(gt=0)
     best: float = Field(gt=0, allow_inf_nan=False)
@@ -89,6 +129,10 @@ class FishingState(Input):
 class FishingSaveInput(Input):
     revision: int = Field(ge=0)
     state: FishingState
+
+
+class NewProjectInput(Input):
+    project_name: str = Field(default="未命名 Python 项目", min_length=1, max_length=150)
 
 
 class ImportInput(Input):
@@ -338,6 +382,7 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     def bootstrap():
         keys = {provider: bool(workspace.key(provider)) for provider in ('deepseek', 'openai')}
         return {"application": "ReviewDesk", "token": token, "version": APP_VERSION, "build_id": BUILD_ID,
+                "execution_active": workspace.execution_active(),
                 "languages": supported_languages(),
                 "models": list(MODELS), "has_key": keys['deepseek'], "review_models": review_model_options(), "keys": keys,
                 "retrieval": "符号与关键词检索 + 调用关系扩展", "character_threshold": 5000}
@@ -346,13 +391,72 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     def projects():
         return {"projects": workspace.knowledge.list_projects()}
 
+    @app.post("/api/projects")
+    def create_project(payload: NewProjectInput):
+        return {"job_id": workspace.create_empty_project(payload.project_name)}
+
     @app.post("/api/chat")
     def chat(payload: ChatInput):
         return editor_reply(workspace, **payload.model_dump())
 
+    @app.post("/api/chat/stream")
+    def chat_stream(payload: ChatInput):
+        request = prepare_editor_request(workspace, **payload.model_dump())
+        return StreamingResponse(stream_editor_reply(request), media_type="application/x-ndjson")
+
     @app.post('/api/editor/open')
     def editor_open(payload: EditorOpenInput):
         return workspace.open_editor(payload.revision_id, payload.path)
+
+    @app.get('/api/execution/runtime')
+    def execution_runtime():
+        return workspace.execution().runtime_info()
+
+    @app.post('/api/execution/compile')
+    def execution_compile(payload: ExecutionCompileInput):
+        return workspace.execution().compile(**payload.model_dump())
+
+    @app.post('/api/execution/start')
+    def execution_start(payload: ExecutionStartInput):
+        return {'run_id': workspace.execution().start(**payload.model_dump())}
+
+    @app.get('/api/execution/runs')
+    def execution_runs():
+        return workspace.execution().list_runs()
+
+    @app.get('/api/execution/runs/{run_id}')
+    def execution_run(run_id: str):
+        return workspace.execution().get(run_id)
+
+    @app.post('/api/execution/runs/{run_id}/stop')
+    def execution_stop(run_id: str, payload: Input):
+        return workspace.execution().stop(run_id)
+
+    @app.post('/api/generation/preview')
+    def generation_preview(payload: GenerationInput):
+        from .generation_workflow import preview_generation
+        return preview_generation(workspace, **payload.model_dump())
+
+    @app.post('/api/generation/generate')
+    def generation_generate(payload: GenerationStart):
+        from .generation_workflow import start_generation
+        return {'job_id': start_generation(workspace, payload.preview_id)}
+
+    @app.post('/api/generation/apply')
+    def generation_apply(payload: GenerationApply):
+        from .generation_workflow import apply_generation
+        return {'job_id': apply_generation(workspace, payload.proposal_id, payload.revision_id)}
+
+    @app.post('/api/generation/demo')
+    def generation_demo(payload: Input):
+        from .intent_precompile import DEMO_FILES
+        return {'job_id': workspace.import_files('需求块生成示例',
+            [{'path': path, 'content': content} for path, content in DEMO_FILES.items()], new_project=True)}
+
+    @app.get('/api/generation/notebook/{revision_id}')
+    def generation_notebook(revision_id: str):
+        from .generation_workflow import notebook
+        return notebook(workspace, revision_id)
 
     @app.post('/api/revisions/{identifier}/files')
     def append_files(identifier: str, payload: AppendFilesInput):
@@ -642,6 +746,8 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     def stop():
         if workspace.pending:
             raise ValueError("任务尚未结束，请完成后再退出后台。")
+        if workspace.execution_active():
+            raise ValueError('项目程序仍在运行，请先在“编译 / 运行”窗口停止它，再退出后台。')
         if shutdown:
             shutdown()
         return {"ok": True}

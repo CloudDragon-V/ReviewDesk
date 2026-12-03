@@ -1,5 +1,5 @@
 /* Run against an isolated Workbench server, never a user's active knowledge database. */
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/hq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')

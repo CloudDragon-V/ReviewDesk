@@ -1,43 +1,77 @@
 <script setup>
-defineProps({ phase: { type: String, default: 'idle' } })
+import { ref } from 'vue'
+import scenery from '../assets/fishing/pond-dawn.png'
+import heldRod from '../assets/fishing/held-rod.png'
+import catchAtlas from '../assets/fishing/catch-atlas.png'
+import FishingPondFallback from './FishingPondFallback.vue'
+
+defineProps({
+  phase: { type: String, default: 'idle' },
+  motion: { type: String, default: 'idle' },
+})
+const artFailed = ref(false)
 </script>
 
 <template>
-  <svg class="pond" viewBox="0 0 160 54" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
-    <defs>
-      <g id="pond-fir"><path fill="currentColor" d="M4 0h2v3h2v3h2v2H8v2h3v3H0v-3h3V8H1V6h2V3h1z"/><path fill="#365964" d="M4 13h2v3H4z"/></g>
-      <g id="pond-reeds"><path fill="#344c49" d="M0 8h1V3h1v6h2V1h1v8h1V5h1v5H0z"/><path fill="#c18a56" d="M1 1h1v3H1zM4 0h1v3H4z"/></g>
-    </defs>
-    <path fill="#d2d5d0" d="M0 0h160v30H0z"/><path fill="#eed8bd" d="M0 10h160v20H0z"/>
-    <path fill="#fff1c5" d="M119 4h6v2h2v6h-2v2h-6v-2h-2V6h2z"/>
-    <path fill="#f8edda" d="M29 4h7v1h8v2H24V6h5zM75 9h9v1h5v1H70v-1h5zM141 5h8v1h5v1h-19V6h6z"/>
-    <path fill="#adb9bc" d="M0 19h6v-2h8v-2h9v1h8v2h10v2h10v-1h7v-2h7v-2h6v-3h7v-2h5v2h6v2h5v3h7v2h12v-1h7v-2h6v-1h7v1h6v2h8v1h11v8H0z"/>
-    <path fill="#799795" d="M0 16h7v2h7v2h7v1h7v2h8v1h16v-1h9v-1h8v1h10v1h12v-2h7v-2h7v-2h8v-1h7v1h7v2h8v1h8v-2h9v-2h8v10H0z"/>
-    <path fill="#567975" d="M0 10h5v3h6v4h5v2h7v3h5v1h8v2h14v3H0zM104 27v-2h12v-2h10v-3h7v-2h6v-2h5v-2h7v-2h9v16z"/>
-    <g color="#557573"><use href="#pond-fir" transform="translate(2 7)"/><use href="#pond-fir" transform="translate(12 13) scale(.65)"/><use href="#pond-fir" transform="translate(145 6)"/><use href="#pond-fir" transform="translate(136 13) scale(.65)"/></g>
-    <path fill="#78aaa3" d="M0 26h160v28H0z"/><path fill="#639a95" d="M0 32h43v1h50v-1h67v22H0z"/>
-    <path fill="#508883" d="M0 40h24v2h34v1h45v-1h29v-2h28v14H0z"/>
-    <path fill="#b0c5a6" d="M0 26h44v1H0zM63 27h14v1H63zM111 26h32v1h-32zM118 29h9v1h-9zM103 31h8v1h-8z"/>
-    <path fill="#87b5a7" d="M24 33h16v1H24zM76 33h7v1h-7zM125 32h24v1h-24zM57 37h9v1h-9zM91 40h12v1H91zM116 38h12v1h-12zM36 46h14v1H36zM76 49h8v1h-8zM125 46h13v1h-13z"/>
-    <path fill="#415b59" d="M0 29h9v2h7v2h5v1h5v3H0z"/><path fill="#759368" d="M0 28h9v2h7v2h6v2H0z"/>
-    <path fill="#334f50" d="M0 35h48v2h-4v6h-3v-6H26v4h-3v-4H0z"/>
-    <path fill="#986e53" d="M0 33h48v3H0z"/><path fill="#c6976c" d="M0 32h47v2H0z"/><path fill="#8c6a55" d="M8 32h1v3H8zM17 32h1v3h-1zM28 32h1v3h-1zM39 32h1v3h-1z"/>
-    <path fill="#355255" d="M0 43h3v2h5v1h4v2h5v1h4v2h7v3H0zM133 54v-2h9v-3h6v-2h7v-2h5v9z"/>
-    <path fill="#698465" d="M0 42h3v2h5v1h4v2h5v1h4v2h-5v-1H9v-2H3v-2H0zM141 51h6v-3h6v-2h7v2h-5v2h-7v3h-7z"/>
-    <use href="#pond-reeds" x="5" y="39"/><use href="#pond-reeds" x="148" y="40"/>
-    <g v-if="phase !== 'idle'">
-      <path fill="#533f3b" d="M32 33h2v-2h2v-2h3v-2h3v-2h3v-2h4v-2h4v-1h5v1h-4v1h-4v2h-4v2h-3v2h-3v2h-3v2h-3v2h-2z"/>
-      <path fill="none" stroke="#dfd8b4" stroke-width=".6" d="M58 20l7 3 6 5 4 8"/>
-      <g :class="{ bite: phase === 'ready' }"><path fill="#396963" d="M71 39h9v1h-9z"/><path fill="#f4e5bd" d="M74 34h2v2h1v2h-4v-2h1z"/><path fill="#ba5841" d="M73 37h4v2h-4z"/></g>
-      <path v-if="phase === 'ready'" fill="#e3deaa" d="M68 35h2v1h-2zM79 34h2v1h-2zM74 30h1v2h-1z"/>
+  <FishingPondFallback v-if="artFailed" :phase="phase" :motion="motion" />
+  <svg v-else class="pond" :class="['phase-' + phase, motion]" :data-action="motion" data-art="generated" viewBox="0 0 160 106.667" role="img" aria-label="第一人称池边：晨光照着林间池塘，手握鱼竿，面向水面的浮漂">
+    <!-- Independent local image layers: the scenery never contains a baked-in rod. -->
+    <image class="pond-scenery" :href="scenery" width="160" height="106.667" @error="artFailed = true" />
+    <g v-if="phase !== 'idle' || motion === 'reeling'" class="tackle">
+      <path class="cast-line" fill="none" stroke="#fff3cf" stroke-width=".28" d="M85.5 20.2 Q84 43 77 64" />
+      <g class="bobber-travel">
+        <g class="float" :class="{ bite: phase === 'ready' }">
+          <ellipse class="water-ring ring-outer" cx="77" cy="66" rx="5.5" ry="1.35" />
+          <ellipse class="water-ring ring-inner" cx="77" cy="66" rx="3.6" ry=".85" />
+          <!-- The last cell of the generated 4 x 4 atlas is the cream/red bobber. -->
+          <svg class="bobber-art" x="72" y="57" width="10" height="10" viewBox="300 300 100 100" overflow="hidden">
+            <image :href="catchAtlas" width="400" height="400" @error="artFailed = true" />
+          </svg>
+        </g>
+      </g>
+      <g v-if="motion === 'casting'" class="splash" fill="none" stroke="#e6f2d4" stroke-width=".55" stroke-linecap="round">
+        <path d="M70 61l-1-2m15 2 1-2m-11-1v-2m7 2 1-2" />
+        <ellipse cx="77" cy="66" rx="8" ry="2" />
+      </g>
+      <g v-if="phase === 'ready'" class="bite-marks" fill="none" stroke="#fff5cb" stroke-width=".6" stroke-linecap="round">
+        <path d="M70 58l-1-2m14 2 1-2m-7-2v-2" />
+      </g>
+    </g>
+    <!-- Anchors follow the actual generated silhouette, in the same SVG coordinate space. -->
+    <g class="held-rod">
+      <image class="rod-art" :href="heldRod" x="54" y="8" width="108" height="108" @error="artFailed = true" />
+      <g v-if="phase === 'idle' && motion !== 'reeling'" fill="none" stroke="#f8e9bd" stroke-width=".3">
+        <path d="M85.5 20.2 Q87 27 87 33" />
+        <path stroke="#d0d8cb" stroke-width=".5" d="M87 33v1.8q-1.4 1.2-1.8-.2" />
+      </g>
     </g>
   </svg>
 </template>
 
 <style scoped>
-.pond { display:block; width:100%; height:auto; image-rendering:pixelated; }
+.pond { display:block; width:100%; height:auto; overflow:hidden; background:#367a70; }
+.held-rod { transform-origin:147px 108px; }
+.phase-idle:not(.reeling) .held-rod { transform:rotate(7deg); }
+.water-ring { fill:none; stroke:#d7e9c9; stroke-width:.35; opacity:.7; }
+.ring-outer { opacity:.35; }
+.phase-ready .cast-line { stroke-width:.38; }
+.phase-ready .float { transform:translateY(.6px); }
 @media (prefers-reduced-motion: no-preference) {
-  .bite { animation: nibble 1.5s steps(1, end) infinite; }
-  @keyframes nibble { 0%, 40%, 100% { transform:translateY(0); } 20%, 70% { transform:translateY(1px); } 55% { transform:translateY(2px); } }
+  .casting .held-rod { animation:cast-rod 1s ease-in-out both; }
+  .casting .cast-line { animation:send-line 1s ease-out both; stroke-dasharray:55; }
+  .casting .bobber-travel { transform-origin:77px 65px; animation:cast-float 1s ease-out both; }
+  .casting .splash { animation:landing 1s ease-out both; }
+  .reeling .held-rod { animation:lift-rod .7s ease-out both; }
+  .reeling .tackle { transform-origin:85.5px 20.2px; animation:retrieve .7s ease-in both; }
+  .phase-waiting:not(.casting) .ring-outer { transform-origin:77px 66px; animation:water-ring 3.6s ease-out infinite; }
+  .bite { animation:nibble 1.5s ease-in-out infinite; }
+  @keyframes cast-rod { 0% {transform:rotate(7deg)} 25% {transform:rotate(31deg)} 52% {transform:rotate(-8deg)} 75%, 100% {transform:rotate(0)} }
+  @keyframes send-line { 0%, 75% {opacity:0; stroke-dashoffset:55} 100% {opacity:1; stroke-dashoffset:0} }
+  @keyframes cast-float { 0%, 28% {opacity:0; transform:translate(40px, 25px) scale(1.4)} 35% {opacity:1} 52% {transform:translate(14px, -21px) scale(.85)} 78%, 100% {opacity:1; transform:translate(0, 0) scale(1)} }
+  @keyframes landing { 0%, 73%, 100% {opacity:0} 74%, 86% {opacity:1} }
+  @keyframes lift-rod { 0% {transform:rotate(0)} 45% {transform:rotate(24deg)} 100% {transform:rotate(7deg)} }
+  @keyframes retrieve { 0% {opacity:1; transform:scale(1)} 60%, 100% {opacity:0; transform:translate(20px, -12px) scale(.1)} }
+  @keyframes nibble { 0%, 40%, 100% {transform:translateY(.6px)} 20%, 70% {transform:translateY(1.4px)} 55% {transform:translateY(2px)} }
+  @keyframes water-ring { 0% {opacity:.45; transform:scale(.8)} 100% {opacity:0; transform:scale(1.6)} }
 }
 </style>

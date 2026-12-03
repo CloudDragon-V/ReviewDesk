@@ -1,5 +1,5 @@
 // Real browser workflow. Only v5_browser_server.py may opt into a simulated model response.
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/hq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')

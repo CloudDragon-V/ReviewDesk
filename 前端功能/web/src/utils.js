@@ -1,10 +1,19 @@
 import MarkdownIt from 'markdown-it'
+export { streamEditorChat } from './chat-stream.js'
 export { manualBundleUrl, manualPartUrl } from './v3-utils.js'
 
 /** Resolve old reports from their model ID when provider metadata is absent. */
 export function modelProvider(model = '') { return String(model).startsWith('gpt-') ? 'openai' : 'deepseek' }
 export function providerName(provider) { return provider === 'openai' ? 'GPT' : 'DeepSeek' }
 const chatMarkdown = new MarkdownIt({ html: false, linkify: false }).disable(['image', 'link', 'autolink'])
+for (const rule of ['fence', 'code_block']) {
+  const renderCode = chatMarkdown.renderer.rules[rule]
+  chatMarkdown.renderer.rules[rule] = (tokens, index, ...options) => {
+    const language = chatMarkdown.utils.escapeHtml(tokens[index].info.trim().split(/\s+/)[0] || '代码')
+    const header = `<div class="chat-code-header"><span>${language}</span><button type="button" data-copy-code aria-label="复制代码">复制代码</button></div>`
+    return `<div class="chat-code-block">${header}${renderCode(tokens, index, ...options)}</div>`
+  }
+}
 export function renderChatReply(text) { return chatMarkdown.render(text) }
 export function reviewReportLabel(report) {
   if (!report) return '本地检查'

@@ -1,0 +1,269 @@
+{
+  "passed": true,
+  "version": "0.6.3",
+  "build_id": "20261203.7",
+  "client_date": "2026-12-03",
+  "frontend_tests": {
+    "passed": 177,
+    "failed": 0
+  },
+  "backend_tests": {
+    "passed": 21,
+    "scope": "Current focused WebWorkbenchTests; full backend suite not repeated for visual/audio-only changes."
+  },
+  "browser": {
+    "source-art-final-ui": {
+      "passed": true,
+      "checks": [
+        "real cast/reel persists exactly one catch despite double click; scene and caught-item textures decode",
+        "locked entries stay hidden; discovered filter and note work without writes; reload restores catch without replay",
+        "reduced motion preserves ready/catch states without animation or a control delay",
+        "synthetic complete collection renders every item and all five quality filters with exact names/counts",
+        "390px/320px widths and 420px short viewport fit, scroll, expose notes and keep the cast control reachable",
+        "scenery/rod/catch/relic image failures are intentionally blocked, use visible vector fallback and preserve cast/reel; reload restores art"
+      ],
+      "screenshots": [
+        "01-art-idle.png",
+        "01-art-idle-panel.png",
+        "02-art-casting.png",
+        "02-art-casting-panel.png",
+        "03-art-ready.png",
+        "03-art-ready-panel.png",
+        "04-real-catch.png",
+        "04-real-catch-panel.png",
+        "05-real-catch-journal.png",
+        "05-real-catch-journal-panel.png",
+        "06-reduced-motion-ready.png",
+        "06-reduced-motion-ready-panel.png",
+        "07-collection-common.png",
+        "07-collection-common-panel.png",
+        "07-collection-uncommon.png",
+        "07-collection-uncommon-panel.png",
+        "07-collection-rare.png",
+        "07-collection-rare-panel.png",
+        "07-collection-epic.png",
+        "07-collection-epic-panel.png",
+        "07-collection-legendary.png",
+        "07-collection-legendary-panel.png",
+        "08-collection-390x844.png",
+        "08-collection-390x844-panel.png",
+        "09-pond-390x844.png",
+        "09-pond-390x844-panel.png",
+        "08-collection-320x540.png",
+        "08-collection-320x540-panel.png",
+        "09-pond-320x540.png",
+        "09-pond-320x540-panel.png",
+        "08-collection-800x420.png",
+        "08-collection-800x420-panel.png",
+        "09-pond-800x420.png",
+        "09-pond-800x420-panel.png",
+        "11-fallback-scenery-ready.png",
+        "11-fallback-scenery-ready-panel.png",
+        "11-fallback-rod-ready.png",
+        "11-fallback-rod-ready-panel.png",
+        "10-fallback-catch_atlas-collection.png",
+        "10-fallback-catch_atlas-collection-panel.png",
+        "11-fallback-catch_atlas-ready.png",
+        "11-fallback-catch_atlas-ready-panel.png",
+        "10-fallback-relic_atlas-collection.png",
+        "10-fallback-relic_atlas-collection-panel.png",
+        "11-fallback-relic_atlas-ready.png",
+        "11-fallback-relic_atlas-ready-panel.png"
+      ],
+      "frontend_assets": [
+        "./assets/index-Dq5RYXSi.js",
+        "./assets/index-C-xVC6JZ.css"
+      ],
+      "asset_roles": {
+        "scenery": "/assets/pond-dawn-CaFFkvX9.png",
+        "rod": "/assets/held-rod-Cortx8Ij.png",
+        "catch_atlas": "/assets/catch-atlas-BazInx0S.png",
+        "relic_atlas": "/assets/relic-atlas-CStEQpnI.png"
+      }
+    },
+    "source-first-person-final-ui": {
+      "passed": true,
+      "checks": [
+        "cast survives fold/reload without replay; waiting is disabled and ready catch has no deadline",
+        "reel commits one catch even on double click; saved catch and counts survive reload",
+        "reduced motion shows the same ready/result states without moving animations or delayed controls",
+        "failed/conflicting saves preserve progress and do not show a successful cast"
+      ],
+      "screenshots": [
+        "01-first-person-idle.png",
+        "02-first-person-casting.png",
+        "03-first-person-waiting.png",
+        "first-person-pond-panel.png",
+        "04-first-person-ready.png",
+        "05-first-person-reeling.png",
+        "06-first-person-caught.png",
+        "07-reduced-motion-ready.png",
+        "08-compact-first-person-panel.png"
+      ]
+    },
+    "source-music-ui": {
+      "passed": true,
+      "checks": [
+        "no audio before click; real local WAV decodes nonzero PCM, plays at 25%, loops and resumes one player after fold",
+        "volume/mute survive reload; visibility events pause real media and only restore an open unmuted pond",
+        "synthetic permission denial exposes retry; a delayed native play request cannot keep a closed pond playing",
+        "aborted WAV gives actual media error; fishing still saves a catch; explicit retry reloads the resource and resumes native playback",
+        "320px controls fit; Vue unmount pauses, releases media source and removes visibility playback behavior"
+      ],
+      "screenshots": [
+        "01-music-playing.png",
+        "02-permission-retry.png",
+        "03-resource-retry.png",
+        "04-narrow-music-controls.png"
+      ],
+      "decoded_audio": {
+        "duration": 53.333333333333336,
+        "channels": 2,
+        "sample_rate": 22050,
+        "peak": 0.6199951171875,
+        "rms": 0.15319256781090781
+      }
+    },
+    "frozen-art-ui": {
+      "passed": true,
+      "checks": [
+        "real cast/reel persists exactly one catch despite double click; scene and caught-item textures decode",
+        "locked entries stay hidden; discovered filter and note work without writes; reload restores catch without replay",
+        "reduced motion preserves ready/catch states without animation or a control delay",
+        "synthetic complete collection renders every item and all five quality filters with exact names/counts",
+        "390px/320px widths and 420px short viewport fit, scroll, expose notes and keep the cast control reachable",
+        "scenery/rod/catch/relic image failures are intentionally blocked, use visible vector fallback and preserve cast/reel; reload restores art"
+      ],
+      "screenshots": [
+        "01-art-idle.png",
+        "01-art-idle-panel.png",
+        "02-art-casting.png",
+        "02-art-casting-panel.png",
+        "03-art-ready.png",
+        "03-art-ready-panel.png",
+        "04-real-catch.png",
+        "04-real-catch-panel.png",
+        "05-real-catch-journal.png",
+        "05-real-catch-journal-panel.png",
+        "06-reduced-motion-ready.png",
+        "06-reduced-motion-ready-panel.png",
+        "07-collection-common.png",
+        "07-collection-common-panel.png",
+        "07-collection-uncommon.png",
+        "07-collection-uncommon-panel.png",
+        "07-collection-rare.png",
+        "07-collection-rare-panel.png",
+        "07-collection-epic.png",
+        "07-collection-epic-panel.png",
+        "07-collection-legendary.png",
+        "07-collection-legendary-panel.png",
+        "08-collection-390x844.png",
+        "08-collection-390x844-panel.png",
+        "09-pond-390x844.png",
+        "09-pond-390x844-panel.png",
+        "08-collection-320x540.png",
+        "08-collection-320x540-panel.png",
+        "09-pond-320x540.png",
+        "09-pond-320x540-panel.png",
+        "08-collection-800x420.png",
+        "08-collection-800x420-panel.png",
+        "09-pond-800x420.png",
+        "09-pond-800x420-panel.png",
+        "11-fallback-scenery-ready.png",
+        "11-fallback-scenery-ready-panel.png",
+        "11-fallback-rod-ready.png",
+        "11-fallback-rod-ready-panel.png",
+        "10-fallback-catch_atlas-collection.png",
+        "10-fallback-catch_atlas-collection-panel.png",
+        "11-fallback-catch_atlas-ready.png",
+        "11-fallback-catch_atlas-ready-panel.png",
+        "10-fallback-relic_atlas-collection.png",
+        "10-fallback-relic_atlas-collection-panel.png",
+        "11-fallback-relic_atlas-ready.png",
+        "11-fallback-relic_atlas-ready-panel.png"
+      ],
+      "frontend_assets": [
+        "./assets/index-Dq5RYXSi.js",
+        "./assets/index-C-xVC6JZ.css"
+      ],
+      "asset_roles": {
+        "scenery": "/assets/pond-dawn-CaFFkvX9.png",
+        "rod": "/assets/held-rod-Cortx8Ij.png",
+        "catch_atlas": "/assets/catch-atlas-BazInx0S.png",
+        "relic_atlas": "/assets/relic-atlas-CStEQpnI.png"
+      }
+    },
+    "frozen-first-person-ui": {
+      "passed": true,
+      "checks": [
+        "cast survives fold/reload without replay; waiting is disabled and ready catch has no deadline",
+        "reel commits one catch even on double click; saved catch and counts survive reload",
+        "reduced motion shows the same ready/result states without moving animations or delayed controls",
+        "failed/conflicting saves preserve progress and do not show a successful cast"
+      ],
+      "screenshots": [
+        "01-first-person-idle.png",
+        "02-first-person-casting.png",
+        "03-first-person-waiting.png",
+        "first-person-pond-panel.png",
+        "04-first-person-ready.png",
+        "05-first-person-reeling.png",
+        "06-first-person-caught.png",
+        "07-reduced-motion-ready.png",
+        "08-compact-first-person-panel.png"
+      ]
+    },
+    "frozen-music-ui": {
+      "passed": true,
+      "checks": [
+        "no audio before click; real local WAV decodes nonzero PCM, plays at 25%, crosses its native loop boundary and resumes one player after fold",
+        "volume/mute survive reload; visibility events pause real media and only restore an open unmuted pond",
+        "synthetic permission denial exposes retry; a delayed native play request cannot keep a closed pond playing",
+        "aborted WAV gives actual media error; fishing still saves a catch; explicit retry reloads the resource and resumes native playback",
+        "320px controls fit; Vue unmount pauses, releases media source and removes visibility playback behavior"
+      ],
+      "screenshots": [
+        "01-music-playing.png",
+        "02-permission-retry.png",
+        "03-resource-retry.png",
+        "04-narrow-music-controls.png"
+      ],
+      "decoded_audio": {
+        "duration": 53.333333333333336,
+        "channels": 2,
+        "sample_rate": 22050,
+        "peak": 0.6199951171875,
+        "rms": 0.15319256781090781
+      },
+      "loop_boundary": {
+        "duration": 53.333333,
+        "seek_from": 53.083333,
+        "crossed_boundary": true,
+        "time_after": 0
+      }
+    }
+  },
+  "music": {
+    "creation": "Original score and deterministic local additive synthesis; no model, external samples or recordings.",
+    "duration_seconds": 53.333333333333336,
+    "sha256": "c83aead85889f25c33ba4cb9f2dfc9fff91a250f27d242adfab3e9289055dc1d",
+    "default_volume": 0.25,
+    "source_loop_crossed": true
+  },
+  "image_source": "Four built-in image_gen PNGs, original bytes preserved, prompts in assets/fishing/generation.json.",
+  "additional_evidence": [
+    "atlas-clip-after/atlas-clipping.json",
+    "line-anchor-final/line-anchor.json",
+    "source-music-ui/loop-supplement.json"
+  ],
+  "boundaries": {
+    "isolated_test_data_only": true,
+    "user_projects_modified": false,
+    "ui_paid_api_requests": false,
+    "user_source_executed": false,
+    "visibility_events_simulated": true,
+    "speaker_listening_verified": false,
+    "installer_install_uninstall_repeated": false,
+    "physical_second_pc_tested": false
+  }
+}

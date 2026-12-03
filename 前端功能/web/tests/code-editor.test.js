@@ -3,17 +3,43 @@ import assert from 'node:assert/strict'
 import { CompletionContext } from '@codemirror/autocomplete'
 import { localCompletionSource } from '@codemirror/lang-python'
 import { indentLess, indentMore, insertNewlineAndIndent, redo, undo, undoDepth } from '@codemirror/commands'
-import { syntaxTree } from '@codemirror/language'
+import { ensureSyntaxTree, syntaxTree, syntaxTreeAvailable } from '@codemirror/language'
 import { EditorView } from '@codemirror/view'
 import { SearchQuery, replaceAll, setSearchQuery } from '@codemirror/search'
 import { EditorState } from '@codemirror/state'
 import { createEditorState, editorDocumentUpdate, EditorDocuments, editorRuntime, externalDocumentChange, pythonKeywordCompletion } from '../src/code-editor.js'
 
-function editor(content, selection = { anchor: content.length }) {
-  const target = { state: createEditorState(content).update({ selection }).state }
+function fullyParsed(state) {
+  // State-only fixtures have no EditorView worker to finish a time-sliced parse.
+  assert.ok(ensureSyntaxTree(state, state.doc.length, 1000), 'Python fixture must finish parsing before syntax-aware commands')
+  // Publish the completed parse context as the state's current syntax tree.
+  return state.update({}).state
+}
+
+function editorTarget(state) {
+  const target = { state }
   target.dispatch = transaction => { target.state = transaction.state || target.state.update(transaction).state }
   return target
 }
+
+function editor(content, selection = { anchor: content.length }) {
+  return editorTarget(fullyParsed(createEditorState(content)).update({ selection }).state)
+}
+
+test('state-only fixture completes a parser slice that expired before the Python block was available', () => {
+  const originalNow = Date.now
+  let clock = originalNow(), partial
+  try {
+    // Reproduce a scheduler pause exceeding CodeMirror's 20ms initial budget.
+    Date.now = () => (clock += 21)
+    partial = createEditorState('if ready:')
+  } finally { Date.now = originalNow }
+  assert.equal(syntaxTreeAvailable(partial), false, 'the regression must start with an unfinished parse')
+  const target = editorTarget(fullyParsed(partial).update({ selection: { anchor: partial.doc.length } }).state)
+  assert.equal(syntaxTreeAvailable(target.state), true)
+  assert.equal(insertNewlineAndIndent(target), true)
+  assert.equal(target.state.doc.toString(), 'if ready:\n    ')
+})
 
 test('Python indentation, newline indentation, undo and redo run through real editor commands', () => {
   const target = editor('if ready:')
@@ -31,11 +57,11 @@ test('Python indentation, newline indentation, undo and redo run through real ed
 })
 
 test('Python parser and completion provide keywords and names from the current file', () => {
-  const state = createEditorState('drone_stock = 12\n\ndef reserve_drone(count):\n    return drone_stock - count\n\ndro')
+  const state = fullyParsed(createEditorState('drone_stock = 12\n\ndef reserve_drone(count):\n    return drone_stock - count\n\ndro'))
   assert.match(syntaxTree(state).toString(), /FunctionDefinition/)
   const local = localCompletionSource(new CompletionContext(state, state.doc.length, true))
   assert.ok(local.options.some(option => option.label === 'drone_stock'))
-  const keywordState = createEditorState('ret')
+  const keywordState = fullyParsed(createEditorState('ret'))
   const global = pythonKeywordCompletion(new CompletionContext(keywordState, keywordState.doc.length, true))
   assert.ok(global.options.some(option => option.label === 'return'))
 })

@@ -4,6 +4,8 @@ import CallGraph from './components/CallGraph.vue'
 import SourceView from './components/SourceView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import CodeChatPanel from './components/CodeChatPanel.vue'
+import GenerationPanel from './components/GenerationPanel.vue'
+import RunPanel from './components/RunPanel.vue'
 import ManualViewer from './components/ManualViewer.vue'
 import FindingCard from './components/FindingCard.vue'
 import JobHistory from './components/JobHistory.vue'
@@ -14,14 +16,16 @@ import PixelFishing from './components/PixelFishing.vue'
 import ProductionPanel from './components/ProductionPanel.vue'
 import WorkspaceExplorer from './components/WorkspaceExplorer.vue'
 import ProjectFileMenu from './components/ProjectFileMenu.vue'
+import NewProjectDialog from './components/NewProjectDialog.vue'
 import WorkbenchIcon from './components/WorkbenchIcon.vue'
-import { displayDate, matchSymbol, resolveManualSource, modelProvider, providerName, parseKeyFile } from './utils.js'
+import { displayDate, matchSymbol, resolveManualSource, modelProvider, providerName, parseKeyFile, streamEditorChat } from './utils.js'
 import { selectPythonFiles, decodePythonBytes, dimensionNames, normalizeDimensions, projectFilePayload } from './v3-utils.js'
 
 const token = ref(''), bootstrap = ref({}), projects = ref([]), revisions = ref([]), revision = ref(null)
-const tab = ref('review'), page = ref('workspace'), selectedId = ref(''), sourcePath = ref(''), sourceLine = ref(0), sourceEnd = ref(0)
+const tab = ref('code'), page = ref('workspace'), selectedId = ref(''), sourcePath = ref(''), sourceLine = ref(0), sourceEnd = ref(0)
 const error = ref(''), notice = ref(''), connected = ref(false), busy = ref(false), job = ref(null), importOpen = ref(false)
 const projectName = ref('我的 Python 项目'), importMode = ref('upload'), uploadFiles = ref([]), folderPath = ref(''), pastedCode = ref(''), pastedPath = ref('main.py')
+const newProjectOpen = ref(false), newProjectError = ref('')
 const symbolQuery = ref(''), symbolFile = ref(''), variableQuery = ref(''), variableScope = ref('')
 const manuals = ref([]), manual = ref(null), manualFocus = ref(''), model = ref('deepseek-flash'), maxCost = ref('0.20'), budget = ref(24000), preview = ref(null)
 const reviewModel = ref('deepseek-flash'), openaiMaxCost = ref('5.00'), keyProvider = ref('deepseek')
@@ -55,6 +59,8 @@ const editorDrafts = ref({}), editorSaving = ref(false), editorLoading = ref(fal
 const editorCursor = ref({ line: 1, column: 1 }), editorRef = ref(null), scratchEditorRef = ref(null)
 const scratch = ref({ path: 'main.py', content: '', savedContent: '', savedPath: 'main.py' })
 const pendingEditorAction = ref(null), scratchSequence = ref(0)
+const generationOpen = ref(false), generationMode = ref('ai')
+const runOpen = ref(false)
 let editorLoadSequence = 0
 const layoutReady = ref(false)
 let layoutSaveTimer = null, layoutSaveRequest = Promise.resolve()
@@ -79,22 +85,24 @@ const importLimitations = ref([])
 const gitImport = ref({ repo_path: '', base_ref: 'HEAD~1', head_ref: 'HEAD' })
 const previewKind = ref('manual'), preferenceBusy = ref(false), keyCheck = ref('')
 let manualLocationRequest = 0
-const tabs = [{ id: 'code', short: '代码', label: '源代码' }, { id: 'review', short: '审查', label: '代码审查' }, { id: 'knowledge', short: '检索', label: '知识检索' }, { id: 'calls', short: '调用', label: '函数调用' }, { id: 'symbols', short: '函数', label: '模块与函数' }, { id: 'variables', short: '变量', label: '变量变化' }, { id: 'production', short: '验证', label: '需求与验证' }, { id: 'manual', short: '说明', label: '详细说明书' }, { id: 'history', short: '版本', label: '版本对比' }, { id: 'overview', short: '总览', label: '阅读总览' }]
-const commonViews = ['code', 'review', 'knowledge', 'production']
+const tabs = [{ id: 'code', short: '代码', label: '源代码' }, { id: 'knowledge', short: '检索', label: '知识检索' }, { id: 'calls', short: '调用', label: '函数调用' }, { id: 'symbols', short: '函数', label: '模块与函数' }, { id: 'variables', short: '变量', label: '变量变化' }, { id: 'production', short: '验证', label: '需求与验证' }, { id: 'manual', short: '说明', label: '详细说明书' }, { id: 'history', short: '版本', label: '版本对比' }, { id: 'overview', short: '总览', label: '阅读总览' }]
+const commonViews = ['code', 'calls', 'knowledge', 'production']
 const primaryTabs = computed(() => tabs.filter(item => commonViews.includes(item.id) || (!navigationExpanded.value && item.id === tab.value)))
 const secondaryTabs = tabs.filter(item => !commonViews.includes(item.id))
 const program = computed(() => revision.value?.program || { files: [], symbols: [], calls: [], entry_points: [], limitations: [] })
+const hasProjectFiles = computed(() => Boolean(revision.value?.sources?.length))
 const symbols = computed(() => program.value.symbols || [])
 const selectedSymbol = computed(() => symbols.value.find(s => s.id === selectedId.value))
 const sourceRevision = computed(() => tab.value === 'manual' && manual.value
   ? (reportSourceRevision.value?.revision_id === manual.value.revision_id ? reportSourceRevision.value : revision.value?.revision_id === manual.value.revision_id ? revision.value : null)
   : revision.value)
 const selectedSource = computed(() => sourceRevision.value?.sources?.find(s => s.path === sourcePath.value))
-const hasSourcePanel = computed(() => ['code', 'review', 'calls', 'symbols', 'variables', 'knowledge', 'manual'].includes(tab.value))
-const codeFirst = computed(() => ['code', 'review'].includes(tab.value))
+const hasSourcePanel = computed(() => ['code', 'calls', 'symbols', 'variables', 'knowledge', 'manual'].includes(tab.value))
+const codeFirst = computed(() => tab.value === 'code')
 const rightPane = computed(() => {
   if (page.value === 'scratch') return 'AI 对话'
   if (page.value !== 'workspace' || !revision.value || !hasSourcePanel.value) return ''
+  if (codeFirst.value && !hasProjectFiles.value) return ''
   if (!codeFirst.value) return '参考源码'
   return editorSide.value === 'chat' ? 'AI 对话' : '审查与建议'
 })
@@ -150,6 +158,16 @@ const dirtyProjectKeys = computed(() => Object.keys(editorDrafts.value).filter(k
   return draft.project_id === revision.value?.project_id && isDirty(draft)
 }))
 const hasProjectDrafts = computed(() => dirtyProjectKeys.value.length > 0)
+const generationContext = computed(() => ({
+  revision_id: revision.value?.revision_id || '', active_path: sourcePath.value,
+  drafts: dirtyProjectKeys.value.map(key => {
+    const draft = editorDrafts.value[key]
+    return { path: draft.path, content: draft.content, expected_sha256: draft.expected_sha256, disk_sha256: draft.disk_sha256 }
+  }),
+}))
+const executionContext = computed(() => ({ ...generationContext.value,
+  project_id: revision.value?.project_id || '', latest_revision_id: activeProject.value?.latest_revision_id || '', files: (revision.value?.sources || []).map(source => source.path),
+}))
 const scratchDirty = computed(() => scratch.value.content !== scratch.value.savedContent || scratch.value.path !== scratch.value.savedPath)
 const chatContext = computed(() => {
   if (page.value === 'scratch') {
@@ -165,7 +183,8 @@ const chatContext = computed(() => {
 })
 const chatProps = computed(() => ({
   sessions: chatSessions.value, context: chatContext.value, model: chatModel.value, models: reviewModels.value,
-  hasKey: configuredKey(chatProvider.value), maxCost: Number(chatProvider.value === 'openai' ? openaiMaxCost.value : maxCost.value), post,
+  hasKey: configuredKey(chatProvider.value), maxCost: Number(chatProvider.value === 'openai' ? openaiMaxCost.value : maxCost.value),
+  stream: (payload, options) => streamEditorChat(token.value, payload, options),
 }))
 const anyDirty = computed(() => scratchDirty.value || Object.values(editorDrafts.value).some(isDirty))
 const localFindings = computed(() => revision.value?.findings || [])
@@ -221,11 +240,13 @@ function saveWorkspaceLayout() {
   return layoutSaveRequest
 }
 function selectView(id) {
-  page.value = 'workspace'; tab.value = id; focusMode.value = false
+  // Saved review reports open within the single code workspace.
+  page.value = 'workspace'; tab.value = id === 'review' ? 'code' : id; focusMode.value = false
+  if (id === 'calls') showDetails.value = false
   if (id === 'review') editorSide.value = 'review'
   const finding = workspaceFindings.value[selectedFindingIndex.value]
   if (id === 'review' && finding) locate(finding.path, finding.start_line, finding.end_line)
-  else if (hasSourcePanel.value && sourceRevision.value && !selectedSource.value) openSourceFile(sourceRevision.value.sources?.[0]?.path || '')
+  else if (id !== 'calls' && hasSourcePanel.value && sourceRevision.value && !selectedSource.value) openSourceFile(sourceRevision.value.sources?.[0]?.path || '')
 }
 function toggleExplorer() {
   if (focusMode.value) { focusMode.value = false; showExplorer.value = true }
@@ -269,13 +290,13 @@ function setToolbarOpen(name, open) {
 function selectFinding(index) {
   const finding = workspaceFindings.value[index]
   if (!finding) return
-  selectedFindingIndex.value = index; page.value = 'workspace'; tab.value = 'review'; selectEditorSide('review')
+  selectedFindingIndex.value = index; page.value = 'workspace'; tab.value = 'code'; selectEditorSide('review')
   locate(finding.path, finding.start_line, finding.end_line)
 }
 function openSourceFile(path) {
   if (!hasSourcePanel.value) tab.value = 'code'
   page.value = 'workspace'; locate(path, 0, 0)
-  if (tab.value === 'review') selectedFindingIndex.value = workspaceFindings.value.findIndex(item => item.path === path)
+  if (codeFirst.value) selectedFindingIndex.value = workspaceFindings.value.findIndex(item => item.path === path)
 }
 function closeSourceFile(path) {
   const key = draftKey(revision.value?.project_id, path)
@@ -444,6 +465,43 @@ async function saveEditorDraft(key) {
 function saveCurrentEditor() {
   return page.value === 'scratch' ? saveScratch() : saveProjectDrafts([editorKey.value])
 }
+function openGeneration() {
+  if (busy.value || editorSaving.value || editorFormatting.value || editorLoading.value) return
+  generationOpen.value = true
+}
+function openExecution() {
+  if (!revision.value?.revision_id || busy.value || editorSaving.value || editorFormatting.value || editorLoading.value) return
+  runOpen.value = true
+}
+async function generationApplied({ result, snapshot }) {
+  const projectId = revision.value?.project_id
+  const previousPath = sourcePath.value, tabsBefore = [...openedFiles.value]
+  const changed = new Set(result.changed_paths || [])
+  // Never discard buffers changed since the generation snapshot, or other projects.
+  for (const captured of snapshot?.drafts || []) {
+    const key = draftKey(projectId, captured.path), current = editorDrafts.value[key]
+    if (changed.has(captured.path) && current?.content === captured.content && (current.expected_sha256 ?? null) === captured.expected_sha256 && (current.disk_sha256 ?? null) === captured.disk_sha256) delete editorDrafts.value[key]
+  }
+  generationOpen.value = false; editorSaving.value = true
+  try {
+    await refreshProjects(); await openRevision(result.revision_id)
+    openedFiles.value = tabsBefore.filter(path => revision.value?.sources?.some(source => source.path === path))
+    const path = revision.value?.sources?.some(source => source.path === previousPath) ? previousPath : result.changed_paths?.[0]
+    if (path) { openSourceFile(path); await ensureEditorDraft(result.project_id || projectId, result.revision_id, path, true) }
+    invalidateEditorPreview()
+    notice.value = result.message || '需求代码已应用，项目记事本已同步。'
+  } catch (e) { error.value = e.message }
+  finally { editorSaving.value = false }
+}
+async function generationDemoCreated(result) {
+  generationOpen.value = false
+  await importFinished(result)
+  tab.value = 'code'; generationMode.value = 'demo'
+  openSourceFile('controller.py')
+  await nextTick()
+  generationOpen.value = true
+}
+function configureGeneration(provider) { generationOpen.value = false; configureKey(provider, '设置密钥后，可返回代码并继续生成需求块。') }
 async function saveProjectDrafts(keys = dirtyProjectKeys.value) {
   if (busy.value || editorSaving.value || editorFormatting.value) return false
   if (!keys.length) return true
@@ -600,11 +658,33 @@ async function importFinished(result) {
   await refreshProjects()
   await openRevision(result.revision_id)
   if (result.git_scope_id) gitScopeId.value = result.git_scope_id
-  tab.value = 'review'
+  tab.value = 'code'
   importLimitations.value = [...new Set([...importLimitations.value, ...(result.limitations || [])])]
   notice.value = result.message || '导入完成，本地检查已就绪。可以保存审查报告，或先预览再运行 AI 审查。'
 }
 function demo() { runJob(() => post('/demo'), importFinished) }
+function openNewProject() {
+  if (!connected.value || busy.value || editorSaving.value || editorFormatting.value) return
+  newProjectError.value = ''; newProjectOpen.value = true
+}
+async function createBlankProject(name) {
+  if (!connected.value || busy.value || editorSaving.value || editorFormatting.value) return
+  const title = String(name || '').trim()
+  if (!title || title.length > 150 || /[\u0000-\u001f\u007f]/.test(title)) {
+    newProjectError.value = '请输入 1–150 个字符的项目名称，不包含控制字符。'; return
+  }
+  newProjectError.value = ''
+  await runJob(() => post('/projects', { project_name: title }), async result => {
+    // Existing project and scratch drafts stay in their independent sessions.
+    newProjectOpen.value = false
+    await refreshProjects()
+    await openRevision(result.revision_id)
+    if (revision.value?.revision_id !== result.revision_id) throw new Error('项目已创建，但暂时无法打开。请从项目列表重新打开。')
+    selectView('code'); showExplorer.value = true; explorerMode.value = 'files'
+    notice.value = '空白项目已创建。添加第一个 Python 文件开始编写。'
+  })
+  if (newProjectOpen.value && error.value) newProjectError.value = error.value
+}
 function openImport(existing = false) {
   importProjectId.value = existing ? revision.value?.project_id || '' : ''
   projectName.value = existing ? revision.value?.project_name || '' : '我的 Python 项目'
@@ -641,10 +721,17 @@ function submitImport() {
 }
 function selectSymbol(symbol, line, navigate = false) {
   if (!symbol) return
-  selectedId.value = symbol.id; sourcePath.value = symbol.path; sourceLine.value = line || symbol.start_line; sourceEnd.value = line ? line : symbol.end_line; revealSource()
+  selectedId.value = symbol.id; locate(symbol.path, line || symbol.start_line, line ? line : symbol.end_line)
   if (navigate) tab.value = 'symbols'
 }
-function locate(path, line, endLine = line) { sourcePath.value = path; sourceLine.value = line; sourceEnd.value = endLine; revealSource() }
+function focusCallSymbol(symbol) { if (symbol) selectedId.value = symbol.id }
+function locate(path, line, endLine = line) {
+  sourcePath.value = path; sourceLine.value = line; sourceEnd.value = endLine; revealSource()
+  // Clicking the same call site again is a new navigation even if its props match.
+  nextTick(() => {
+    if (!currentDirty.value && sourcePath.value === path && sourceLine.value === line && sourceEnd.value === endLine) editorRef.value?.goToLine(line, endLine)
+  })
+}
 function nameOf(id) {
   const symbol = symbols.value.find(item => item.id === id)
   return symbol?.qualified_name || symbol?.name || '未确定的调用方'
@@ -791,7 +878,7 @@ async function openJobResult(record) {
       selectView('code')
       if (result.added_paths?.length) openSourceFile(result.added_paths[0])
     }
-  } else if (result.revision_id) { await openRevision(result.revision_id); tab.value = 'review' }
+  } else if (result.revision_id) { await openRevision(result.revision_id); tab.value = 'code' }
   else throw new Error('该任务没有可打开的结果；请按错误说明重新操作。')
 }
 async function openJournalEvent(event, projectId) {
@@ -954,8 +1041,12 @@ async function removeProject() {
     notice.value = '项目及其知识库记录已删除，原始代码文件不受影响。'
   } catch (e) { fail(e) }
 }
+function stopActiveChats() {
+  for (const session of chatSessions.value.values()) session.controller?.abort()
+}
 async function quit() {
   if (anyDirty.value) { error.value = '还有未保存的代码，请先保存或下载，再退出。'; return }
+  stopActiveChats()
   try { if (layoutReady.value) await saveWorkspaceLayout(); await post('/shutdown'); connected.value = false; notice.value = '本地后台已退出。可以关闭此窗口。' } catch (e) { fail(e) }
 }
 function keydown(event) {
@@ -971,13 +1062,13 @@ function keydown(event) {
   }
 }
 onMounted(() => { updateViewport(); loadLayout(); start(); window.addEventListener('keydown', keydown); window.addEventListener('resize', updateViewport); window.addEventListener('pointerdown', closeToolbarMenus); window.addEventListener('beforeunload', beforeUnload) })
-onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.removeEventListener('keydown', keydown); window.removeEventListener('resize', updateViewport); window.removeEventListener('pointerdown', closeToolbarMenus); window.removeEventListener('beforeunload', beforeUnload) })
+onUnmounted(() => { alive.value = false; stopActiveChats(); clearTimeout(layoutSaveTimer); window.removeEventListener('keydown', keydown); window.removeEventListener('resize', updateViewport); window.removeEventListener('pointerdown', closeToolbarMenus); window.removeEventListener('beforeunload', beforeUnload) })
 </script>
 
 <template>
   <div ref="workbenchRoot" class="app-shell ide-shell" :class="{ 'explorer-hidden': !explorerVisible, 'focus-mode': focusMode }" :style="{ '--explorer-width': `${explorerWidth}px`, '--details-width': `${Math.min(detailsWidth, detailsMaximum)}px` }">
     <nav class="activity-bar" aria-label="工作区功能">
-      <a class="activity-brand" href="#" title="ReviewDesk 工作台" @click.prevent="selectView('review')">R</a>
+      <a class="activity-brand" href="#" title="ReviewDesk 工作台" @click.prevent="selectView('code')">R</a>
       <button v-for="item in primaryTabs" :key="item.id" class="activity-button" :class="{ active: page === 'workspace' && tab === item.id }" :aria-label="item.label" :aria-current="page === 'workspace' && tab === item.id ? 'page' : undefined" :title="item.label" @click="selectView(item.id)"><WorkbenchIcon :name="item.id"/><span class="activity-label" aria-hidden="true">{{ item.short }}</span></button>
       <button class="activity-button activity-more" :aria-expanded="navigationExpanded" aria-controls="secondary-navigation" :aria-label="navigationExpanded ? '收起更多功能' : '展开更多功能'" @click="navigationExpanded = !navigationExpanded"><WorkbenchIcon :name="navigationExpanded ? 'collapse' : 'more'"/><span class="activity-label" aria-hidden="true">{{ navigationExpanded ? '收起' : '更多' }}</span></button>
       <div v-show="navigationExpanded" id="secondary-navigation" class="activity-secondary"><button v-for="item in secondaryTabs" :key="item.id" class="activity-button" :class="{ active: page === 'workspace' && tab === item.id }" :aria-label="item.label" :aria-current="page === 'workspace' && tab === item.id ? 'page' : undefined" :title="item.label" @click="selectView(item.id)"><WorkbenchIcon :name="item.id"/><span class="activity-label" aria-hidden="true">{{ item.short }}</span></button></div>
@@ -1000,6 +1091,7 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
       <header class="topbar">
         <div class="breadcrumb"><button v-if="!focusMode" ref="leftToggle" class="icon-button" :aria-label="explorerVisible ? '隐藏资源管理器' : '显示资源管理器'" :aria-expanded="explorerVisible" aria-controls="workspace-explorer" title="切换资源管理器（Ctrl+B）" @click="toggleExplorer"><WorkbenchIcon name="panel"/></button><span class="workspace-caption">{{ focusMode ? '专注代码' : '项目' }}</span>{{ page === 'settings' ? '模型与设置' : revision?.project_name || '欢迎' }}</div>
         <div class="top-actions">
+          <button v-if="!focusMode" class="button subtle" :disabled="!connected || busy || editorSaving || editorFormatting" @click="openNewProject">＋ 新建项目</button>
           <button v-if="!focusMode" class="button subtle new-code-button" :disabled="busy || editorSaving" title="新建代码（Ctrl+Alt+N）" @click="openScratch">＋ 新建代码<span v-if="scratchDirty" class="dirty-dot" aria-label="有未保存的草稿">●</span></button>
           <button v-if="!focusMode && revision && page === 'workspace'" class="button subtle" title="收起项目管理、更多功能、任务与所有辅助详情" @click="collapseAuxiliary"><WorkbenchIcon name="collapse"/>收起辅助信息</button>
           <button v-if="revision && page === 'workspace' && codeFirst" class="button subtle focus-toggle" :aria-pressed="focusMode" title="专注代码（Ctrl+Shift+Enter），Esc 退出" @click="toggleFocus"><WorkbenchIcon name="focus"/>{{ focusMode ? '退出专注' : '专注代码' }}</button>
@@ -1039,14 +1131,14 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
         </aside>
       </div>
       <div v-else-if="!revision" class="welcome content">
-        <span class="eyebrow">REVIEW YOUR PYTHON CODE</span><h1>导入代码，<br>开始检查问题<span>。</span></h1><p class="welcome-subtitle">本地检查无需密钥；模型审查先预览范围与费用。<br>核对代码、标记建议，最后带走审查报告。</p><div class="button-row"><button class="button primary large" :disabled="busy || !connected" @click="openImport(false)">＋ 导入你的 Python 代码</button><button class="button large" :disabled="busy || !connected" @click="demo">先用示例体验 →</button></div>
+        <span class="eyebrow">YOUR PYTHON WORKSPACE</span><h1>从一份代码，<br>开始你的项目<span>。</span></h1><p class="welcome-subtitle">本地检查无需密钥；模型审查先预览范围与费用。<br>核对代码、标记建议，最后带走审查报告。</p><div class="button-row"><button class="button primary large" :disabled="busy || !connected" @click="openNewProject">新建空白项目</button><button class="button large" :disabled="busy || !connected" @click="openImport(false)">导入你的 Python 代码</button><button class="button large" :disabled="busy || !connected" @click="demo">先用示例体验 →</button><button class="button large" :disabled="busy || !connected" @click="openGeneration">体验需求块生成</button></div>
         <div class="welcome-flow"><div><span>01</span><strong>看见全貌</strong><p>每个文件做什么，程序从哪里开始。</p></div><i>→</i><div><span>02</span><strong>跟随调用</strong><p>谁调用谁，输入怎样成为输出。</p></div><i>→</i><div><span>03</span><strong>读懂变化</strong><p>变量何时赋值，哪些条件改变结果。</p></div><i>→</i><div><span>04</span><strong>带走说明书</strong><p>可定位、可检索、可下载的中文解释。</p></div></div>
         <div class="welcome-foot"><span>✓ 源码保存在本机</span><span>✓ 本地分析与源码定位</span><span>✓ 开箱即用的本地检查</span></div>
       </div>
 
       <template v-else>
         <div v-show="!focusMode" class="project-heading"><div class="project-context"><strong>{{ activeTab }}</strong><span>{{ program.files?.length || 0 }} 个文件</span><span>{{ functions.length }} 个函数</span></div>
-          <div v-if="codeFirst" class="editor-side-choices" role="group" aria-label="右栏视图">
+          <div v-if="codeFirst && hasProjectFiles" class="editor-side-choices" role="group" aria-label="右栏视图">
             <button class="dock-choice" :aria-pressed="rightPaneOpen && editorSide === 'review'" aria-controls="review-details" @click="selectEditorSide('review')"><WorkbenchIcon name="review"/>审查与建议</button>
             <button class="dock-choice" :aria-pressed="rightPaneOpen && editorSide === 'chat'" aria-controls="project-chat" @click="selectEditorSide('chat')"><WorkbenchIcon name="chat"/>AI 对话</button>
           </div>
@@ -1068,13 +1160,13 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
             <div v-if="tab === 'overview'" class="overview-page">
               <section class="overview-hero"><div><span class="eyebrow">先用一分钟，建立阅读地图</span><h2>先找到入口，再沿着调用读下去。</h2><p>查看模块分工、程序入口和调用关系，快速掌握当前版本。</p><button class="button primary" @click="tab = 'manual'; if (!manual && !busy) generateManual(false)">生成中文代码说明 <span>→</span></button></div><div class="hero-illustration" aria-hidden="true"><div class="mini-code">main.py <span>入口</span></div><div class="mini-connector"></div><div class="mini-branches"><div>读取输入</div><div>处理逻辑</div></div><div class="mini-connector"></div><div class="mini-code end">返回结果 <span>输出</span></div></div></section>
               <div class="metric-grid"><div class="metric-card"><span>代码文件</span><strong>{{ program.files?.length || 0 }}<small>个模块</small></strong><p>按职责理解项目组成</p></div><div class="metric-card"><span>函数与方法</span><strong>{{ functions.length }}<small>个代码单元</small></strong><p>输入、过程与返回结果</p></div><div class="metric-card"><span>项目内调用</span><strong>{{ program.calls?.filter(c => c.resolved).length || 0 }}<small>条关系</small></strong><p>可追溯到具体源码位置</p></div><div class="metric-card"><span>审查发现</span><strong>{{ localFindings.length }}<small>项本地发现</small></strong><p>点击建议定位源码</p></div></div>
-              <div class="overview-columns"><section class="card"><div class="card-heading"><div><span class="eyebrow">START HERE</span><h2>程序从哪里开始？</h2></div><button class="text-button" @click="tab = 'calls'">查看调用图 →</button></div><div v-if="!program.entry_points?.length" class="empty-small">从文件顶层与公开函数开始阅读。</div><button v-for="(entry, index) in program.entry_points" :key="`${entry.path}:${entry.line}`" class="entry-item" @click="selectSymbol(symbols.find(s => s.id === entry.symbol_id), entry.line, true)"><span class="step-number">{{ String(index + 1).padStart(2, '0') }}</span><span><strong>{{ entry.path }} <small>L{{ entry.line }}</small></strong><p>{{ entry.description }}</p></span><span>↗</span></button></section><section class="card"><div class="card-heading"><div><span class="eyebrow">A GOOD READING ORDER</span><h2>建议这样读</h2></div></div><div class="reading-step"><span>1</span><div><strong>先知道每个模块的用途</strong><p>把文件名和职责对应起来，建立项目地图。</p></div></div><div class="reading-step"><span>2</span><div><strong>再看函数如何交接</strong><p>沿箭头查看调用关系，对照输入和返回值。</p></div></div><div class="reading-step"><span>3</span><div><strong>最后核对变量和分支</strong><p>查看赋值位置、分支条件和数据流向。</p></div></div></section></div>
+              <div class="overview-columns"><section class="card"><div class="card-heading"><div><span class="eyebrow">START HERE</span><h2>程序从哪里开始？</h2></div><button class="text-button" @click="selectView('calls')">查看调用图 →</button></div><div v-if="!program.entry_points?.length" class="empty-small">从文件顶层与公开函数开始阅读。</div><button v-for="(entry, index) in program.entry_points" :key="`${entry.path}:${entry.line}`" class="entry-item" @click="selectSymbol(symbols.find(s => s.id === entry.symbol_id), entry.line, true)"><span class="step-number">{{ String(index + 1).padStart(2, '0') }}</span><span><strong>{{ entry.path }} <small>L{{ entry.line }}</small></strong><p>{{ entry.description }}</p></span><span>↗</span></button></section><section class="card"><div class="card-heading"><div><span class="eyebrow">A GOOD READING ORDER</span><h2>建议这样读</h2></div></div><div class="reading-step"><span>1</span><div><strong>先知道每个模块的用途</strong><p>把文件名和职责对应起来，建立项目地图。</p></div></div><div class="reading-step"><span>2</span><div><strong>再看函数如何交接</strong><p>沿箭头查看调用关系，对照输入和返回值。</p></div></div><div class="reading-step"><span>3</span><div><strong>最后核对变量和分支</strong><p>查看赋值位置、分支条件和数据流向。</p></div></div></section></div>
               <section class="card"><div class="card-heading"><div><span class="eyebrow">PROJECT MAP</span><h2>每个模块，负责哪件事？</h2></div><button class="text-button" @click="tab = 'symbols'">深入阅读 →</button></div><div class="module-grid"><button v-for="file in program.files" :key="file.path" class="module-card" @click="symbolFile = file.path; tab = 'symbols'; selectSymbol(symbols.find(s => s.path === file.path && s.kind === 'module'))"><span class="file-dot">py</span><strong>{{ file.path }}</strong><p>{{ file.purpose || '请结合模块内的函数、导入和顶层步骤理解用途。' }}</p><small>{{ file.line_count }} 行源码 <span>打开模块 →</span></small></button></div></section>
               <section v-if="localFindings.length" class="card"><div class="card-heading"><h2>阅读时需要留意的地方</h2><span class="badge amber">本地审查建议</span></div><FindingCard v-for="(finding, index) in localFindings" :key="index" :finding="finding" @locate="(path, start, end) => { tab = 'symbols'; locate(path, start, end) }"/></section>
 
             </div>
 
-            <template v-if="tab === 'calls'"><CallGraph :program="program" :selected="selectedId" @select="selectSymbol"/><section v-if="selectedSymbol" class="card compact-details"><div class="card-heading"><h2>{{ selectedSymbol.qualified_name || selectedSymbol.name }}</h2><button class="text-button" @click="tab = 'symbols'">阅读完整函数说明 →</button></div><p>{{ selectedSymbol.purpose }}</p><code>{{ selectedSymbol.signature }}</code><div class="call-summary"><span>调用了 {{ selectedCalls.length }} 处</span><span>被项目内 {{ callers.length }} 处调用</span><button class="text-button" @click="locate(selectedSymbol.path, selectedSymbol.start_line, selectedSymbol.end_line)">定位源码 L{{ selectedSymbol.start_line }}</button></div></section><section v-else class="card empty-small">点击图中的任意模块或函数，右侧会打开对应源码，下方会显示它的职责与调用情况。</section></template>
+            <CallGraph v-if="tab === 'calls'" :program="program" :selected="selectedId" @select="focusCallSymbol" @locate="locate" />
 
             <template v-if="tab === 'symbols'">
               <div class="section-intro"><h2>把一个函数，拆开来读</h2><p>先看它要解决什么，再看接收什么、经过哪些步骤、最终交出什么。</p></div><div class="filter-row"><input v-model="symbolQuery" type="search" placeholder="搜索函数、名称或用途" aria-label="搜索模块与函数"><select v-model="symbolFile" aria-label="筛选函数文件"><option value="">全部文件</option><option v-for="file in program.files" :key="file.path">{{ file.path }}</option></select></div>
@@ -1121,8 +1213,8 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
             <p v-if="tab === 'manual' && manual" class="source-version">报告版本 {{ String(manual.revision_id || '未知').slice(0, 8) }}<span v-if="manual.revision_id !== revision.revision_id"> · 与当前项目版本不同</span></p>
             <label class="source-file-picker"><span class="sr-only">选择源码文件</span><select :value="sourcePath" aria-label="选择源码文件" @change="openSourceFile($event.target.value)"><option value="" disabled>选择源码文件</option><option v-for="source in sourceRevision?.sources || []" :key="source.path" :value="source.path">{{ source.path }}</option></select></label>
             <div v-if="editableRevision" class="editable-source">
-              <div class="editor-toolbar"><span class="editor-save-target">{{ currentDraft?.save_target === 'file' ? '本机文件' : '工作台代码' }}</span><button class="button primary" :disabled="!currentDirty || busy || editorSaving || editorLoading" title="保存（Ctrl+S）" @click="saveCurrentEditor">{{ editorSaving ? '保存中…' : '保存' }}</button><button class="button" :disabled="!currentDraft || busy || editorLoading || editorFormatting || editorSaving" @click="formatEditor(false)">格式化</button><details class="editor-more"><summary>更多</summary><div><button @click="editorRef?.find()">查找 / 替换</button><button :disabled="!currentDraft" @click="downloadEditor(false)">下载 .py</button><button :disabled="!currentDirty || busy || editorSaving" @click="pendingEditorAction = { kind: 'close', key: editorKey, path: sourcePath }">放弃修改…</button></div></details></div>
-              <div class="editor-document"><CodeEditor ref="editorRef" :model-value="currentDraft?.content || ''" :file-key="currentDraft?.historyKey || 'editor:loading'" :read-only="busy || editorSaving || editorFormatting || editorLoading || !currentDraft" :line="currentDirty ? 0 : sourceLine" :end-line="currentDirty ? 0 : sourceEnd" @update:model-value="updateEditor" @save="saveCurrentEditor" @cursor="editorCursor = $event"/><div v-if="editorLoading" class="editor-loading">正在打开源码…</div><div v-else-if="!selectedSource" class="editor-loading">{{ revision.sources.length ? '从资源管理器打开一个文件' : '点击标签栏的 ＋ 新建或添加文件' }}</div></div>
+              <div class="editor-toolbar"><span class="editor-save-target">{{ currentDraft?.save_target === 'file' ? '本机文件' : '工作台代码' }}</span><button class="button primary" :disabled="!currentDirty || busy || editorSaving || editorLoading" title="保存（Ctrl+S）" @click="saveCurrentEditor">{{ editorSaving ? '保存中…' : '保存' }}</button><button class="button generation-entry" :disabled="!hasProjectFiles || busy || editorLoading || editorFormatting || editorSaving" title="扫描整个项目中的 ## 需求块和所有未保存草稿，无需选中文字" @click="openGeneration">生成需求块</button><button class="button" :disabled="!hasProjectFiles || busy || editorLoading || editorFormatting || editorSaving" @click="openExecution">编译 / 运行</button><button class="button" :disabled="!currentDraft || busy || editorLoading || editorFormatting || editorSaving" @click="formatEditor(false)">格式化</button><details class="editor-more"><summary>更多</summary><div><button @click="editorRef?.find()">查找 / 替换</button><button :disabled="!currentDraft" @click="downloadEditor(false)">下载 .py</button><button :disabled="!currentDirty || busy || editorSaving" @click="pendingEditorAction = { kind: 'close', key: editorKey, path: sourcePath }">放弃修改…</button></div></details></div>
+              <div class="editor-document"><CodeEditor ref="editorRef" :model-value="currentDraft?.content || ''" :file-key="currentDraft?.historyKey || 'editor:loading'" :read-only="busy || editorSaving || editorFormatting || editorLoading || !currentDraft" :line="currentDirty ? 0 : sourceLine" :end-line="currentDirty ? 0 : sourceEnd" @update:model-value="updateEditor" @save="saveCurrentEditor" @cursor="editorCursor = $event"/><div v-if="editorLoading" class="editor-loading">正在打开源码…</div><div v-else-if="!selectedSource" class="editor-loading empty-project-editor"><template v-if="!revision.sources.length"><h3>这个项目还没有文件</h3><p>添加一个 Python 文件，就可以开始编写、生成和运行代码。</p><button type="button" class="button primary" :disabled="!canManageFiles" popovertarget="project-file-menu" @click="projectFileMenu?.prepare($event.currentTarget)">新建或添加第一个文件</button></template><span v-else>从资源管理器打开一个文件</span></div></div>
               <div class="editor-status"><span>{{ currentDirty ? '未保存 · 审查时会先保存' : 'Python' }}</span><span>行 {{ editorCursor.line }}，列 {{ editorCursor.column }}</span></div>
             </div>
             <template v-else><button v-if="activeProject?.latest_revision_id !== revision?.revision_id" class="text-button latest-editor-link" @click="openRevision(activeProject.latest_revision_id)">打开最新版本编辑 →</button><SourceView :source="selectedSource" :line="sourceLine" :end-line="sourceEnd" :editor="codeFirst" @line-click="line => { sourceLine = line; sourceEnd = line }"/></template>
@@ -1134,8 +1226,11 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
         <div v-if="bottomOpen" class="output-body" :class="{ 'journal-output': bottomTab === 'journal' }"><JobHistory v-if="bottomTab === 'jobs'" embedded :jobs="recentJobs" :busy="jobsBusy" :working="busy" :error="jobsError" @refresh="refreshJobs" @open="record => openJobResult(record).catch(fail)" @track="trackJob" @cancel="cancelJob" @recover="recoverJob"/><ReviewJournal v-else-if="bottomTab === 'journal'" :project-id="revision?.project_id" :refresh-key="journalRefresh" :busy="busy || editorSaving || findingBusy || journalOpening" :api="api" @open="openJournalEvent"/><div v-else class="read-output"><p v-if="revision?.source_path">来源：{{ revision.source_path }}</p><p>已读取 {{ program.files?.length || 0 }} 个 Python 文件。</p><p v-for="(item, index) in importLimitations" :key="index">{{ item }}</p><p v-if="!importLimitations.length">读取完成。</p></div></div>
       </section>
     </main>
-    <footer class="workbench-status"><span class="status-connection"><span class="status-dot" :class="{ ready: connected }"></span>{{ connected ? '本地已连接' : '未连接' }}</span><button @click="showProblems">✓ {{ workspaceFindings.length }} 条问题</button><span v-if="busy" class="status-job">{{ job?.message || '处理中' }} {{ job ? `${jobPercent}%` : '' }}</span><span class="status-spacer"></span><span v-if="page === 'scratch' || sourcePath" class="status-path" :title="page === 'scratch' ? scratch.path : sourcePath">{{ page === 'scratch' ? scratch.path : currentFileName }}</span><span v-if="page === 'scratch' || sourceLine">行 {{ page === 'scratch' ? editorCursor.line : sourceLine }}<template v-if="page !== 'scratch' && sourceEnd > sourceLine">–{{ sourceEnd }}</template></span><span>Python</span><span>v{{ bootstrap.version || '0.5.12' }}</span></footer>
-    <PixelFishing v-if="connected" v-show="!focusMode && !importOpen && !preview && !confirmDelete && !pendingEditorAction" :api="api" />
+    <footer class="workbench-status"><span class="status-connection"><span class="status-dot" :class="{ ready: connected }"></span>{{ connected ? '本地已连接' : '未连接' }}</span><button @click="showProblems">✓ {{ workspaceFindings.length }} 条问题</button><span v-if="busy" class="status-job">{{ job?.message || '处理中' }} {{ job ? `${jobPercent}%` : '' }}</span><span class="status-spacer"></span><span v-if="page === 'scratch' || sourcePath" class="status-path" :title="page === 'scratch' ? scratch.path : sourcePath">{{ page === 'scratch' ? scratch.path : currentFileName }}</span><span v-if="page === 'scratch' || sourceLine">行 {{ page === 'scratch' ? editorCursor.line : sourceLine }}<template v-if="page !== 'scratch' && sourceEnd > sourceLine">–{{ sourceEnd }}</template></span><span>Python</span><span>v{{ bootstrap.version || '0.5.13' }}</span></footer>
+    <PixelFishing v-if="connected" v-show="!focusMode && !importOpen && !preview && !confirmDelete && !pendingEditorAction && !generationOpen && !runOpen" :api="api" />
+
+    <GenerationPanel v-if="generationOpen" :context="generationContext" :model="reviewModel" :models="reviewModels" :initial-mode="generationMode" :configured-key="configuredKey" :api="api" :run-job="runJob" :busy="busy || editorSaving || editorFormatting" :job-error="error" @close="generationOpen = false" @configure="configureGeneration" @applied="generationApplied" @demo-created="generationDemoCreated" @locate="item => { openSourceFile(item.path); sourceLine = item.line; sourceEnd = item.endLine }"/>
+    <RunPanel v-if="runOpen" :context="executionContext" :api="api" :busy="busy || editorSaving || editorFormatting" @close="runOpen = false" @locate="item => { openSourceFile(item.path); sourceLine = item.line; sourceEnd = item.line }"/>
 
     <ProjectFileMenu v-if="revision" :key="revision.revision_id" ref="projectFileMenu" :sources="revision.sources" :create-file="createProjectFile" :attach-files="attachProjectFiles" :busy="busy" :error="error"/>
     <dialog v-if="pendingFileDelete" ref="fileDeleteDialog" class="modal small-modal file-delete-dialog" aria-labelledby="file-delete-title" @cancel.prevent="dismissFileDeletion" @keydown.esc.stop.prevent="dismissFileDeletion">
@@ -1144,6 +1239,7 @@ onUnmounted(() => { alive.value = false; clearTimeout(layoutSaveTimer); window.r
       <p v-if="isDirty(editorDrafts[draftKey(revision?.project_id, pendingFileDelete.path)])">这个文件有未保存的修改，删除时会一并放弃。</p>
       <div class="modal-footer"><button type="button" class="button" autofocus @click="dismissFileDeletion">取消</button><button type="button" class="button danger" @click="deleteProjectFile">删除文件</button></div>
     </dialog>
+    <NewProjectDialog v-if="newProjectOpen" :busy="busy" :error="newProjectError" @create="createBlankProject" @cancel="!busy && (newProjectOpen = false)" />
     <div v-if="pendingEditorAction" class="modal-backdrop" @click.self="!editorSaving && (pendingEditorAction = null)"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="editor-confirm-title"><h2 id="editor-confirm-title">{{ pendingEditorAction.kind === 'replace' ? '替换当前代码草稿？' : '保存文件修改？' }}</h2><p>{{ pendingEditorAction.kind === 'replace' ? '打开的文件将替换新建页里的内容。' : `${pendingEditorAction.path} 有未保存的修改。` }}</p><div class="modal-footer"><button class="button" :disabled="editorSaving" @click="pendingEditorAction = null">继续编辑</button><button class="button" :disabled="editorSaving" @click="resolveEditorAction(false)">{{ pendingEditorAction.kind === 'replace' ? '替换草稿' : '放弃修改' }}</button><button v-if="pendingEditorAction.kind === 'close'" class="button primary" :disabled="busy || editorSaving" @click="resolveEditorAction(true)">保存并关闭</button></div></section></div>
 
     <div v-if="importOpen" class="modal-backdrop" @click.self="!busy && (importOpen = false)"><section class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title"><div class="modal-header"><div><span class="eyebrow">START WITH YOUR CODE</span><h2 id="import-title">导入 Python 项目</h2></div><button class="icon-button" aria-label="关闭导入窗口" :disabled="busy" @click="importOpen = false">×</button></div><p>{{ importProjectId ? '为当前项目添加新版本。' : '创建项目并保存代码快照。' }}</p><label>项目名称<input v-model="projectName" placeholder="为这个项目取一个名字"></label><div class="segmented"><button :class="{ active: importMode === 'upload' }" @click="importMode = 'upload'">选择文件 / 文件夹</button><button :class="{ active: importMode === 'folder' }" @click="importMode = 'folder'">本机目录路径</button><button :class="{ active: importMode === 'paste' }" @click="importMode = 'paste'">粘贴源码</button><button :class="{ active: importMode === 'git' }" @click="importMode = 'git'">Git 变更</button></div><template v-if="importMode === 'upload'"><div class="upload-zone"><span>↥</span><strong>选择需要读懂的 Python 代码</strong><p>支持多个 .py 文件，或选择整个项目文件夹</p><div class="button-row"><label class="button primary file-input">选择文件<input type="file" accept=".py" multiple @change="readFiles"></label><label class="button file-input">选择文件夹<input type="file" webkitdirectory multiple @change="readFiles"></label></div></div><p v-if="uploading" class="field-help">正在检查文件与编码…</p><p v-if="uploadSummary" class="field-help">{{ uploadSummary }}</p><div v-if="uploadFiles.length" class="upload-list"><strong>已选择 {{ uploadFiles.length }} 个 Python 文件</strong><p v-for="file in uploadFiles.slice(0, 20)" :key="file.path">{{ file.path }}</p><small v-if="uploadFiles.length > 20">以及另外 {{ uploadFiles.length - 20 }} 个文件</small></div></template><template v-if="importMode === 'folder'"><label>本机目录的完整路径<input v-model="folderPath" placeholder="例如 D:\我的项目\订单计算"></label><p class="field-help">填写项目目录，自动读取其中的 Python 文件。</p></template><template v-if="importMode === 'git'"><label>本地 Git 仓库目录<input v-model="gitImport.repo_path" placeholder="例如 D:\项目\订单服务"></label><div class="production-form"><label>基准分支或提交<input v-model="gitImport.base_ref" placeholder="main"></label><label>目标分支或提交<input v-model="gitImport.head_ref" placeholder="HEAD"></label></div><p class="field-help">导入已提交的 Python 代码，展示双侧差异和工作区状态。</p></template><template v-if="importMode === 'paste'"><label>文件名<input v-model="pastedPath" placeholder="main.py"></label><label>Python 源码<textarea v-model="pastedCode" class="code-textarea" rows="12" placeholder="在这里粘贴需要分析的 Python 代码" spellcheck="false"></textarea></label></template><p v-if="error" class="notice error" role="alert">{{ error }}</p><div class="modal-footer"><small>支持 Python 文件与项目目录</small><button class="button primary" :disabled="busy || uploading" @click="submitImport">{{ busy ? '正在导入…' : '导入并建立阅读地图 →' }}</button></div></section></div>

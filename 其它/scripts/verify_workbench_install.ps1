@@ -1,15 +1,27 @@
-param([switch]$KeepInstalled, [string]$InnoCompiler)
+﻿param([switch]$KeepInstalled, [string]$InnoCompiler)
 $ErrorActionPreference = 'Stop'
 $taskOther = Split-Path -Parent $PSScriptRoot
 $taskEvidence = Join-Path $taskOther 'verification'
-$taskInstall = Join-Path $taskEvidence 'v0512-installed-app'
-$taskData = Join-Path $taskEvidence 'v0512-installed-userdata'
-$taskInstaller = Join-Path $taskOther '安装包\ReviewDeskReading-0.5.12-Setup-win-x64.exe'
+$taskBuildPython = Join-Path $taskOther '.venv\Scripts\python.exe'
+$taskMetadataJson = & $taskBuildPython (Join-Path $PSScriptRoot 'release_metadata.py')
+if ($LASTEXITCODE -ne 0) { throw 'Release metadata validation failed.' }
+$taskMetadata = $taskMetadataJson | ConvertFrom-Json
+$taskTag = $taskMetadata.tag
+$taskInstall = Join-Path $taskEvidence ($taskTag + '-installed-app')
+$taskData = Join-Path $taskEvidence ($taskTag + '-installed-userdata')
+$taskInstaller = Join-Path $taskOther ('安装包\' + $taskMetadata.prefix + '-Setup-win-x64.exe')
 $taskReleaseInstaller = $taskInstaller
 $taskEvidenceResolved = [IO.Path]::GetFullPath($taskEvidence)
 $taskInstallResolved = [IO.Path]::GetFullPath($taskInstall)
 if (-not $taskInstallResolved.StartsWith($taskEvidenceResolved + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe isolated install directory.' }
-if (-not (Test-Path -LiteralPath $taskInstaller)) { throw 'Build the v0.5.12 installer first.' }
+foreach ($taskTarget in @($taskInstall, $taskData)) {
+    $taskAncestor = [IO.Path]::GetFullPath($taskTarget)
+    while ($taskAncestor) {
+        if ((Test-Path -LiteralPath $taskAncestor) -and ((Get-Item -LiteralPath $taskAncestor -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Isolated installer paths must not pass through links or junctions.' }
+        $taskAncestor = Split-Path -Parent $taskAncestor
+    }
+}
+if (-not (Test-Path -LiteralPath $taskInstaller)) { throw 'Build the current version installer first.' }
 $taskReleaseHash = (Get-FileHash -LiteralPath $taskReleaseInstaller -Algorithm SHA256).Hash.ToLowerInvariant()
 $taskNewRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{A3C99F8B-48EE-4C35-8C32-5F773401F8E7}_is1'
 $taskVerificationRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{29B78AD1-518F-46DA-99B4-BA77057115EE}_is1'
@@ -29,6 +41,7 @@ function Get-TaskRegistrySnapshot([string]$RegistryPath) {
 }
 if (Test-Path -LiteralPath $taskNewRegistry) {
     $taskExistingInstall = (Get-ItemProperty -LiteralPath $taskNewRegistry).InstallLocation
+    if (-not $taskExistingInstall) { throw 'Existing stable AppId has no installation path; refusing to modify its registration.' }
     if ($taskExistingInstall -and [IO.Path]::GetFullPath($taskExistingInstall).TrimEnd('\') -ne $taskInstallResolved.TrimEnd('\')) {
         $taskVerificationMode = 'isolated_app_id'
         $taskNormalSnapshot = Get-TaskRegistrySnapshot $taskNewRegistry
@@ -46,8 +59,8 @@ if (Test-Path -LiteralPath $taskNewRegistry) {
         }
         if (-not $InnoCompiler) { $InnoCompiler = Join-Path $taskOther '.tools\InnoSetup\ISCC.exe' }
         if (-not (Test-Path -LiteralPath $InnoCompiler)) { throw 'Inno Setup compiler missing; pass -InnoCompiler.' }
-        $taskVerificationName = 'ReviewDeskReading-0.5.12-Verification-Setup'
-        & $InnoCompiler '/DVerificationBuild' (('/O' + $taskEvidence)) (('/F' + $taskVerificationName)) (Join-Path $taskOther 'packaging\reviewdesk-workbench.iss')
+        $taskVerificationName = ($taskMetadata.prefix + '-Verification-Setup')
+        & $InnoCompiler '/DVerificationBuild' ('/DMyAppVersion=' + $taskMetadata.version) ('/DBundleDir=' + (Join-Path $taskOther ('运行文件\' + $taskMetadata.directory))) (('/O' + $taskEvidence)) (('/F' + $taskVerificationName)) (Join-Path $taskOther 'packaging\reviewdesk-workbench.iss')
         if ($LASTEXITCODE -ne 0) { throw 'Isolated verification installer compilation failed.' }
         $taskInstaller = Join-Path $taskEvidence ($taskVerificationName + '.exe')
     }
@@ -65,7 +78,7 @@ function Invoke-TaskProcess([string]$Executable, [string[]]$TaskArguments, [int]
     if ($taskProcess.ExitCode -ne 0) { throw ('Verification process failed: ' + $taskProcess.ExitCode + ' ' + $Executable) }
     return $taskProcess.ExitCode
 }
-$taskLog = Join-Path $taskEvidence 'v0512-installer.log'
+$taskLog = Join-Path $taskEvidence ($taskTag + '-installer.log')
 $taskInstallExit = Invoke-TaskProcess $taskInstaller @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER','/NOICONS',('/DIR="'+$taskInstall+'"'),('/LOG="'+$taskLog+'"'))
 $taskInstalledRegistry = if ($taskVerificationMode -eq 'isolated_app_id') { $taskVerificationRegistry } else { $taskNewRegistry }
 $taskRegisteredInstall = (Get-ItemProperty -LiteralPath $taskInstalledRegistry).InstallLocation
@@ -73,19 +86,35 @@ if ([IO.Path]::GetFullPath($taskRegisteredInstall).TrimEnd('\') -ne $taskInstall
 $env:PATH = (Join-Path $env:SystemRoot 'System32') + ';' + $env:SystemRoot
 $env:PYTHONPATH = 'C:\ReviewDesk-No-Python'
 $env:PYTHONHOME = $null
-$taskSmoke = Join-Path $taskEvidence 'v0512-installed-smoke.json'
+$taskSmoke = Join-Path $taskEvidence ($taskTag + '-installed-smoke.json')
 $taskApp = Join-Path $taskInstall 'ReviewDeskReading.exe'
 $taskInstalledExeHash = (Get-FileHash -LiteralPath $taskApp -Algorithm SHA256).Hash.ToLowerInvariant()
+$taskPayloadRoot = Join-Path $taskOther ('运行文件\' + $taskMetadata.directory)
+$taskPayloadCount = 0
+foreach ($taskPayloadName in @('ReviewDeskReading.exe','_internal','需求规则目录','LICENSE','README.md','WORKBENCH_THIRD_PARTY_NOTICES.md')) {
+    $taskPayloadItem = Get-Item -LiteralPath (Join-Path $taskPayloadRoot $taskPayloadName)
+    $taskPayloadFiles = if ($taskPayloadItem.PSIsContainer) { @(Get-ChildItem -LiteralPath $taskPayloadItem.FullName -Recurse -File) } else { @($taskPayloadItem) }
+    foreach ($taskPayloadFile in $taskPayloadFiles) {
+        $taskRelative = $taskPayloadFile.FullName.Substring($taskPayloadRoot.Length + 1)
+        $taskInstalledFile = Join-Path $taskInstall $taskRelative
+        if (-not (Test-Path -LiteralPath $taskInstalledFile -PathType Leaf) -or (Get-FileHash -LiteralPath $taskPayloadFile.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $taskInstalledFile -Algorithm SHA256).Hash) { throw 'Installed payload differs from the canonical release.' }
+        $taskPayloadCount += 1
+    }
+}
 $taskApplicationExit = Invoke-TaskProcess $taskApp @('--no-browser','--data-dir',('"'+$taskData+'"'),'--smoke-test',('"'+$taskSmoke+'"'))
 $taskResult = Get-Content -LiteralPath $taskSmoke -Raw -Encoding UTF8 | ConvertFrom-Json
-if (-not $taskResult.ok -or -not $taskResult.frozen -or -not $taskResult.auto_exported -or -not $taskResult.download_verified -or -not $taskResult.frontend_served -or -not $taskResult.review_saved -or -not $taskResult.ruff_verified -or -not $taskResult.quality_dimensions -or -not $taskResult.specification_snapshot -or -not $taskResult.external_evidence -or -not $taskResult.verification_record -or -not $taskResult.idempotent_submission -or -not $taskResult.review_journal -or $taskResult.source_executed -or $taskResult.version -ne '0.5.12' -or $taskResult.api_called) { throw 'Frozen app smoke validation failed.' }
+if (-not $taskResult.ok -or -not $taskResult.frozen -or -not $taskResult.auto_exported -or -not $taskResult.download_verified -or -not $taskResult.frontend_served -or -not $taskResult.review_saved -or -not $taskResult.ruff_verified -or -not $taskResult.quality_dimensions -or -not $taskResult.specification_snapshot -or -not $taskResult.external_evidence -or -not $taskResult.verification_record -or -not $taskResult.idempotent_submission -or -not $taskResult.review_journal -or $taskResult.source_executed -or $taskResult.version -ne $taskMetadata.version -or $taskResult.build_id -ne $taskMetadata.build_id -or $taskResult.api_called) { throw 'Frozen app smoke validation failed.' }
+& $taskBuildPython (Join-Path $PSScriptRoot 'prepare_standalone_python.py') --output (Join-Path $taskInstall '_internal\python-runtime') --verify-only --verify-report (Join-Path $taskEvidence ($taskTag + '-installed-runtime.json'))
+if ($LASTEXITCODE -ne 0) { throw 'Installed independent Python runtime verification failed.' }
+$taskPayloadExe = Join-Path $taskOther ('运行文件\' + $taskMetadata.directory + '\ReviewDeskReading.exe')
+if ($taskInstalledExeHash -ne (Get-FileHash -LiteralPath $taskPayloadExe -Algorithm SHA256).Hash.ToLowerInvariant()) { throw 'Installed executable differs from the release payload.' }
 $taskUninstallExit = $null
 if (-not $KeepInstalled) {
     $taskUninstallExit = Invoke-TaskProcess (Join-Path $taskInstall 'unins000.exe') @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
     if (Test-Path -LiteralPath $taskApp) { throw 'Uninstaller left the executable behind.' }
 }
 $taskLegacyPreserved = if ($taskLegacyHash) { (Test-Path -LiteralPath $taskLegacy) -and (Get-FileHash -LiteralPath $taskLegacy -Algorithm SHA256).Hash -eq $taskLegacyHash } else { -not (Test-Path -LiteralPath $taskLegacy) }
-if (-not $taskLegacyPreserved) { throw 'Legacy v0.1 executable changed during v0.5.12 verification.' }
+if (-not $taskLegacyPreserved) { throw 'Legacy v0.1 executable changed during the current version verification.' }
 $taskNormalRegistryPreserved = $true
 $taskNormalApplicationPreserved = $true
 $taskNormalProcessesPreserved = $true
@@ -104,6 +133,9 @@ $taskReport = @{installer_exit=$taskInstallExit;application_exit=$taskApplicatio
 $taskReport.verified_at = [DateTime]::UtcNow.ToString('o')
 $taskReport.installer_sha256 = (Get-FileHash -LiteralPath $taskInstaller -Algorithm SHA256).Hash.ToLowerInvariant()
 $taskReport.verification_mode = $taskVerificationMode
+$taskReport.same_payload_executable_verified = $true
+$taskReport.same_payload_files_verified = $taskPayloadCount
+$taskReport.real_stable_upgrade_tested = $false
 $taskReport.installer_path = $taskInstaller
 $taskReport.release_installer_path = $taskReleaseInstaller
 $taskReport.release_installer_sha256 = $taskReleaseHash
@@ -116,5 +148,5 @@ $taskReport.normal_executable_sha256 = $taskNormalExeHash
 $taskReport.isolated_install_path = $taskInstallResolved
 $taskReport.verification_registry = $taskInstalledRegistry
 $taskReport.installed_executable_sha256 = $taskInstalledExeHash
-$taskReport | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $taskEvidence 'v0512-installer-verification.json') -Encoding UTF8
+$taskReport | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $taskEvidence ($taskTag + '-installer-verification.json')) -Encoding UTF8
 $taskReport | ConvertTo-Json -Depth 6

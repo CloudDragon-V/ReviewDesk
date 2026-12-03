@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { catalog, drawCatch, qualities, recordCatch } from '../fishing.js'
+import { createFishingMusic } from '../fishing-music.js'
 import CatchSprite from './CatchSprite.vue'
 import FishingPond from './FishingPond.vue'
 
@@ -18,6 +19,12 @@ const now = ref(Date.now())
 const qualityFilter = ref('')
 const caughtOnly = ref(false)
 const selectedId = ref('')
+const motion = ref('idle')
+const musicState = ref({ muted: false, volume: .25, playing: false, blocked: false })
+const music = createFishingMusic({ onChange: value => { musicState.value = value } })
+musicState.value = music.snapshot()
+let motionTimer
+onUnmounted(() => { clearTimeout(motionTimer); music.dispose() })
 const qualityMap = Object.fromEntries(qualities.map(quality => [quality.id, quality]))
 const phase = computed(() => state.value.biteAt === null ? 'idle' : now.value >= state.value.biteAt ? 'ready' : 'waiting')
 const last = computed(() => catalog.find(item => item.id === state.value.lastCatch?.id))
@@ -26,7 +33,7 @@ const entries = computed(() => catalog.filter(item =>
   (!qualityFilter.value || item.quality === qualityFilter.value) && (!caughtOnly.value || state.value.records[item.id])))
 const selected = computed(() => entries.value.find(item => item.id === selectedId.value))
 const headings = { idle: '水面很静', waiting: '浮漂在水面上', ready: '鱼咬钩了' }
-const hints = { idle: '找个舒服的位置，抛一竿试试。', waiting: '可以收起鱼塘，接着看代码。', ready: '等你有空再收竿，渔获会一直留着。' }
+const hints = { idle: '握好鱼竿，朝水面抛一竿。', waiting: '鱼线已经抛出，等浮漂动起来。', ready: '握紧鱼竿，随时可以收线。' }
 
 // Only schedule the bite; there is no game loop running beside the editor.
 watch(() => state.value.biteAt, (deadline, _, onCleanup) => {
@@ -49,6 +56,7 @@ async function sync(nextState) {
     now.value = Date.now()
     loaded.value = true
     if (response.conflict) message.value = '另一个窗口刚刚动过鱼竿，已同步最新进度。'
+    return !response.conflict
   } catch {
     loaded.value = false
     message.value = '暂时连不上本机鱼塘，请重新读取进度。'
@@ -60,25 +68,39 @@ async function sync(nextState) {
 onMounted(() => sync())
 async function expand() {
   opened.value = true
+  music.open()
   sync()
   await nextTick()
   closeButton.value?.focus({ preventScroll: true })
 }
 async function collapse() {
+  music.close()
+  clearTimeout(motionTimer)
+  motion.value = 'idle'
   opened.value = false
   await nextTick()
   dock.value?.focus({ preventScroll: true })
 }
-function fish() {
+async function fish() {
+  if (busy.value || motion.value !== 'idle') return
   if (!loaded.value) return sync()
   if (phase.value === 'idle') {
     const biteAt = Date.now() + 15_000 + Math.floor(Math.random() * 20_001)
-    return sync({ ...state.value, biteAt })
+    if (await sync({ ...state.value, biteAt })) playMotion('casting')
+    return
   }
   if (phase.value === 'ready') {
     const caught = drawCatch()
-    return sync({ biteAt: null, lastCatch: caught, records: recordCatch(state.value.records, caught) })
+    if (await sync({ biteAt: null, lastCatch: caught, records: recordCatch(state.value.records, caught) })) playMotion('reeling')
   }
+}
+
+function playMotion(action) {
+  // Animation is feedback after a confirmed save, never the source of a catch.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  clearTimeout(motionTimer)
+  motion.value = action
+  motionTimer = setTimeout(() => { motion.value = 'idle' }, action === 'casting' ? 1000 : 700)
 }
 </script>
 
@@ -93,16 +115,25 @@ function fish() {
         <div><small>CREEK JOURNAL</small><h2>像素鱼塘</h2></div>
         <button ref="closeButton" class="fold" type="button" aria-label="收起鱼塘" title="收起鱼塘" @click="collapse">−</button>
       </header>
+      <div class="pond-music" aria-label="鱼塘配乐">
+        <button type="button" class="music-toggle" :aria-label="musicState.muted ? '开启鱼塘配乐' : '静音鱼塘配乐'" :aria-pressed="musicState.muted" @click="music.setMuted(!musicState.muted)"><span aria-hidden="true">♪</span> {{ musicState.muted ? '已静音' : '配乐' }}</button>
+        <label>音量 <input type="range" aria-label="鱼塘配乐音量" min="0" max="100" step="5" :value="Math.round(musicState.volume * 100)" @input="music.setVolume(Number($event.target.value) / 100)"></label>
+        <span class="music-volume">{{ Math.round(musicState.volume * 100) }}%</span>
+        <button v-if="musicState.blocked" type="button" class="music-retry" @click="music.retry()">点此开启配乐</button>
+      </div>
       <nav class="pond-nav" aria-label="鱼塘视图">
         <button type="button" :aria-pressed="view === 'pond'" aria-label="返回池边" @click="view = 'pond'">池边</button>
         <button type="button" :aria-pressed="view === 'book'" aria-label="打开渔获图鉴" @click="view = 'book'">渔获图鉴 <span>{{ discovered }}/{{ catalog.length }}</span></button>
       </nav>
       <p v-if="message" class="pond-message" role="status">{{ message }}</p>
       <template v-if="view === 'pond'">
-        <FishingPond :phase="phase" />
+        <div class="pond-scene">
+          <FishingPond :phase="phase" :motion="motion" />
+          <span class="pond-scene-caption" aria-hidden="true"><i></i>林间池塘 · 晨光</span>
+        </div>
         <div class="pond-action">
           <div><h3>{{ headings[phase] }}</h3><p>{{ hints[phase] }}</p></div>
-          <button type="button" class="rod-button" :disabled="busy || (loaded && phase === 'waiting')" @click="fish">{{
+          <button type="button" class="rod-button" :disabled="busy || motion !== 'idle' || (loaded && phase === 'waiting')" @click="fish">{{
             !loaded && !busy ? '重新读取' : phase === 'idle' ? '抛竿' : phase === 'ready' ? '收竿' : '等鱼中'
           }}</button>
         </div>

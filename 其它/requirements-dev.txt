@@ -1,3 +1,2 @@
 -r requirements.txt
 -r requirements-classic.txt
-httpx==0.28.1

@@ -123,6 +123,9 @@ def _editor_program(sources: list[SourceFile], language: str, limitations: list[
     analysis = analyze_sources(sources)
     program['findings'] = [asdict(item) for item in analysis.findings]
     program['limitations'] = list(dict.fromkeys(program.get('limitations', []) + limitations + analysis.limitations))
+    if language == 'python':
+        from .intent_precompile import annotate_program
+        annotate_program(program, sources)
     return program
 
 

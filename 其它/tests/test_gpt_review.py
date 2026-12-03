@@ -10,6 +10,8 @@ from fastapi.testclient import TestClient
 
 from reviewdesk.api import ApiError
 from reviewdesk.providers import usage_for_model, review_output_tokens
+from reviewdesk.quality_dimensions import normalize_review_dimensions, task_prompt
+from reviewdesk.service import SYSTEM_PROMPT
 from reviewdesk.storage import result_from_dict
 from reviewdesk.web_api import create_app
 
@@ -212,7 +214,12 @@ class GptReviewTests(unittest.TestCase):
                 path, payload = transport.call_args.args
                 self.assertEqual(path, '/responses')
                 self.assertEqual(payload['model'], model)
-                self.assertEqual(payload['input'], data['context'])
+                instructions = SYSTEM_PROMPT + task_prompt(normalize_review_dimensions(None))
+                self.assertEqual(payload['input'], [
+                    {'role': 'developer', 'content': instructions},
+                    {'role': 'user', 'content': data['context']},
+                ])
+                self.assertNotIn('instructions', payload)
                 self.assertEqual(payload['max_output_tokens'], data['max_output_tokens'])
                 self.assertEqual(payload['reasoning'], {'effort': 'medium'})
                 report = self.get('/reviews/' + job['result']['review_id']).json()['report']

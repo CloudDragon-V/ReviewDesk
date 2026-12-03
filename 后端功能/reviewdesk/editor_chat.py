@@ -1,6 +1,6 @@
 """Answer a question using the editor buffer captured at send time."""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 import json
 
 from .analysis import MAX_FILE_BYTES
@@ -21,9 +21,24 @@ INSTRUCTIONS = (
 MAX_REPLY_CHARS = 40000
 
 
-def editor_reply(workspace: Workbench, *, model: str, path: str, content: str, question: str,
-                 history: list[dict], max_cost_cny: str | None) -> dict:
-    """Use the selected provider without reading, executing or saving editor files."""
+@dataclass
+class EditorRequest:
+    """A validated model request using the editor snapshot at send time."""
+
+    model: str
+    provider: str
+    key: str = field(repr=False)
+    messages: list[dict] = field(repr=False)
+    output_tokens: int
+
+
+def _redact(text: str, key: str) -> str:
+    return redact_secrets(text.replace(key, "[REDACTED]")) if key else redact_secrets(text)
+
+
+def prepare_editor_request(workspace: Workbench, *, model: str, path: str, content: str, question: str,
+                           history: list[dict], max_cost_cny: str | None) -> EditorRequest:
+    """Apply identical context, credential and budget rules to both chat endpoints."""
     provider = provider_for_model(model)
     path = _relative_path(path)
     question = question.strip()
@@ -37,9 +52,9 @@ def editor_reply(workspace: Workbench, *, model: str, path: str, content: str, q
         max_cost_cny = (preferences.get("openai_max_cost_cny", "5.00") if provider == "openai"
                         else preferences.get("max_cost_cny", "0.20"))
     key = workspace.key(provider)
+
     def redact(value: str) -> str:
-        text = value.replace(key, "[REDACTED]") if key else value
-        return redact_secrets(text)
+        return _redact(value, key)
 
     messages = [{"role": entry["role"], "content": redact(entry["content"])} for entry in history]
     current = {"question": redact(question), "file": {"path": redact(path), "content": redact(content)}}
@@ -49,8 +64,17 @@ def editor_reply(workspace: Workbench, *, model: str, path: str, content: str, q
     enforce_cost_limit(review_estimate_cost(model, tokens, output_tokens, peak=True), max_cost_cny)
     if not key:
         raise ValueError(f"请在设置中保存 {provider_label(model)} API Key。")
-    client = OpenAIClient(key) if provider == "openai" else DeepSeekClient(key)
-    reply, usage = client.chat(INSTRUCTIONS, messages, model, output_tokens)
+    if len(key) > 512 or not all(33 <= ord(char) <= 126 for char in key):
+        raise ValueError(f"请在设置中填写有效的 {provider_label(model)} API Key。")
+    return EditorRequest(model, provider, key, messages, output_tokens)
+
+
+def editor_reply(workspace: Workbench, **payload) -> dict:
+    """Read a complete answer for callers of the original synchronous endpoint."""
+    request = prepare_editor_request(workspace, **payload)
+    client = OpenAIClient(request.key) if request.provider == "openai" else DeepSeekClient(request.key)
+    reply, usage = client.chat(INSTRUCTIONS, request.messages, request.model, request.output_tokens)
     if len(reply) > MAX_REPLY_CHARS:
         raise ApiError("format", "模型回复过长，请缩小问题后再试。", usage)
-    return {"reply": redact(reply), "provider": provider, "model": model, "usage": asdict(usage)}
+    return {"reply": _redact(reply, request.key), "provider": request.provider,
+            "model": request.model, "usage": asdict(usage)}

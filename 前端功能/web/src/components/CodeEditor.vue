@@ -97,12 +97,16 @@ function synchronize() {
     activeKey = props.fileKey
     view.setState(document.state.update({ effects: editorRuntime.reconfigure(editorExtensions()) }).state)
     if (document.scroll) view.dispatch({ effects: document.scroll })
+    // A requested source location may arrive before the asynchronous file text.
+    // Ordinary tab switches use line=0 and keep the cached cursor/scroll instead.
+    if (props.line) goToLine(props.line, props.endLine)
     cursorChanged()
     return
   }
   const update = editorDocumentUpdate(view.state, props.modelValue)
   if (update) view.dispatch(update)
   if (view.state.readOnly !== props.readOnly) view.dispatch({ effects: editable.reconfigure(readOnlyExtensions()) })
+  if (update && props.line) goToLine(props.line, props.endLine)
 }
 
 function goToLine(line, endLine = line) {
@@ -120,7 +124,7 @@ onMounted(() => {
   const document = editorDocuments.open(activeKey, props.modelValue)
   const state = document.state.update({ effects: editorRuntime.reconfigure(editorExtensions()) }).state
   view = new EditorView({ parent: editorRoot.value, state, ...(document.scroll ? { scrollTo: document.scroll } : {}) })
-  if (props.line && !document.scroll) goToLine(props.line, props.endLine)
+  if (props.line) goToLine(props.line, props.endLine)
   cursorChanged()
 })
 

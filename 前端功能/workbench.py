@@ -56,7 +56,12 @@ def main() -> int:
         parser.error("端口必须在 0 到 65535 之间")
     from reviewdesk.storage import app_data_dir
     from reviewdesk.workbench import APP_VERSION, BUILD_ID
-    directory = options.data_dir or app_data_dir()
+    if options.data_dir:
+        directory = options.data_dir
+    elif 'rc' in APP_VERSION and not os.environ.get('REVIEWDESK_DATA_DIR'):
+        directory = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'ReviewDeskGenerationPreview'
+    else:
+        directory = app_data_dir()
     directory.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(filename=str(directory / "workbench.log"), encoding="utf-8", level=logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s", force=True)

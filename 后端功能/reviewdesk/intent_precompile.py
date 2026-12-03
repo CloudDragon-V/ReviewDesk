@@ -1,0 +1,437 @@
+"""Natural-language source markers and exact, in-memory generation previews.
+
+All input is an immutable source snapshot. This module never opens a project
+directory, imports its modules, writes its files, or executes its code.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+import difflib
+import hashlib
+import io
+import re
+import tokenize
+import warnings
+
+from .analysis import MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES
+from .knowledge import _relative_path
+from .languages import get_adapter
+from .models import SourceFile
+
+
+MAX_BLOCKS = 32
+MAX_REQUIREMENT_CHARS = 8000
+MAX_EDITS = 40
+
+
+def _files(files: dict[str, str]) -> dict[str, str]:
+    if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES:
+        raise ValueError(f"预编译需要 1 至 {MAX_FILES} 个 Python 源码文件。")
+    checked, seen, size = {}, set(), 0
+    for path, text in files.items():
+        clean = _relative_path(path)
+        if clean != path or not clean.lower().endswith('.py'):
+            raise ValueError("预编译路径必须是规范的项目内 Python 相对路径。")
+        if clean.casefold() in seen:
+            raise ValueError("源码路径存在大小写冲突。")
+        if not isinstance(text, str) or '\x00' in text:
+            raise ValueError(f"源码必须是无空字节的文本：{path}")
+        try:
+            length = len(text.encode('utf-8'))
+        except UnicodeError:
+            raise ValueError(f"源码包含无效 Unicode：{path}") from None
+        if length > MAX_FILE_BYTES:
+            raise ValueError(f"源码超过单文件 256 KiB 上限：{path}")
+        size += length
+        if size > MAX_TOTAL_BYTES:
+            raise ValueError("源码超过项目 8 MiB 上限。")
+        checked[clean], seen = text, seen | {clean.casefold()}
+    return checked
+
+
+def _lines(text: str) -> list[str]:
+    """Python physical lines; Unicode separators inside strings are not newlines."""
+    return [line for line in re.findall(r'[^\r\n]*(?:\r\n|\r|\n|$)', text) if line]
+
+
+def _opener(text: str, path: str) -> tuple[int, str, bool] | None:
+    """Return a whole-line ## comment marker outside string/f-string tokens."""
+    normalized = text.replace('\r\n', '\n').replace('\r', '\n')
+    lines = normalized.split('\n')
+    depth, strings, logical_start = 0, 0, True
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(normalized).readline):
+            token_name = tokenize.tok_name.get(token.type, '')
+            if token_name in {'FSTRING_START', 'TSTRING_START'}:
+                strings += 1
+                logical_start = False
+                continue
+            if token_name in {'FSTRING_END', 'TSTRING_END'}:
+                strings = max(0, strings - 1)
+                continue
+            if strings:
+                continue
+            if token.type == tokenize.COMMENT:
+                row, col = token.start
+                marker = token.string.strip()
+                if (not lines[row - 1][:col].strip() and marker.startswith('##')
+                        and (marker == '##' or marker.endswith('##'))):
+                    return row, marker, logical_start and depth == 0
+                continue
+            if token.type == tokenize.STRING:
+                if token.type == tokenize.STRING:
+                    logical_start = False
+                continue
+            if token.type == tokenize.NEWLINE:
+                logical_start = True
+                continue
+            if token.type in {tokenize.NL, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING, tokenize.ENDMARKER}:
+                continue
+            row, col = token.start
+            if token.type == tokenize.OP:
+                if token.string in '([{':
+                    depth += 1
+                elif token.string in ')]}':
+                    depth = max(0, depth - 1)
+            logical_start = False
+    except tokenize.TokenError:
+        # An unfinished string or parenthesized expression has no further
+        # trustworthy marker positions. The static adapter reports its syntax.
+        return None
+    except (IndentationError, SyntaxError) as exc:
+        raise ValueError(f"{path}:{getattr(exc, 'lineno', 1)} 缩进或词法不完整，无法可靠识别后续需求块。") from None
+    return None
+
+
+def _ending(line: str) -> str:
+    return '\r\n' if line.endswith('\r\n') else '\n' if line.endswith('\n') else '\r' if line.endswith('\r') else ''
+
+
+def _mask_lines(lines: list[str], block: dict) -> None:
+    start, end = block['start_line'] - 1, block['end_line']
+    for i in range(start, end):
+        ending = _ending(lines[i])
+        placeholder = ('pass  # pending natural-language requirement' if block.get('statement_position', True)
+                       else '# pending natural-language requirement')
+        lines[i] = (block['indent'] + placeholder if i == start else '') + ending
+
+
+def scan_requirements(files: dict[str, str]) -> list[dict]:
+    """Recognize whole-line ## request ## or standalone ## comment blocks.
+
+    Floor division, comments, ordinary strings, multiline strings and f-string
+    bodies are never marker openers. Requirement text itself is not Python.
+    """
+    checked = _files(files)
+    result = []
+    for path, content in checked.items():
+        if '##' not in content:
+            continue
+        original = _lines(content)
+        masked = list(original)
+        offsets, offset = [], 0
+        for line in original:
+            offsets.append(offset)
+            offset += len(line)
+        while True:
+            opening = _opener(''.join(masked), path)
+            if opening is None:
+                break
+            start, marker, statement = opening
+            if marker == '##':
+                end = next((i + 1 for i in range(start, len(original)) if original[i].strip() == '##'), None)
+                if end is None:
+                    raise ValueError(f"{path}:{start} 需求块未闭合；请用独占一行的 ## 结束。")
+                parts = []
+                for index in range(start, end - 1):
+                    line = original[index].rstrip('\r\n').lstrip(' \t')
+                    if not line:
+                        parts.append('')
+                        continue
+                    if not line.startswith('#'):
+                        raise ValueError(f"{path}:{index + 1} 多行需求正文必须为注释；请在每行文字前加 #。")
+                    line = line[1:]
+                    parts.append(line[1:] if line.startswith(' ') else line)
+                text = '\n'.join(parts).strip()
+            else:
+                end, text = start, marker[2:-2].strip()
+            if not text:
+                raise ValueError(f"{path}:{start} 需求块不能为空。")
+            if len(text) > MAX_REQUIREMENT_CHARS:
+                raise ValueError(f"{path}:{start} 单个需求块超过 {MAX_REQUIREMENT_CHARS} 字符。")
+            if len(result) >= MAX_BLOCKS:
+                raise ValueError(f"一次预编译最多处理 {MAX_BLOCKS} 个需求块。")
+            raw = ''.join(original[start - 1:end])
+            identity = hashlib.sha256(f'{path}:{start}:{raw}'.encode('utf-8')).hexdigest()[:16]
+            block = {'id': 'intent-' + identity, 'path': path, 'start_line': start, 'end_line': end,
+                     'text': text, 'raw': raw, 'offset': offsets[start - 1],
+                     'end_offset': offsets[start - 1] + len(raw),
+                     'statement_position': statement,
+                     'indent': original[start - 1][:len(original[start - 1]) - len(original[start - 1].lstrip(' \t'))]}
+            result.append(block)
+            _mask_lines(masked, block)
+    return result
+
+
+def mask_requirements(files: dict[str, str], blocks: list[dict] | None = None) -> dict[str, str]:
+    """Return same-line-count, analysis-only placeholders; never generated code."""
+    checked = _files(files)
+    actual = scan_requirements(checked)
+    if blocks is not None and blocks != actual:
+        raise ValueError("需求块与当前源码不一致，请重新扫描后预编译。")
+    result = dict(checked)
+    by_path = defaultdict(list)
+    for block in actual:
+        by_path[block['path']].append(block)
+    for path, entries in by_path.items():
+        lines = _lines(result[path])
+        for entry in entries:
+            _mask_lines(lines, entry)
+        result[path] = ''.join(lines)
+    return result
+
+
+def _program(files: dict[str, str]) -> dict:
+    return get_adapter('python').analyze([
+        SourceFile(path, text, hashlib.sha256(text.encode('utf-8')).hexdigest())
+        for path, text in files.items()
+    ])
+
+
+def _notebook(files: dict[str, str], program: dict, requirements: list[dict]) -> str:
+    lines = ['# 项目记事本', '', '由当前源码静态生成；不代表运行结果或功能验证。',
+             f"Python 文件 {len(files)} 个；待实现需求 {len(requirements)} 个。", '', '## 文件与接口']
+    for path in files:
+        signatures = [s['signature'] for s in program['symbols'] if s['path'] == path and s['kind'] != 'module']
+        lines.append(f"- {path}: " + ('；'.join(signatures[:6]) or '无已解析函数/类'))
+        if len(signatures) > 6:
+            lines.append(f"  另有 {len(signatures) - 6} 个接口未列出。")
+        if sum(len(s) + 1 for s in lines) > 3900:
+            lines.append('其余接口因记事本长度限制省略；完整结构仍可查看。')
+            break
+    names = {s['id']: s['qualified_name'] for s in program['symbols']}
+    calls = [c for c in program['calls'] if c.get('resolved') and c.get('target')]
+    lines.extend(['', '## 静态调用'])
+    lines.extend(f"- {names.get(c['source'], c['source'])} → {names.get(c['target'], c['target'])}" for c in calls[:12])
+    if requirements:
+        lines.extend(['', '## 待实现需求'])
+        lines.extend(f"- {r['path']}:{r['start_line']} {r['text'][:180]}" for r in requirements[:8])
+    lines.extend(['', '## 分析边界'])
+    if requirements:
+        lines.append('- 需求块临时替换为 pass 以分析周边代码；占位不代表已实现。')
+    lines.append('- 静态调用无法覆盖全部动态分派、回调和运行时行为。')
+    lines.extend('- ' + warning[:250] for warning in program.get('limitations', [])[:5])
+    text = '\n'.join(lines) + '\n'
+    return text if len(text) <= 6000 else text[:5940] + '\n[记事本已截短，完整源码未因此截断]\n'
+
+
+def build_notebook(files: dict[str, str]) -> str:
+    checked = _files(files)
+    blocks = scan_requirements(checked)
+    return _notebook(checked, _program(mask_requirements(checked, blocks)), blocks)
+
+
+def annotate_program(program: dict, sources: list[SourceFile]) -> None:
+    """Keep the bounded notebook with each saved Python revision, including drafts."""
+    files = {source.path: source.content for source in sources}
+    try:
+        checked = _files(files)
+        blocks = scan_requirements(checked)
+        facts = _program(mask_requirements(checked, blocks)) if blocks else program
+        program['generation_memory'] = _notebook(checked, facts, blocks)
+        program['generation_state'] = {
+            'status': 'pending_requirements' if blocks else 'no_requirements',
+            'pending': len(blocks),
+        }
+    except ValueError as exc:
+        # A half-typed block must remain saveable in the ordinary editor.
+        program['generation_memory'] = '# 项目记事本\n需求标记尚未完整，修正后保存或重新扫描即可更新。\n'
+        program['generation_state'] = {'status': 'invalid_requirements', 'pending': None, 'message': str(exc)}
+
+
+def select_context(files: dict[str, str], blocks: list[dict], budget: int = 24000,
+                   active_path: str = '') -> dict:
+    checked = _files(files)
+    actual = scan_requirements(checked)
+    if blocks != actual:
+        raise ValueError("需求块已变化，请重新扫描。")
+    if type(budget) is not int or not 1 <= budget <= MAX_TOTAL_BYTES:
+        raise ValueError("上下文字符预算无效。")
+    if active_path and active_path not in checked:
+        raise ValueError("活动文件不在源码快照内。")
+    program = _program(mask_requirements(checked, actual))
+    memory = _notebook(checked, program, actual)
+    required = {block['path'] for block in blocks}
+    if active_path:
+        required.add(active_path)
+    used = len(memory) + sum(len(block['text']) for block in blocks)
+    if used + sum(len(checked[p]) for p in required) > budget:
+        raise ValueError("预算不足以完整包含所有需求块文件、项目记事本与需求；请增加字符预算或减少本次需求。")
+    selected = {p: checked[p] for p in checked if p in required}
+    used += sum(map(len, selected.values()))
+    by_id = {s['id']: s['path'] for s in program['symbols']}
+    related = set(required)
+    for _ in range(2):
+        current = set(related)
+        for call in program['calls']:
+            if not call.get('resolved'):
+                continue
+            left, right = by_id.get(call['source']), by_id.get(call.get('target'))
+            if left in current or right in current:
+                related.update(p for p in (left, right) if p)
+    intent = '\n'.join(b['text'] for b in blocks)
+    keywords = set(re.findall(r'[A-Za-z_][A-Za-z_0-9]{2,}', intent))
+    def score(path):
+        names = [s['name'] for s in program['symbols'] if s['path'] == path and s['kind'] != 'module']
+        return (path not in related, -sum(n in keywords or n in intent for n in names), len(checked[path]), path)
+    omitted = []
+    for path in sorted((p for p in checked if p not in required), key=score):
+        if used + len(checked[path]) <= budget:
+            selected[path] = checked[path]
+            used += len(checked[path])
+        else:
+            omitted.append(path)
+    return {'files': selected, 'memory': memory, 'source_chars': sum(map(len, checked.values())),
+            'context_chars': used, 'omitted_files': omitted}
+
+
+def _changes(before_files: dict, after_files: dict, before: dict, after: dict) -> list[dict]:
+    def index(program):
+        groups = defaultdict(list)
+        for symbol in program['symbols']:
+            if symbol['kind'] != 'module':
+                groups[(symbol['path'], symbol['qualified_name'], symbol['kind'])].append(symbol)
+        return groups
+    old, new = index(before), index(after)
+    result = []
+    def add(left, right):
+        def body(symbol, files):
+            return ''.join(_lines(files[symbol['path']])[symbol['start_line'] - 1:symbol['end_line']]) if symbol else ''
+        if left and right and body(left, before_files) == body(right, after_files):
+            return
+        item = right or left
+        old_params = {p['name']: p for p in left['parameters']} if left else {}
+        new_params = {p['name']: p for p in right['parameters']} if right else {}
+        parameters = []
+        for name in sorted(old_params.keys() | new_params.keys()):
+            if old_params.get(name) == new_params.get(name):
+                continue
+            def describe(p):
+                if p is None:
+                    return '无'
+                return f"{p['name']}: {p['annotation'] or '未标注类型'}; 默认值 {p['default'] or '无'}; {p['description']}"
+            parameters.append(f"{name}: {describe(old_params.get(name))} → {describe(new_params.get(name))}")
+        if set(old_params) == set(new_params) and list(old_params) != list(new_params):
+            parameters.append('参数顺序：' + ', '.join(old_params) + ' → ' + ', '.join(new_params))
+        result.append({'kind': 'added' if left is None else 'removed' if right is None else
+                       'signature_changed' if left['signature'] != right['signature'] else 'body_changed',
+                       'path': item['path'], 'name': item['qualified_name'],
+                       'before_signature': left['signature'] if left else '',
+                       'after_signature': right['signature'] if right else '', 'parameters': parameters})
+    for key in sorted(old.keys() | new.keys()):
+        left, right = old.get(key, []), new.get(key, [])
+        if len(left) <= 1 and len(right) <= 1:
+            add(left[0] if left else None, right[0] if right else None)
+        else:
+            # Repeated qualified names cannot safely be paired using line IDs.
+            for entry in left:
+                add(entry, None)
+            for entry in right:
+                add(None, entry)
+    return result
+
+
+def make_proposal(files: dict[str, str], response: dict, allowed_paths=None) -> dict:
+    checked = _files(files)
+    requirements = scan_requirements(checked)
+    if (not isinstance(response, dict) or not isinstance(response.get('summary'), str)
+            or not response['summary'].strip() or len(response['summary']) > 8000):
+        raise ValueError("生成结果缺少有效的 summary。")
+    raw_edits = response.get('edits')
+    if not isinstance(raw_edits, list) or not 1 <= len(raw_edits) <= MAX_EDITS:
+        raise ValueError(f"生成结果应包含 1 至 {MAX_EDITS} 个精确替换。")
+    allowed = set(checked) if allowed_paths is None else set(allowed_paths)
+    grouped = defaultdict(list)
+    for edit in raw_edits:
+        if not isinstance(edit, dict) or any(not isinstance(edit.get(k), str) for k in ('path', 'old', 'new', 'reason')):
+            raise ValueError("每项修改必须含字符串 path、old、new、reason。")
+        path = _relative_path(edit['path'])
+        if path != edit['path'] or path not in checked or path not in allowed:
+            raise ValueError(f"修改路径不在本次发送的源码内：{edit['path']}")
+        old, new = edit['old'], edit['new']
+        if not old or old == new or max(len(old), len(new)) > MAX_FILE_BYTES or len(edit['reason']) > 8000:
+            raise ValueError(f"替换为空、无实际变化或超过长度上限：{path}")
+        start = checked[path].find(old)
+        if start < 0 or checked[path].find(old, start + 1) >= 0:
+            raise ValueError(f"old 必须在原始源码中精确出现一次：{path}")
+        end = start + len(old)
+        if any(start < previous_end and end > previous_start for previous_start, previous_end, _ in grouped[path]):
+            raise ValueError(f"同文件替换重叠或依赖前一次替换：{path}")
+        grouped[path].append((start, end, edit))
+    after_files, edits = dict(checked), []
+    for path, entries in sorted(grouped.items()):
+        before = checked[path]
+        after = before
+        for start, end, edit in sorted(entries, key=lambda e: e[0], reverse=True):
+            after = after[:start] + edit['new'] + after[end:]
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore', SyntaxWarning)
+                compile(after, path, 'exec', dont_inherit=True)
+        except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
+            raise ValueError(f"修改后 Python 编译检查失败：{path}:{getattr(exc, 'lineno', 1)} {exc}") from None
+        after_files[path] = after
+        edits.append({'path': path, 'before': before, 'after': after,
+                      'reason': '\n'.join(edit['reason'] for _, _, edit in entries),
+                      'diff': ''.join(difflib.unified_diff(before.splitlines(keepends=True), after.splitlines(keepends=True),
+                                                          fromfile='before/' + path, tofile='after/' + path))})
+    _files(after_files)
+    remaining = scan_requirements(after_files)
+    if remaining:
+        first = remaining[0]
+        raise ValueError(f"生成后仍有未实现需求块：{first['path']}:{first['start_line']}；本次预编译必须处理全部需求。")
+    comparison = compare_programs(checked, after_files)
+    comparison['warnings'].insert(0, '修改文件已通过 Python 编译检查，未运行项目或测试；这不证明需求已正确实现。')
+    return {'summary': response['summary'], 'requirements': requirements, 'edits': edits, **comparison}
+
+
+def compare_programs(before_files: dict[str, str], after_files: dict[str, str]) -> dict:
+    """Compute matching graph, parameter and notebook deltas for two snapshots.
+
+    There need not be a requirement in the earlier version. Callers publishing
+    derived fields must pass fully redacted snapshots, rather than attempting
+    to redact isolated expressions after their assignment context is lost.
+    """
+    before, after = _files(before_files), _files(after_files)
+    before_blocks, after_blocks = scan_requirements(before), scan_requirements(after)
+    masked_before = mask_requirements(before, before_blocks)
+    masked_after = mask_requirements(after, after_blocks)
+    before_program, after_program = _program(masked_before), _program(masked_after)
+    return {'symbol_changes': _changes(masked_before, masked_after, before_program, after_program),
+            'program_before': before_program, 'program_after': after_program,
+            'memory_before': _notebook(before, before_program, before_blocks),
+            'memory_after': _notebook(after, after_program, after_blocks),
+            'warnings': list(dict.fromkeys(['调用关系与参数变化来自静态分析，不代表运行时状态。',
+                                           *before_program.get('limitations', []), *after_program.get('limitations', [])]))}
+
+
+DEMO_FILES = {
+    'models.py': 'from dataclasses import dataclass\n\n\n@dataclass\nclass Finding:\n    message: str\n    risk: str\n',
+    'result_view.py': 'from models import Finding\n\n\ndef visible_findings(findings: list[Finding]) -> list[Finding]:\n    return findings\n',
+    'controller.py': 'from models import Finding\nfrom result_view import visible_findings\n\n\n##\n# 为审查结果增加按风险级别筛选，并让调用方传入所选风险；未指定风险时展示全部结果。\n##\ndef show_results(findings: list[Finding]) -> list[Finding]:\n    return visible_findings(findings)\n',
+}
+
+
+def demo_response(files: dict[str, str]) -> dict:
+    checked = _files(files)
+    if checked != DEMO_FILES:
+        raise ValueError("离线演示仅支持原始的三文件风险筛选示例；请重新导入演示，或使用模型生成处理当前项目。")
+    changed = {
+        'models.py': DEMO_FILES['models.py'] + '\n\ndef matches_risk(finding: Finding, risk: str | None = None) -> bool:\n    return risk is None or finding.risk == risk\n',
+        'result_view.py': 'from models import Finding, matches_risk\n\n\ndef visible_findings(findings: list[Finding], risk: str | None = None) -> list[Finding]:\n    return [finding for finding in findings if matches_risk(finding, risk)]\n',
+        'controller.py': 'from models import Finding\nfrom result_view import visible_findings\n\n\n# 支持按风险级别筛选；未指定风险时展示全部结果。\ndef show_results(findings: list[Finding], risk: str | None = None) -> list[Finding]:\n    return visible_findings(findings, risk)\n',
+    }
+    reasons = {'models.py': '新增复用的风险匹配函数。', 'result_view.py': '增加可选风险参数并调用匹配函数筛选结果。',
+               'controller.py': '将需求块转换为真实代码，并将风险参数传给展示层。'}
+    return {'summary': '离线固定示例：完成风险筛选需求，联动三个文件的参数和调用。',
+            'edits': [{'path': path, 'old': checked[path], 'new': after, 'reason': reasons[path]} for path, after in changed.items()]}

@@ -1,0 +1,31 @@
+D:\基于大模型的代码审查辅助工具设计与实现\其它\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_database_insert_failure_does_not_create_an_orphan_export (test_workbench_v2.ManualPersistenceTests.test_database_insert_failure_does_not_create_an_orphan_export) ... ok
+test_exact_5000_boundary_and_manual_download_content (test_workbench_v2.ManualPersistenceTests.test_exact_5000_boundary_and_manual_download_content) ... ok
+test_export_status_database_failure_still_preserves_committed_body (test_workbench_v2.ManualPersistenceTests.test_export_status_database_failure_still_preserves_committed_body) ... ok
+test_old_schema_migration_preserves_reports_and_is_repeatable (test_workbench_v2.ManualPersistenceTests.test_old_schema_migration_preserves_reports_and_is_repeatable) ... ok
+test_restart_marks_interrupted_not_success_or_automatic_retry (test_workbench_v2.ManualPersistenceTests.test_restart_marks_interrupted_not_success_or_automatic_retry) ... ok
+test_unavailable_export_directory_does_not_block_report_reopening (test_workbench_v2.ManualPersistenceTests.test_unavailable_export_directory_does_not_block_report_reopening) ... ok
+test_ai_failure_retains_local_manual_and_known_usage (test_workbench_v2.WebWorkbenchTests.test_ai_failure_retains_local_manual_and_known_usage) ... ok
+test_ai_send_requires_exact_preview_and_preserves_usage (test_workbench_v2.WebWorkbenchTests.test_ai_send_requires_exact_preview_and_preserves_usage) ... ok
+test_bad_ai_evidence_rejected_not_presented_as_valid (test_workbench_v2.WebWorkbenchTests.test_bad_ai_evidence_rejected_not_presented_as_valid) ... ok
+test_export_rejects_invalid_missing_ids_and_caller_supplied_paths (test_workbench_v2.WebWorkbenchTests.test_export_rejects_invalid_missing_ids_and_caller_supplied_paths) ... ok
+test_failed_file_export_keeps_paid_body_downloadable_and_retry_never_calls_model (test_workbench_v2.WebWorkbenchTests.test_failed_file_export_keeps_paid_body_downloadable_and_retry_never_calls_model) ... ok
+test_fishing_save_survives_reopening_and_two_tabs_reeling_the_same_cast (test_workbench_v2.WebWorkbenchTests.test_fishing_save_survives_reopening_and_two_tabs_reeling_the_same_cast) ... ok
+test_full_demo_read_search_manual_auto_document_download (test_workbench_v2.WebWorkbenchTests.test_full_demo_read_search_manual_auto_document_download) ... ok
+test_job_history_exposes_interruption_and_usage_without_resubmitting (test_workbench_v2.WebWorkbenchTests.test_job_history_exposes_interruption_and_usage_without_resubmitting) ... ok
+test_locked_document_keeps_project_and_manual_retryable (test_workbench_v2.WebWorkbenchTests.test_locked_document_keeps_project_and_manual_retryable) ... ok
+test_loopback_token_and_cross_origin_boundary (test_workbench_v2.WebWorkbenchTests.test_loopback_token_and_cross_origin_boundary) ... D:\基于大模型的代码审查辅助工具设计与实现\其它\.venv\Lib\site-packages\httpx\_models.py:408: DeprecationWarning: Use 'content=<...>' to upload raw bytes/text content.
+  headers, stream = encode_request(
+ok
+test_oversized_manual_blocked_before_paid_call (test_workbench_v2.WebWorkbenchTests.test_oversized_manual_blocked_before_paid_call) ... ok
+test_path_language_size_and_duplicate_validation (test_workbench_v2.WebWorkbenchTests.test_path_language_size_and_duplicate_validation) ... ok
+test_secret_redacted_before_snapshot_and_manual (test_workbench_v2.WebWorkbenchTests.test_secret_redacted_before_snapshot_and_manual) ... ok
+test_usage_receipt_survives_database_insert_failure (test_workbench_v2.WebWorkbenchTests.test_usage_receipt_survives_database_insert_failure) ... ERROR:root:Job 00513d45acdd4edd917de03167e501ad failed; error category captured without source or credentials
+ok
+test_version_history_delete_cleans_auto_documents (test_workbench_v2.WebWorkbenchTests.test_version_history_delete_cleans_auto_documents) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 7.133s
+
+OK

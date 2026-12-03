@@ -37,19 +37,48 @@ def _revision_jobs(db, project_id, rows):
     return {job["revision_id"]: dict(job) for job in db.execute(f"""
         SELECT id AS job_id, kind, json_extract(result, '$.revision_id') AS revision_id,
                json_extract(result, '$.path') AS path, json_array_length(result, '$.added_paths') AS added_count,
-               json_array_length(result, '$.removed_paths') AS removed_count
-        FROM jobs WHERE kind IN ('import', 'refresh', 'edit') AND status = 'succeeded'
+               json_array_length(result, '$.removed_paths') AS removed_count,
+               json_extract(result, '$.changed_paths') AS changed_paths
+        FROM jobs WHERE kind IN ('import', 'refresh', 'edit', 'generation_apply', 'create_project') AND status = 'succeeded'
             AND json_extract(result, '$.created') = 1 AND json_extract(result, '$.project_id') = ?
             AND json_extract(result, '$.revision_id') IN ({markers})
     """, [project_id, *revisions])}
 
 
-def _revision(row, jobs):
+def _generation_records(db, project_id, rows):
+    """Read committed generation provenance even if task history was removed."""
+    revisions = [row['revision_id'] for row in rows if row['source'] == 'revision']
+    if not revisions:
+        return {}
+    markers = ','.join('?' for _ in revisions)
+    records = db.execute(f"""
+        SELECT id, json_extract(program_json, '$.generation') AS generation
+        FROM knowledge.revisions WHERE project_id = ? AND id IN ({markers})
+    """, [project_id, *revisions]).fetchall()
+    return {row['id']: json.loads(row['generation']) for row in records if row['generation']}
+
+
+def _revision(row, jobs, generations):
     job = jobs.get(row["revision_id"], {})
     count = row["file_count"]
     kind = job.get("kind", "revision")
+    generation = generations.get(row['revision_id'])
+    if isinstance(generation, dict):
+        changed_paths = generation.get('changed_paths')
+        if changed_paths is None and job.get('changed_paths'):
+            changed_paths = json.loads(job['changed_paths'])
+        result = {'kind': 'generation', 'title': '应用需求生成', 'detail': generation.get('summary', ''),
+                  'file_count': count, 'source_revision_id': generation.get('source_revision_id'),
+                  'requirement_count': generation.get('requirement_count', 0),
+                  'changed_paths': changed_paths,
+                  'requirements': generation.get('requirements', []),
+                  'model': generation.get('model', ''), 'mode': generation.get('mode', ''),
+                  'checked': generation.get('checked', '')}
+        if job:
+            result['job_id'] = job['job_id']
+        return result
     title = {"edit": "保存代码文件", "import": "导入代码", "refresh": "重新扫描代码",
-             "revision": "建立代码版本"}[kind]
+             "revision": "建立代码版本", "generation_apply": "应用需求生成", "create_project": "创建空白项目"}[kind]
     if job.get("added_count"):
         title = f"添加 {job['added_count']} 个文件"
     elif job.get("removed_count"):
@@ -133,11 +162,12 @@ def read_project_journal(workspace, project_id: str, limit: int = 50, cursor: st
                                   "before_id": before_id, "page_size": limit + 1}).fetchall()
         page = rows[:limit]
         jobs = _revision_jobs(db, project_id, page)
+        generations = _generation_records(db, project_id, page)
         events = []
         for row in page:
             source, identifier = row["source"], row["record_id"]
             if source == "revision":
-                details = _revision(row, jobs)
+                details = _revision(row, jobs, generations)
             elif source == "review":
                 details = _review(db, identifier)
             elif source == "evidence":

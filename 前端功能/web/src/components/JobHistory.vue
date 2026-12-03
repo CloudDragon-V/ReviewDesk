@@ -4,7 +4,7 @@ import { displayDate, describeJobUsage } from '../utils.js'
 const props = defineProps({ jobs: { type: Array, default: () => [] }, busy: { type: Boolean, default: false }, working: Boolean, error: { type: String, default: '' }, embedded: Boolean })
 const emit = defineEmits(['refresh', 'open', 'track', 'cancel', 'recover'])
 const attention = computed(() => props.jobs.filter(job => ['failed', 'interrupted'].includes(job.status)).length)
-const kindNames = { git_import: 'Git 变更导入', import: '项目导入', manual: '说明书生成', review: '代码审查', rewrite: '搜索词改写' }
+const kindNames = { create_project: '新建项目', git_import: 'Git 变更导入', import: '项目导入', manual: '说明书生成', review: '代码审查', rewrite: '搜索词改写' }
 function jobTitle(job) {
   if (job.result?.added_paths?.length) return '添加项目文件'
   if (job.result?.removed_paths?.length) return '删除项目文件'

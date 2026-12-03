@@ -97,6 +97,23 @@ class JsonApiClient:
         return result, usage
 
 
+def completion_payload(instructions: str, messages: list[dict], model: str, max_tokens: int, *,
+                       reasoning: bool = False, json_output: bool = False, stream: bool = False) -> dict:
+    """Build a chat-completions request with the same model settings in both transports."""
+    if model not in MODELS:
+        raise ApiError("model", "请选择已核验价格的 DeepSeek 模型。")
+    payload = {"model": model, "messages": [{"role": "system", "content": instructions}, *messages],
+               "thinking": {"type": "enabled" if reasoning else "disabled"},
+               "max_tokens": max_tokens, "stream": stream}
+    if stream:
+        payload["stream_options"] = {"include_usage": True}
+    if json_output:
+        payload["response_format"] = {"type": "json_object"}
+    if reasoning:
+        payload["reasoning_effort"] = "high"
+    return payload
+
+
 class DeepSeekClient(JsonApiClient):
     """TLS requests only to the official host; no automatic paid retries."""
 
@@ -156,17 +173,9 @@ class DeepSeekClient(JsonApiClient):
 
     def _answer(self, instructions: str, messages: list[dict], model: str, max_tokens: int, *,
                 reasoning: bool = False, json_output: bool = False) -> tuple[str, Usage]:
-        if model not in MODELS:
-            raise ApiError("model", "请选择已核验价格的 DeepSeek 模型。")
         started = datetime.now(timezone.utc)
-        request = {
-            "model": model, "messages": [{"role": "system", "content": instructions}, *messages],
-            "thinking": {"type": "enabled" if reasoning else "disabled"},
-            "max_tokens": max_tokens, "stream": False}
-        if json_output:
-            request["response_format"] = {"type": "json_object"}
-        if reasoning:
-            request["reasoning_effort"] = "high"
+        request = completion_payload(instructions, messages, model, max_tokens,
+                                     reasoning=reasoning, json_output=json_output)
         data = self._request("/chat/completions", request)
         usage = parse_usage(data.get("usage"), model, started)
         try:

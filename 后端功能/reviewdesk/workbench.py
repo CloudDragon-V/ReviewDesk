@@ -20,8 +20,8 @@ from .review_workflow import ReviewWorkflow
 from .production_workflow import ProductionWorkflow
 from .editor_workflow import EditorWorkflow
 
-APP_VERSION = "0.5.12"
-BUILD_ID = "20261123.2"
+APP_VERSION = "0.6.3"
+BUILD_ID = "20261203.7"
 
 
 def validated_sources(files: list[dict], language: str = "python") -> list[SourceFile]:
@@ -48,6 +48,20 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
         self.openai_session_key = ""
         self.previews: dict[str, dict] = {}
         self.futures = {}
+        self._execution = None
+
+    def execution(self):
+        """Create the explicit project runner only when its UI is used."""
+        with self.lock:
+            if self.closed:
+                raise ValueError('工作台正在关闭，不能再编译或运行。')
+            if self._execution is None:
+                from .execution_workflow import ExecutionManager
+                self._execution = ExecutionManager(self)
+            return self._execution
+
+    def execution_active(self) -> bool:
+        return bool(self._execution and self._execution.has_active())
 
     @staticmethod
     def _credential(provider: str) -> CredentialStore:
@@ -228,6 +242,18 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
             self.store.update_job(identifier, 'succeeded', 100, '报告已恢复保存，未重新调用模型。', result)
             return self.store.get_job(identifier)
 
+    def create_empty_project(self, name: str = "未命名 Python 项目") -> str:
+        """Create a distinct zero-file project through the normal snapshot transaction."""
+        if (not isinstance(name, str) or not name.strip() or len(name) > 150
+                or any(ord(character) < 32 for character in name)):
+            raise ValueError("项目名称须为 1 至 150 个字符，不能为空或包含控制字符。")
+
+        def create(job: str) -> dict:
+            result = self._index(job, name, [], "python", new_project=True)
+            return {**result, "empty_project": True}
+
+        return self.submit("create_project", create)
+
     def import_files(self, name: str, files: list[dict], language: str = "python", *,
                      project_id: str | None = None, root_prefix: str | None = None,
                      new_project: bool = False) -> str:
@@ -297,6 +323,8 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
             return cached
         self.store.update_job(job, "running", 25, "解析函数、调用与变量变化")
         program = get_adapter(language).analyze(sources)
+        if new_project and not sources:
+            program["creation"] = {"kind": "empty_project", "source": "new_project"}
         program["review_engine_version"] = REVIEW_ENGINE_VERSION
         analysis = analyze_sources(sources) if language == "python" else None
         program["findings"] = [asdict(item) for item in analysis.findings] if analysis else []
@@ -304,6 +332,9 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
         if analysis:
             program["limitations"].extend(analysis.limitations)
         program["limitations"] = list(dict.fromkeys(program["limitations"]))
+        if language == "python":
+            from .intent_precompile import annotate_program
+            annotate_program(program, sources)
         self.store.update_job(job, "running", 75, "保存版本快照与可检索代码单元")
         result = self.knowledge.save_revision(name, sources, program, project_id=project_id,
                                               source_path=source_path, new_project=new_project, latest_only=True)
@@ -475,4 +506,7 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
         """Finish already submitted work before releasing the local worker."""
         with self.lock:
             self.closed = True
+            execution = self._execution
+        if execution is not None:
+            execution.close()
         self.executor.shutdown(wait=True)

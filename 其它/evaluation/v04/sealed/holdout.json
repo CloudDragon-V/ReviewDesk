@@ -1,0 +1,357 @@
+[
+  {
+    "id": "H01",
+    "project": "colorama",
+    "question": "调用 init 时关闭 wrap 又要求 autoreset，什么时候会报错？",
+    "key": "wrap=False且另外三个选项任一为真就抛 ValueError。",
+    "required": [
+      {
+        "path": "colorama/initialise.py",
+        "start_line": 39,
+        "end_line": 40
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "project": "colorama",
+    "question": "没有转换或剥除要求时，wrap_stream 为什么有时直接返回原流？",
+    "key": "仅当 should_wrap 为真才替换；它取 convert、strip、autoreset 的或值。",
+    "required": [
+      {
+        "path": "colorama/initialise.py",
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 129,
+        "end_line": 129
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "project": "colorama",
+    "question": "控制台修复 just_fix_windows_console 会在哪些情况下直接跳过？",
+    "key": "非Windows、已经修复、已被init包装时返回。",
+    "required": [
+      {
+        "path": "colorama/initialise.py",
+        "start_line": 75,
+        "end_line": 81
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "project": "colorama",
+    "question": "自动复位的 write 如何决定在文本后写出重置序列还是调用 Win32？",
+    "key": "write 依据 autoreset 调 reset_all，convert 时调用Win32，未strip且流开放才写重置序列。",
+    "required": [
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 185,
+        "end_line": 189
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "project": "colorama",
+    "question": "不传参数的清屏码经过解析后会把哪种 mode 交给终端？",
+    "key": "clear_screen 默认2并生成2J，call_win32 把参数传给 erase_screen。",
+    "required": [
+      {
+        "path": "colorama/ansi.py",
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 247,
+        "end_line": 248
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "project": "colorama",
+    "question": "Cursor.POS 的 x、y 以何种顺序编码并交给控制台定位？",
+    "key": "先y再x以H结尾，H分支将参数传给 set_cursor_position。",
+    "required": [
+      {
+        "path": "colorama/ansi.py",
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 251,
+        "end_line": 252
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "project": "colorama",
+    "question": "从字符串设置窗口标题，哪段代码生成 OSC，哪段转成终端调用？",
+    "key": "set_title 生成带2;和BEL的序列；convert_osc 接受2并调用 winterm.set_title。",
+    "required": [
+      {
+        "path": "colorama/ansi.py",
+        "start_line": 15,
+        "end_line": 16
+      },
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 270,
+        "end_line": 272
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "project": "colorama",
+    "question": "处理相对光标移动的 D 指令时，如何得到新的控制台位置？",
+    "key": "D 映射为负x零y，cursor_adjust 在现有行列上偏移后调用Win32。",
+    "required": [
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 253,
+        "end_line": 257
+      },
+      {
+        "path": "colorama/winterm.py",
+        "start_line": 113,
+        "end_line": 115
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "project": "colorama",
+    "question": "在 PyCharm 托管运行时，isatty 会把所有写入目标当成交互终端吗？",
+    "key": "仅对标准输出或标准错误的原始流特殊返回真，其他流继续检查。",
+    "required": [
+      {
+        "path": "colorama/ansitowin32.py",
+        "start_line": 49,
+        "end_line": 59
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "project": "colorama",
+    "question": "临时颜色上下文中的代码抛异常，退出时会怎样恢复输出流？",
+    "key": "上下文的 finally 调 deinit；存在原stdout/stderr时分别还原。",
+    "required": [
+      {
+        "path": "colorama/initialise.py",
+        "start_line": 97,
+        "end_line": 101
+      },
+      {
+        "path": "colorama/initialise.py",
+        "start_line": 65,
+        "end_line": 69
+      }
+    ]
+  },
+  {
+    "id": "H11",
+    "project": "iniconfig",
+    "question": "直接用 IniConfig 构造和调用 parse 时，默认会怎样处理值后面的分号备注？",
+    "key": "构造入口传False，parse默认True；解析值时打开该选项就按注释符裁切。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 146,
+        "end_line": 148
+      }
+    ]
+  },
+  {
+    "id": "H12",
+    "project": "iniconfig",
+    "question": "为何向 IniConfig.parse 直接传入 data 时不必先在硬盘建好文件？",
+    "key": "data 非None跳过读取；parse构造时给入已解析映射，构造函数不会重新读。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 166,
+        "end_line": 170
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 106,
+        "end_line": 110
+      }
+    ]
+  },
+  {
+    "id": "H13",
+    "project": "iniconfig",
+    "question": "重复配置键的错误行号在显示时与内部编号有何区别？",
+    "key": "遇同节重复键抛 ParseError，行由 enumerate 零基编号，输出时加一。",
+    "required": [
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "path": "iniconfig/exceptions.py",
+        "start_line": 15,
+        "end_line": 16
+      }
+    ]
+  },
+  {
+    "id": "H14",
+    "project": "iniconfig",
+    "question": "调用 section.lineof 查某键行数，找不到时返回什么？",
+    "key": "委托 config.lineof；取不到返回None，否则编号+1。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 180,
+        "end_line": 182
+      }
+    ]
+  },
+  {
+    "id": "H15",
+    "project": "iniconfig",
+    "question": "同一节里的 items 会以字母表顺序返回吗？依据是什么？",
+    "key": "items 遍历包装器，按键在文件中的行序排序。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 79,
+        "end_line": 82
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 84,
+        "end_line": 86
+      }
+    ]
+  },
+  {
+    "id": "H16",
+    "project": "iniconfig",
+    "question": "键的上一行值为空时，再追加一行缩进文本会多出开头换行吗？",
+    "key": "续行取上一项，空旧值直接替换为本行，非空才用换行拼接。",
+    "required": [
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 87,
+        "end_line": 90
+      },
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 94,
+        "end_line": 98
+      }
+    ]
+  },
+  {
+    "id": "H17",
+    "project": "iniconfig",
+    "question": "解析分区名称时，带空格的方括号内容是否总被裁去空格？",
+    "key": "parse 默认不裁；仅开启 strip_section_whitespace 才strip。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 121,
+        "end_line": 126
+      }
+    ]
+  },
+  {
+    "id": "H18",
+    "project": "iniconfig",
+    "question": "首个分区标题前写键值，会以什么错误退出？",
+    "key": "尚未设置section的ParsedLine传入聚合时抛 no section header defined。",
+    "required": [
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 72,
+        "end_line": 79
+      },
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 47,
+        "end_line": 49
+      }
+    ]
+  },
+  {
+    "id": "H19",
+    "project": "iniconfig",
+    "question": "SectionWrapper.get 遇到缺失键，是否对传入的 default 执行 convert？",
+    "key": "转交 convert 和 default；KeyError直接 return default，成功才转换。",
+    "required": [
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "path": "iniconfig/__init__.py",
+        "start_line": 229,
+        "end_line": 235
+      }
+    ]
+  },
+  {
+    "id": "H20",
+    "project": "iniconfig",
+    "question": "把 key:value=rest 写在同一行时，解析器以哪个分隔符定位值？",
+    "key": "若首次按=切分得到的键中已有冒号，改按第一个冒号切。",
+    "required": [
+      {
+        "path": "iniconfig/_parse.py",
+        "start_line": 130,
+        "end_line": 136
+      }
+    ]
+  }
+]

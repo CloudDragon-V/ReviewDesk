@@ -1,4 +1,4 @@
-"""Archive v0.5.12 with explicit source allowlists and no local databases or secrets."""
+"""Archive v0.6 with the established Reading artifacts and explicit source allowlists."""
 
 import argparse
 import hashlib
@@ -10,26 +10,36 @@ import re
 import sys
 import zipfile
 
+from release_metadata import metadata
+
 ROOT = Path(__file__).resolve().parents[2]
 OTHER = ROOT / "其它"
 RELEASE = OTHER / "安装包"
-RUNTIME = OTHER / "运行文件" / "v0512"
-PREFIX = "ReviewDeskReading-0.5.12"
+RELEASE_INFO = metadata()
+VERSION, TAG = RELEASE_INFO["version"], RELEASE_INFO["tag"]
+RUNTIME = OTHER / "运行文件" / RELEASE_INFO["directory"]
+PREFIX = RELEASE_INFO["prefix"]
+BUNDLE_ITEMS = {"ReviewDeskReading.exe", "_internal", "需求规则目录", "LICENSE", "README.md", "WORKBENCH_THIRD_PARTY_NOTICES.md"}
+FISHING_ART_SOURCE = "前端功能/web/src/assets/fishing"
+FISHING_ART_NAMES = ("pond-dawn.png", "held-rod.png", "catch-atlas.png", "relic-atlas.png")
+FISHING_AUDIO_NAMES = ("creek-reverie.wav",)
+FISHING_MEDIA_NAMES = (*FISHING_ART_NAMES, *FISHING_AUDIO_NAMES)
 EXCLUDED_DIRECTORIES = {
     "node_modules", ".venv", ".tools", ".idea", ".git", "__pycache__", ".pytest_cache", ".mypy_cache",
     ".vite-temp", ".cache", "安装包", "运行文件", "构建缓存", "manuals", "userdata",
 }
 EXCLUDED_NAMES = {".env", "key.json", "keys.json", "credentials.json", "secrets.json", "settings.json",
                   "workbench-instance.json", "workbench.lock"}
+CERTIFI_CA_PATH = "ReviewDeskReading/_internal/certifi/cacert.pem"
 SOURCE_METADATA = ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "WORKBENCH_THIRD_PARTY_NOTICES.md",
                    "pyproject.toml", "requirements.txt", "requirements-build.txt", ".gitignore",
                    "requirements-v02-lock.txt", "requirements-v03-lock.txt", "requirements-v04-lock.txt", "requirements-v041-lock.txt", "requirements-v05-lock.txt", "requirements-v051-lock.txt", "requirements-v052-lock.txt", "requirements-v053-lock.txt", "requirements-v054-lock.txt", "requirements-v055-lock.txt", "requirements-v056-lock.txt", "requirements-v057-lock.txt",
                    "requirements-v058-lock.txt", "requirements-v059-lock.txt", "requirements-v0510-lock.txt", "requirements-v0511-lock.txt",
-                   "requirements-v0512-lock.txt", "requirements-classic.txt", "requirements-dev.txt",
-                   "IMPLEMENTATION_CONTRACT.md", "目录说明.md")
+                   "requirements-v0512-lock.txt", "requirements-v0513-lock.txt", "requirements-v06-lock.txt", "requirements-classic.txt", "requirements-dev.txt",
+                   "AGENTS.md", "IMPLEMENTATION_CONTRACT.md", "目录说明.md", RELEASE_INFO["lock_file"])
 SOURCE_FOLDERS = {
     "前端功能": {".py", ".pyi", ".md", ".txt", ".json", ".vue", ".js", ".mjs", ".cjs", ".css",
-                 ".html", ".qss", ".svg", ".png", ".ico", ".cmd", ".bat"},
+                 ".html", ".qss", ".svg", ".png", ".webp", ".jpg", ".jpeg", ".wav", ".ico", ".cmd", ".bat"},
     "后端功能": {".py", ".pyi", ".md", ".txt", ".json"},
     "其它/scripts": {".py", ".ps1", ".cmd", ".bat", ".md"},
     "其它/tests": {".py", ".json", ".txt", ".md"},
@@ -37,17 +47,23 @@ SOURCE_FOLDERS = {
     "其它/licenses-workbench": None,
     "其它/需求规则目录": {".md", ".txt", ".json"},
     "其它/示例说明书": {".md", ".txt"},
-    "其它/evaluation": {".py", ".json", ".md", ".txt"},
 }
+
+
+def plain_path(path: Path, root: Path) -> bool:
+    """Reject links and Windows junctions on every path component inside the source root."""
+    return all(not candidate.is_symlink() and not candidate.is_junction()
+               for candidate in (path, *path.parents) if candidate.is_relative_to(root))
 
 
 def allowed(path: Path, root: Path, suffixes: set[str] | None = None) -> bool:
     """Only package in-workspace plain files, never environments or user state."""
     relative = path.relative_to(root)
-    return (path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root)
+    return (path.is_file() and plain_path(path, root) and path.resolve().is_relative_to(root)
             and not EXCLUDED_DIRECTORIES.intersection(relative.parts)
             and path.name.casefold() not in EXCLUDED_NAMES and not path.name.casefold().startswith(".env.")
-            and path.suffix.casefold() not in {".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".log", ".pyc", ".key", ".pem", ".spec"}
+            and path.suffix.casefold() not in {".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".log", ".pyc", ".key", ".spec"}
+            and (path.suffix.casefold() != ".pem" or relative.as_posix() in {CERTIFI_CA_PATH, CERTIFI_CA_PATH.removeprefix('ReviewDeskReading/')})
             and (suffixes is None or path.suffix.casefold() in suffixes))
 
 
@@ -55,13 +71,16 @@ def source_paths(root: Path = ROOT) -> list[Path]:
     """Walk a narrow allowlist, pruning node_modules before recursion."""
     root = root.resolve()
     candidates = {root / "其它" / name for name in SOURCE_METADATA}
+    candidates.update(path for path in (root / "其它").glob("requirements-v*-lock.txt")
+                      if re.fullmatch(r"requirements-v\d+(?:\.\d+)*-lock\.txt", path.name))
     candidates.update((root / "README.md", root / ".gitignore"))
     for folder, suffixes in SOURCE_FOLDERS.items():
+        if not plain_path(root / folder, root):
+            continue
         for directory, children, filenames in os.walk(root / folder, followlinks=False):
             children[:] = [name for name in children if name not in EXCLUDED_DIRECTORIES
-                           and not (Path(directory) / name).is_symlink()]
-            if Path(directory) == root / "其它/evaluation":
-                children[:] = [name for name in children if name not in {"v04", "online_evidence"}]
+                           and not (Path(directory) / name).is_symlink()
+                           and not (Path(directory) / name).is_junction()]
             for filename in filenames:
                 path = Path(directory) / filename
                 if allowed(path, root, suffixes):
@@ -72,6 +91,13 @@ def source_paths(root: Path = ROOT) -> list[Path]:
                       "PROTOCOL.json", "COMMITMENT.json", "development.json",
                       "sealed/holdout.json", "sealed/human_cases.json", "trial_template.html"))
     candidates.update(evaluation.glob("*.py"))
+    # Only these frozen experiment inputs/results belong to the source release.
+    # Never recursively traverse evaluation: new paid-run ledgers and local UI data are private evidence.
+    evaluation_v05 = root / "其它/evaluation/v05"
+    candidates.update(evaluation_v05 / name for name in (
+        "README.md", "cases.json", "freeze_manifest.json", "results.json", "results.txt",
+        "human_candidate_packet.json", "human_candidate_template.json", "human_review_mapping.json",
+        "human_review_packet.json", "human_review_protocol.txt", "human_review_template.json"))
     evidence = root / "其它/verification"
     candidates.update(evidence / name for name in ("0.4验收与实验说明.md", "v04-final-test-summary.txt",
                       "v4-ui/v4-results.json", "v04-bundle-inspection.json", "v04-installer-verification.json",
@@ -130,15 +156,45 @@ def source_paths(root: Path = ROOT) -> list[Path]:
         "v0512-release-python-tests.txt", "v0512-release-frontend-tests.txt",
         "v0512-bundle-inspection.json", "v0512-installer-verification.json",
         "v0512-code-chat.jpg", "v0512-chat-browser.json"))
+    candidates.update(evidence / name for name in (
+        "v0513-release-python-tests.txt", "v0513-release-frontend-tests.txt",
+        "v0513-bundle-inspection.json", "v0513-installer-verification.json",
+        "v0513-chat-browser.json", "v0513-stream-chat.jpg"))
+    candidates.update(evidence / name for name in (
+        "v06-release-python-tests.txt", "v06-release-frontend-tests.txt", "v06-bundle-inspection.json",
+        "v06-runtime-verification.json", "v06-installer-verification.json", "v06-ui-validation.json"))
+    candidates.update(evidence / f"{TAG}-{name}" for name in (
+        "release-python-tests.txt", "release-frontend-tests.txt", "bundle-inspection.json",
+        "runtime-verification.json", "installer-verification.json", "ui-validation.json", "build-inputs.json"))
     return sorted(path for path in candidates if allowed(path, root) and path.stat().st_size <= 12 * 1024 * 1024)
 
 
-def write_archive(target: Path, paths: list[Path], base: Path) -> int:
+def write_archive(target: Path, paths: list[Path], base: Path, prefix: str = "") -> int:
     """Write selected files without following filesystem links."""
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for path in paths:
-            archive.write(path, path.relative_to(base).as_posix())
+            archive.write(path, prefix + path.relative_to(base).as_posix())
     return len(paths)
+
+
+def portable_paths(bundle: Path = RUNTIME) -> list[Path]:
+    """Package only the current flat payload; never include the preserved nested old version."""
+    bundle = bundle.resolve()
+    paths = []
+    for name in sorted(BUNDLE_ITEMS):
+        target = bundle / name
+        if target.is_symlink() or target.is_junction():
+            raise RuntimeError("Portable payload contains a filesystem link.")
+        if not target.exists():
+            raise RuntimeError(f"Required portable payload is missing: {name}")
+        for path in ([target] if target.is_file() else target.rglob("*")):
+            if path.is_symlink() or path.is_junction():
+                raise RuntimeError("Portable payload contains a filesystem link.")
+            if path.is_file():
+                if not allowed(path, bundle):
+                    raise RuntimeError(f"Portable payload contains forbidden state: {path.name}")
+                paths.append(path)
+    return sorted(paths)
 
 
 def credential_bytes() -> tuple[bytes, ...]:
@@ -217,19 +273,20 @@ def main() -> None:
     parser.add_argument("--source", action="store_true", help="Also create source archive after documentation/evaluation freeze.")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--check-secrets", action="store_true", help="Only scan source/bundle and embedded modules; create no archives.")
+    parser.add_argument("--bundle", type=Path, default=RUNTIME, help="Use a staged flat payload before publishing.")
     arguments = parser.parse_args()
     source = source_paths()
     if arguments.dry_run:
         print(json.dumps({"source_count": len(source), "files": [path.relative_to(ROOT).as_posix() for path in source]},
                          ensure_ascii=False, indent=2))
         return
-    bundle = RUNTIME / "ReviewDeskReading"
+    bundle = arguments.bundle.resolve()
     if not (bundle / "ReviewDeskReading.exe").is_file():
         raise SystemExit("Build ReviewDeskReading.exe before creating a portable archive.")
     RELEASE.mkdir(parents=True, exist_ok=True)
-    portable = sorted(path for path in bundle.rglob("*") if allowed(path, RUNTIME))
+    portable = portable_paths(bundle)
     scan = preflight_credential_scan(source, portable, bundle / "ReviewDeskReading.exe")
-    (OTHER / "verification" / "v0512-prearchive-secret-scan.json").write_text(
+    (OTHER / "verification" / f"{TAG}-prearchive-secret-scan.json").write_text(
         json.dumps(scan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if arguments.check_secrets:
         print(json.dumps(scan, ensure_ascii=False, indent=2))
@@ -237,7 +294,9 @@ def main() -> None:
     previous = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in RELEASE.glob("*") if path.is_file() and path.suffix in {".exe", ".zip"}
                 and not path.name.startswith(PREFIX)}
-    portable_count = write_archive(RELEASE / f"{PREFIX}-Portable-win-x64.zip", portable, RUNTIME)
+    if any((RELEASE / f"{PREFIX}-{suffix}").exists() for suffix in ("Portable-win-x64.zip", "Source.zip", "SHA256SUMS.txt")):
+        raise RuntimeError("This version already has release archives. Increment the version; prior artifacts are retained.")
+    portable_count = write_archive(RELEASE / f"{PREFIX}-Portable-win-x64.zip", portable, bundle, "ReviewDeskReading/")
     source_count = write_archive(RELEASE / f"{PREFIX}-Source.zip", source, ROOT) if arguments.source else None
     rows = [hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name
             for path in sorted(RELEASE.glob(PREFIX + "*")) if path.suffix in {".exe", ".zip"}]

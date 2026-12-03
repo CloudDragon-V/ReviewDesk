@@ -1,4 +1,4 @@
-# ReviewDesk 0.5.12 Vue 编辑、审查与阅读工作台
+# ReviewDesk 0.6 Vue 编辑、运行与审查工作台
 
 这个目录只负责界面。代码分析、SQLite 数据库、检索、说明书和 DeepSeek / OpenAI 请求位于 `../../后端功能/reviewdesk/`。浏览器通过本机接口提交模型请求和用户填写的密钥，已保存的密钥不会从后台回传。
 
@@ -20,8 +20,10 @@ npm test
 ## 修改入口
 
 - `src/App.vue`：项目导入、任务轮询、视图切换、API 设置、版本对比和模型请求预览。
+- `src/components/GenerationPanel.vue`：需求块扫描、模型与费用预览、补丁检查及应用。
+- `src/components/RunPanel.vue`：草稿编译、解释器与参数、运行输出轮询、超时和停止。
 - `src/components/WorkspaceExplorer.vue`：左侧文件目录树、文件搜索与问题导航，联动中央源码和审查解释。
-- `src/components/CodeChatPanel.vue` 展示当前编辑文件、输入框和多轮对话。
+- `src/components/CodeChatPanel.vue` 管理编辑文件的对话、停止和重新生成。流式响应由 `src/chat-stream.js` 读取，`src/components/ChatMarkdown.vue` 渲染回复和代码块。
 - `src/components/WorkbenchIcon.vue`：导航与工具栏的 SVG 线条图标，无外部图标依赖。
 - `src/components/ReviewPanel.vue`：本地/AI 审查入口、严重度/文件/状态筛选、人工标记、源码定位及 Markdown/JSON 导出。
 - `src/components/ReviewJournal.vue` 展示当前项目的日期分组、可展开记录、虚拟员工步骤和原报告入口。

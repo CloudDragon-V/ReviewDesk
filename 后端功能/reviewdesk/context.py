@@ -17,7 +17,7 @@ from .models import Analysis, Context, SourceFile
 _KEY = r"[\w-]*(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|secret|password|passwd|private[_-]?key)[\w-]*"
 _ASSIGNMENT = re.compile(
     rf"(?<![\w-])(?P<prefix>(?:[\"']?{_KEY}[\"']?)\s*[:=]\s*(?:[rubf]{{0,2}})?)"
-    r"(?P<quote>\"\"\"|'''|\"|')(?P<value>(?:\\.|(?!\2).)*?)(?P=quote)",
+    r"(?P<quote>(?>\"\"\"|'''|\"|'))(?P<value>(?:\\.|(?!\2).)*?)(?P=quote)",
     re.IGNORECASE | re.DOTALL,
 )
 _KNOWN_SECRET = re.compile(
@@ -57,6 +57,72 @@ def redact_secrets(text: str) -> str:
     text = _KNOWN_SECRET.sub("<REDACTED>", text)
     text = _BEARER.sub(r"\1<REDACTED>", text)
     return _URL_CREDENTIAL.sub(r"\1<REDACTED>@", text)
+
+
+_STREAM_MARKERS = {
+    "secret", "password", "passwd", "sk-", "github_pat_", "akia", "-----begin ", "bearer",
+    "http://", "https://", *(f"gh{c}_" for c in "pousr"), *(f"xox{c}-" for c in "baprs"),
+    *(left + sep + right for left, right in (("api", "key"), ("private", "key"), ("access", "token"),
+                                              ("refresh", "token"), ("auth", "token"))
+      for sep in ("", "-", "_")),
+}
+_STREAM_MARKER = re.compile("|".join(map(re.escape, sorted(_STREAM_MARKERS))), re.IGNORECASE)
+_STREAM_PREFIXES = {word[:end] for word in _STREAM_MARKERS for end in range(1, len(word))}
+_LONGEST_PREFIX = max(map(len, _STREAM_PREFIXES))
+_OPEN_SECRET = re.compile(
+    rf"""(?<![\w-]){_KEY}["']?\s*(?:[:=]\s*[rubf]{{0,2}}(?:["'].*)?)?$"""
+    r"|\bbearer\s*$|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----", re.IGNORECASE | re.DOTALL)
+
+
+class ReplyRedactor:
+    """Release ordinary deltas immediately and hold potential credentials until identifiable."""
+
+    def __init__(self, key: str):
+        self.key = key
+        self.key_tail = ""
+        self.pending = ""
+        self.sensitive_line = False
+
+    def feed(self, text: str, *, final: bool = False) -> str:
+        # A configured key need not resemble any provider's usual key format.
+        parts = (self.key_tail + text).split(self.key)
+        tail = parts[-1]
+        cut = len(tail)
+        if not final:
+            for start in range(max(0, cut - len(self.key) + 1), cut):
+                if self.key.startswith(tail[start:]):
+                    cut = start
+                    break
+        self.key_tail = tail[cut:]
+        parts[-1] = tail[:cut]
+        incoming = "[REDACTED]".join(parts)
+        self.pending += incoming
+        if final:
+            result, self.pending = redact_secrets(self.pending), ""
+            return result
+        if self.sensitive_line and "\n" not in incoming:
+            return ""
+        output = []
+        while self.pending:
+            marker = _STREAM_MARKER.search(self.pending)
+            if not marker:
+                lower = self.pending[-_LONGEST_PREFIX:].lower()
+                held = next((n for n in range(len(lower), 0, -1) if lower[-n:] in _STREAM_PREFIXES), 0)
+                cut = len(self.pending) - held
+                output.append(self.pending[:cut])
+                self.pending = self.pending[cut:]
+                break
+            output.append(self.pending[:marker.start()])
+            self.pending = self.pending[marker.start():]
+            cut = self.pending.rfind("\n") + 1
+            line = self.pending[:cut]
+            # Quoted assignments, PEM blocks and Bearer prefixes can span lines.
+            self.sensitive_line = not cut or bool(_OPEN_SECRET.search(_ASSIGNMENT.sub(" ", _PEM.sub(" ", line))))
+            if self.sensitive_line:
+                break
+            output.append(redact_secrets(line))
+            self.pending = self.pending[cut:]
+        return "".join(output)
 
 
 def estimate_tokens(text: str) -> int:

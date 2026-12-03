@@ -13,7 +13,7 @@ WEB = ROOT / "前端功能" / "web"
 PYTHON_RUNTIME = (
     "fastapi", "starlette", "pydantic", "pydantic_core", "annotated-types",
     "annotated-doc", "typing_extensions", "typing-inspection", "anyio", "idna",
-    "uvicorn", "click", "h11", "ruff",
+    "uvicorn", "click", "h11", "ruff", "httpx", "httpcore", "certifi",
     "setuptools",
 )
 BUILD_TOOLS = ("PyInstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging",
@@ -70,7 +70,7 @@ def main() -> None:
     copy_license(python_license, DEST, "PYTHON-LICENSE.txt")
     copy_license(inno_license, DEST, "INNO-SETUP-LICENSE.txt")
     (DEST / "inventory.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    rows = ["# ReviewDesk Reading 0.5.12 — third-party notices", "",
+    rows = ["# ReviewDesk Reading 0.5.13 — third-party notices", "",
             "ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.",
             "Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.",
             "This application includes the Ruff executable and CodeMirror editor. It does not bundle PySide6 or Qt.", "",

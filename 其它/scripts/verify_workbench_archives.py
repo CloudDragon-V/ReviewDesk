@@ -1,7 +1,9 @@
 """Validate final ZIPs, scan credentials, then run the safely extracted portable app."""
 
+import argparse
 import base64
 import hashlib
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
 import marshal
@@ -9,6 +11,7 @@ import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+from threading import Thread
 import time
 import types
 from urllib.error import HTTPError
@@ -18,8 +21,13 @@ import uuid
 import zipfile
 from datetime import datetime, timezone
 
+import certifi
+from prepare_standalone_python import EXCLUDED_PARTS, PTH_TEXT, verify_runtime
+
 from archive_workbench import (
-    ROOT, OTHER, RELEASE, PREFIX, EXCLUDED_DIRECTORIES, EXCLUDED_NAMES,
+    CERTIFI_CA_PATH,
+    ROOT, OTHER, RELEASE, PREFIX, VERSION, TAG, RELEASE_INFO, EXCLUDED_DIRECTORIES, EXCLUDED_NAMES,
+    FISHING_ART_SOURCE, FISHING_ART_NAMES, FISHING_MEDIA_NAMES,
     credential_bytes, credential_hits, embedded_credential_scan,
 )
 
@@ -47,10 +55,13 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
             parts = set(path_parts.parts)
             if EXCLUDED_DIRECTORIES.intersection(parts) or path_parts.name.casefold() in EXCLUDED_NAMES:
                 raise RuntimeError("Archive contains a forbidden environment/user-data path.")
-            if path_parts.suffix.casefold() in FORBIDDEN_SUFFIXES or path_parts.name.casefold().startswith(".env."):
-                raise RuntimeError("Archive contains a database, log, key or generated spec file.")
             if entry.file_size > 64 * 1024 * 1024:
                 raise RuntimeError("Archive member exceeds verification limits.")
+            if kind == "portable" and name == CERTIFI_CA_PATH:
+                if archive.read(entry) != Path(certifi.where()).read_bytes():
+                    raise RuntimeError("Portable app contains an unexpected TLS certificate bundle.")
+            elif path_parts.suffix.casefold() in FORBIDDEN_SUFFIXES or path_parts.name.casefold().startswith(".env."):
+                raise RuntimeError("Archive contains a database, log, key or generated spec file.")
         if archive.testzip() is not None:
             raise RuntimeError("Archive CRC check failed.")
         secret_hits = sum(credential_hits(archive.read(entry), key) for entry in entries)
@@ -77,8 +88,12 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
                 "其它/需求规则目录/0.5.10审查日记.md", "其它/requirements-v0510-lock.txt",
                 "其它/需求规则目录/0.5.11面板与文件标签.md", "其它/requirements-v0511-lock.txt",
                 "其它/需求规则目录/0.5.12编辑器AI对话.md", "其它/requirements-v0512-lock.txt",
-                "后端功能/reviewdesk/editor_chat.py", "其它/tests/test_editor_chat.py",
+                "其它/需求规则目录/0.5.13流式代码对话.md", "其它/requirements-v0513-lock.txt",
+                "后端功能/reviewdesk/editor_chat.py", "后端功能/reviewdesk/chat_stream.py", "其它/tests/test_editor_chat.py",
+                "其它/tests/test_editor_chat_stream.py",
                 "前端功能/web/src/components/CodeChatPanel.vue", "前端功能/web/tests/code-chat.test.js",
+                "前端功能/web/src/components/ChatMarkdown.vue", "前端功能/web/src/chat-stream.js",
+                "前端功能/web/tests/chat-stream.test.js",
                 "后端功能/reviewdesk/review_journal.py", "其它/tests/test_review_journal.py",
                 "后端功能/reviewdesk/lab_evidence.py", "其它/tests/test_lab_evidence.py",
                 "前端功能/web/src/components/ReviewJournal.vue", "前端功能/web/tests/review-journal.test.js",
@@ -109,12 +124,30 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
                 "其它/evaluation/v04/bench.py", "其它/evaluation/v04/trials.py", "其它/evaluation/v04/test_v04.py",
                 "其它/evaluation/v04/trial_template.html", "其它/evaluation/v04/README.md", "后端功能/reviewdesk/query_rewrite.py",
                 "其它/evaluation/v04/COMMITMENT.json", "其它/evaluation/v04/PROTOCOL.json",
-                "其它/evaluation/v04/development.json",
+                "其它/evaluation/v04/development.json", "其它/evaluation/v04/sealed/holdout.json",
+                "其它/requirements-v06-lock.txt", f"其它/requirements-{TAG}-lock.txt", "其它/AGENTS.md",
+                "其它/scripts/release_metadata.py", "其它/需求规则目录/0.6.1第一人称鱼塘与版本留存.md",
+                "其它/需求规则目录/0.6.2代码工作区与调用图.md", "其它/tests/test_empty_project.py",
+                "其它/需求规则目录/0.6.3鱼塘贴图与视觉说明.md",
+                "前端功能/web/src/components/NewProjectDialog.vue",
+                "前端功能/web/tests/empty-project-workspace.test.js",
+                "前端功能/web/src/call-graph.js", "前端功能/web/src/components/CallGraph.vue",
+                "前端功能/web/src/components/call-graph.css", "前端功能/web/tests/call-graph.test.js",
+                "后端功能/reviewdesk/intent_precompile.py", "后端功能/reviewdesk/generation_workflow.py",
+                "后端功能/reviewdesk/execution_workflow.py", "后端功能/reviewdesk/runtime_process.py",
+                "其它/tests/test_generation_v1.py", "其它/tests/test_execution_v1.py",
+                "其它/tests/test_openai_json_errors.py",
+                "前端功能/web/src/components/GenerationPanel.vue", "前端功能/web/src/components/RunPanel.vue",
+                "其它/scripts/prepare_standalone_python.py", "其它/scripts/publish_workbench_bundle.py",
+                "其它/scripts/compose_fishing_music.py",
+                "其它/scripts/verify_generation_live.py", "其它/scripts/verify_generation_live_workflow.py",
+                "其它/需求规则目录/需求块生成与最小记事本.md", "其它/需求规则目录/0.6编译运行与版本交付.md",
+                "其它/需求规则目录/0.6生成修复与交付检查.md",
             }
-            # Internal research checkouts also package their frozen answer key.
-            holdout = "其它/evaluation/v04/sealed/holdout.json"
-            if (ROOT / holdout).is_file():
-                required.add(holdout)
+            required.update(f"{FISHING_ART_SOURCE}/{name}" for name in (
+                *FISHING_MEDIA_NAMES, "generation.json", "creek-reverie.json"))
+            if any(name.startswith("其它/evaluation/") and not name.startswith(("其它/evaluation/v04/", "其它/evaluation/v05/")) for name in names):
+                raise RuntimeError("Source archive contains non-allowlisted execution evidence.")
             with zipfile.ZipFile(io.BytesIO(archive.read("其它/evaluation/v04/sources.zip"))) as samples:
                 if samples.testzip() or not {"colorama/LICENSE.txt", "iniconfig/LICENSE.txt"}.issubset(samples.namelist()):
                     raise RuntimeError("Frozen experiment sample licenses are missing or corrupted.")
@@ -126,10 +159,23 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
                 raise RuntimeError("Source archive is missing the example manual.")
             asset_prefix = "前端功能/web/dist/assets/"
         else:
-            required = {"ReviewDeskReading/ReviewDeskReading.exe", "ReviewDeskReading/README.md",
+            required = {CERTIFI_CA_PATH, "ReviewDeskReading/ReviewDeskReading.exe", "ReviewDeskReading/README.md",
                         "ReviewDeskReading/_internal/python314.dll", "ReviewDeskReading/_internal/web/index.html",
                         "ReviewDeskReading/_internal/licenses/inventory.json",
                         "ReviewDeskReading/_internal/tools/ruff.exe"}
+            runtime_prefix = "ReviewDeskReading/_internal/python-runtime/"
+            required.update(runtime_prefix + name for name in (
+                "python.exe", "python314.dll", "python314.zip", "python314._pth", "runtime-manifest.json"))
+            required.update("ReviewDeskReading/需求规则目录/" + name for name in (
+                "需求块生成与最小记事本.md", "0.6编译运行与版本交付.md", "0.6生成修复与交付检查.md",
+                "0.6.3鱼塘贴图与视觉说明.md"))
+            if archive.read(runtime_prefix + "python314._pth").decode("utf-8") != PTH_TEXT:
+                raise RuntimeError("Portable Python runtime is not isolated.")
+            with zipfile.ZipFile(io.BytesIO(archive.read(runtime_prefix + "python314.zip"))) as stdlib:
+                if stdlib.testzip() is not None or any(EXCLUDED_PARTS.intersection(PurePosixPath(name).parts) for name in stdlib.namelist()):
+                    raise RuntimeError("Portable standard library contains excluded packages or corrupted data.")
+                if any(credential_hits(stdlib.read(item), key) for item in stdlib.infolist()):
+                    raise RuntimeError("Portable standard library contains a credential.")
             asset_prefix = "ReviewDeskReading/_internal/web/assets/"
         if not required.issubset(names):
             raise RuntimeError("Archive is missing a required application/source component.")
@@ -158,6 +204,9 @@ def verify_checksums() -> int:
         if manifest.name.endswith("-SHA256SUMS.txt"):
             prefix = manifest.name.removesuffix("-SHA256SUMS.txt")
             expected = {p.name for p in RELEASE.glob(f"{prefix}-*") if p.suffix in {".exe", ".zip"}}
+            # Preserve and validate earlier preview-format artifacts without renaming them.
+            if (RELEASE / f"{prefix}.zip").is_file():
+                expected.add(f"{prefix}.zip")
             if seen != expected:
                 raise RuntimeError(f"Incomplete release manifest: {manifest.name}")
         verified_names.update(seen)
@@ -191,8 +240,20 @@ def compare_packaged_sources(executable: Path, source_archive: Path) -> dict:
             path = executable.parent / "_internal" / "web" / name.removeprefix("前端功能/web/dist/")
             if not path.is_file() or path.read_bytes() != source.read(name):
                 raise RuntimeError("Portable Vue resources differ from the source archive.")
+        dist_hashes = {hashlib.sha256(source.read(name)).hexdigest() for name in assets
+                       if Path(name).suffix.lower() in {".png", ".wav"}}
+        if not all(hashlib.sha256(source.read(f"{FISHING_ART_SOURCE}/{name}")).hexdigest() in dist_hashes
+                   for name in FISHING_MEDIA_NAMES):
+            raise RuntimeError("Fishing image or audio assets are missing or modified in the portable frontend.")
+        audio = source.read(f"{FISHING_ART_SOURCE}/creek-reverie.wav")
+        audio_metadata = json.loads(source.read(f"{FISHING_ART_SOURCE}/creek-reverie.json"))
+        if audio_metadata.get("sha256") != hashlib.sha256(audio).hexdigest() or audio_metadata.get("bytes") != len(audio):
+            raise RuntimeError("Fishing audio metadata does not match the delivered WAV.")
     return {"python_modules_verified": len(modules) + 1, "python_bytecode_matches_source": True,
-            "frontend_dist_files_verified": len(assets), "frontend_dist_matches_source_archive": True}
+            "frontend_dist_files_verified": len(assets), "frontend_dist_matches_source_archive": True,
+            "generated_fishing_pngs_verified": len(FISHING_ART_NAMES), "generated_fishing_pngs_unchanged": True,
+            "fishing_media_files_verified": len(FISHING_MEDIA_NAMES), "fishing_media_unchanged": True,
+            "fishing_audio_metadata_matches": True}
 
 
 def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict:
@@ -213,11 +274,14 @@ def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict
         else:
             raise RuntimeError("Packaged preview service failed to start.")
 
-        def api(path, payload=None):
+        def open_api(path, payload=None):
             body = json.dumps(payload).encode() if payload is not None else None
             req = urllib.request.Request(base + path, data=body,
                 headers={"X-ReviewDesk-Token": bootstrap["token"], "Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=10) as response:
+            return urllib.request.urlopen(req, timeout=10)
+
+        def api(path, payload=None):
+            with open_api(path, payload) as response:
                 return json.load(response)
 
         def finish(submission):
@@ -281,6 +345,19 @@ def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict
                 checks[f"offline_chat_endpoint_{provider}"] = error.code == 422 and "history.0.role" in detail
             else:
                 raise RuntimeError("The packaged chat endpoint accepted an invalid history role.")
+            api("settings/key", {"provider": provider, "key": "offline-stream-fixture", "remember": False})
+            question = {"model": model, "path": "draft.py", "content": "value = 2", "question": "value 等于几？"}
+            try:
+                api("chat/stream", dict(question, max_cost_cny="0.000001"))
+            except HTTPError as error:
+                checks[f"stream_budget_{provider}"] = error.code == 400 and "超过上限" in json.load(error)["detail"]
+            else:
+                raise RuntimeError("The packaged stream endpoint accepted an over-budget request.")
+            with open_api("chat/stream", dict(question, max_cost_cny="100")) as stream:
+                events = [json.loads(line) for line in stream if line.strip()]
+                checks[f"stream_offline_failure_{provider}"] = (
+                    stream.headers.get_content_type() == "application/x-ndjson" and len(events) == 1
+                    and events[0]["type"] == "error" and bool(events[0].get("message")))
 
         opened = api("editor/open", {"revision_id": revision, "path": "other.py"})
         edited = "def unrelated(x):\n    return x ** 4\n"
@@ -412,6 +489,9 @@ def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict
 
 def main() -> None:
     """Run final validation only after installer, portable and source archives freeze."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lightweight", action="store_true", help="Skip unchanged legacy HTTP workflows; retain archive/source/runtime and frozen smoke checks.")
+    arguments = parser.parse_args()
     evidence = (OTHER / "verification").resolve()
     key = credential_bytes()
     portable = RELEASE / f"{PREFIX}-Portable-win-x64.zip"
@@ -420,7 +500,7 @@ def main() -> None:
               "verified_at": datetime.now(timezone.utc).isoformat(),
               "portable": inspect_zip(portable, "portable", key),
               "source": inspect_zip(source, "source", key), "checksum_entries_verified": verify_checksums()}
-    destination = (evidence / ("v0512-extracted-" + uuid.uuid4().hex[:10])).resolve()
+    destination = (evidence / (f"{TAG}-extracted-" + uuid.uuid4().hex[:10])).resolve()
     if not destination.is_relative_to(evidence) or destination.exists():
         raise RuntimeError("Unsafe or existing extraction directory.")
     destination.mkdir()
@@ -436,6 +516,7 @@ def main() -> None:
     if report["embedded"]["embedded_credential_hits"]:
         raise RuntimeError("内嵌模块凭据扫描未通过；不运行解压程序。")
     report["source_consistency"] = compare_packaged_sources(executable, source)
+    report["independent_python"] = verify_runtime(executable.parent / "_internal" / "python-runtime", evidence / f"{TAG}-extracted-runtime.json")
     env = dict(os.environ)
     # os.environ is case-insensitive on Windows; a copied dict is not.
     system_root = os.environ["SystemRoot"]
@@ -457,13 +538,40 @@ def main() -> None:
                                               "frontend_served", "review_saved", "ruff_verified", "quality_dimensions",
                                               "specification_snapshot", "external_evidence", "verification_record",
                                               "idempotent_submission", "review_journal"))
-            or result.get("api_called") or result.get("version") != "0.5.12"):
+            or result.get("api_called") or result.get("source_executed") or result.get("version") != VERSION
+            or result.get("build_id") != RELEASE_INFO["build_id"]):
         raise RuntimeError("Extracted portable smoke assertions failed.")
-    previews = verify_frozen_previews(executable, destination, env)
-    (evidence / "v0512-packaged-verification.json").write_text(json.dumps(previews, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    previews = {"skipped": True, "reason": "Unchanged legacy HTTP workflows; lightweight UI release verification."}
+    if not arguments.lightweight:
+        # Exercise the frozen HTTPX transport and its NDJSON error path entirely on this machine.
+        proxy_hosts = []
+
+        class OfflineProxy(BaseHTTPRequestHandler):
+            def do_CONNECT(self):
+                proxy_hosts.append(self.path)
+                self.send_error(503)
+
+            def log_message(self, *args):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), OfflineProxy) as proxy:
+            worker = Thread(target=proxy.serve_forever, daemon=True)
+            worker.start()
+            local_env = {k: v for k, v in env.items() if not k.upper().endswith("_PROXY")
+                         and k.upper() not in {"SSL_CERT_FILE", "SSL_CERT_DIR"}}
+            local_env.update(HTTPS_PROXY=f"http://127.0.0.1:{proxy.server_port}", NO_PROXY="127.0.0.1,localhost")
+            try:
+                previews = verify_frozen_previews(executable, destination, local_env)
+            finally:
+                proxy.shutdown()
+                worker.join()
+        if sorted(proxy_hosts) != ["api.deepseek.com:443", "api.openai.com:443"]:
+            raise RuntimeError("The packaged stream did not use the isolated proxy for both providers.")
+        previews["offline_proxy_verified"] = True
+        (evidence / f"{TAG}-packaged-verification.json").write_text(json.dumps(previews, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report.update(extracted_run=result, packaged_previews=previews, extracted_path=str(destination), system_only_path=env["PATH"],
                   process_exit=completed.returncode, other_physical_computer_tested=False, ok=True)
-    (evidence / "v0512-archive-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (evidence / f"{TAG}-archive-validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

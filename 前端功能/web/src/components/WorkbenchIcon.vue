@@ -19,6 +19,11 @@ const paths = {
   more: ['M5 11v2M12 11v2M19 11v2'],
   collapse: ['m5 9 7-5 7 5M5 18l7-5 7 5'],
   focus: ['M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5'],
+  send: ['M12 19V5m-6 6 6-6 6 6'],
+  stop: ['M7 7h10v10H7z'],
+  copy: ['M8 8h12v13H8z', 'M16 5V3H4v14h2'],
+  retry: ['M4 10a8 8 0 1 1 1 7M4 4v6h6'],
+  down: ['M12 4v15m-6-6 6 6 6-6'],
 }
 </script>
 

@@ -1,0 +1,612 @@
+{
+  "schema_version": 1,
+  "packet_id": "v05-independent-review-01",
+  "recruitment_status": "not_started",
+  "data_collection_status": "not_started",
+  "phase": "B: after stage A answers have been frozen",
+  "cases": [
+    {
+      "blind_id": "H001",
+      "candidates": [
+        {
+          "candidate_id": "H001-F01",
+          "finding": {
+            "path": "audit/receipt.py",
+            "start_line": 4,
+            "end_line": 5,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "裸 except 捕获所有异常",
+            "evidence": "    except:\n        pass",
+            "recommendation": "明确捕获预期异常类型；裸 except 也会拦截 KeyboardInterrupt 和 SystemExit。",
+            "source": "static",
+            "rule_id": "PY003",
+            "confidence": 0.95,
+            "status": "new",
+            "condition": "当所标记语句在对应控制路径执行时；实际业务影响仍需核查。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        },
+        {
+          "candidate_id": "H001-F02",
+          "finding": {
+            "path": "audit/receipt.py",
+            "start_line": 4,
+            "end_line": 5,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "异常被静默吞掉",
+            "evidence": "    except:\n        pass",
+            "recommendation": "为预期失败添加明确处理、记录或重新抛出；若忽略是设计要求，缩小捕获范围并说明原因。",
+            "source": "static",
+            "rule_id": "PY004",
+            "confidence": 0.9,
+            "status": "new",
+            "condition": "匹配异常发生且后续流程依赖该操作成功时；有意忽略应由具体异常类型和约定支持。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H002",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H003",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H004",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H005",
+      "candidates": [
+        {
+          "candidate_id": "H005-F01",
+          "finding": {
+            "path": "catalog/process_cache.py",
+            "start_line": 1,
+            "end_line": 1,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "可变对象作为默认参数",
+            "evidence": "def lookup_code(code, loader, memo={}):",
+            "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+            "source": "static",
+            "rule_id": "PY002",
+            "confidence": 0.95,
+            "status": "new",
+            "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H006",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H007",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H008",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H009",
+      "candidates": [
+        {
+          "candidate_id": "H009-F01",
+          "finding": {
+            "path": "power/diagnostic.py",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "correctness",
+            "severity": "high",
+            "title": "非空元组使断言恒为真",
+            "evidence": "    assert (0 <= voltage <= 48, 'voltage outside range')",
+            "recommendation": "assert (condition, message) 检查的是非空元组；改为 assert condition, message。",
+            "source": "static",
+            "rule_id": "PY010",
+            "confidence": 0.95,
+            "status": "new",
+            "condition": "当所标记语句在对应控制路径执行时；实际业务影响仍需核查。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "functionality"
+            ],
+            "primary_dimension": "functionality",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H010",
+      "candidates": [
+        {
+          "candidate_id": "H010-F01",
+          "finding": {
+            "path": "telemetry/optional_ping.py",
+            "start_line": 4,
+            "end_line": 5,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "异常被静默吞掉",
+            "evidence": "    except Exception:\n        pass",
+            "recommendation": "为预期失败添加明确处理、记录或重新抛出；若忽略是设计要求，缩小捕获范围并说明原因。",
+            "source": "static",
+            "rule_id": "PY004",
+            "confidence": 0.9,
+            "status": "new",
+            "condition": "匹配异常发生且后续流程依赖该操作成功时；有意忽略应由具体异常类型和约定支持。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H011",
+      "candidates": [
+        {
+          "candidate_id": "H011-F01",
+          "finding": {
+            "path": "sync/catalog_filter.py",
+            "start_line": 5,
+            "end_line": 5,
+            "category": "optimization",
+            "severity": "low",
+            "title": "循环中重复线性成员查找",
+            "evidence": "        if incoming in available:",
+            "recommendation": "按真实输入规模比较list与set；转换前核对元素可哈希性、顺序、重复值及容器更新。小列表可保持现状；这是静态效率疑点，尚无性能实测。",
+            "source": "static",
+            "rule_id": "QV5_E01",
+            "confidence": 0.7,
+            "status": "new",
+            "condition": "循环执行n次、目标列表长度m且经常扫描较多元素时，最坏可能进行n×m次比较。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "efficiency"
+            ],
+            "primary_dimension": "efficiency",
+            "verification_status": "inconclusive",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": [
+              {
+                "path": "sync/catalog_filter.py",
+                "start_line": 4,
+                "end_line": 4,
+                "role": "trigger",
+                "evidence": "    for incoming in incoming_ids:"
+              }
+            ]
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H012",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H013",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H014",
+      "candidates": [
+        {
+          "candidate_id": "H014-F01",
+          "finding": {
+            "path": "ranking/repeated_weights.py",
+            "start_line": 5,
+            "end_line": 5,
+            "category": "optimization",
+            "severity": "low",
+            "title": "循环中重复处理未见变化的容器",
+            "evidence": "        ranked = sorted(weights)",
+            "recommendation": "核对元素运算/比较、别名和异常时机，再考虑仅计算一次；外提可能改变空循环行为。当前为局部静态候选，不移动代码，也不承诺收益。",
+            "source": "static",
+            "rule_id": "QV5_E03",
+            "confidence": 0.7,
+            "status": "new",
+            "condition": "循环重复执行且该容器及元素在期间不变、运算无自定义副作用时。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "efficiency"
+            ],
+            "primary_dimension": "efficiency",
+            "verification_status": "inconclusive",
+            "assumptions": [
+              "容器元素没有自定义比较/算术副作用，外部别名未并发修改。"
+            ],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": [
+              {
+                "path": "ranking/repeated_weights.py",
+                "start_line": 4,
+                "end_line": 4,
+                "role": "trigger",
+                "evidence": "    for batch in range(batch_size):"
+              }
+            ]
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H015",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H016",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H017",
+      "candidates": [
+        {
+          "candidate_id": "H017-F01",
+          "finding": {
+            "path": "orders/status_query.py",
+            "start_line": 8,
+            "end_line": 8,
+            "category": "optimization",
+            "severity": "low",
+            "title": "循环中的重复外部或文件访问候选",
+            "evidence": "            output.append(connection.execute('SELECT status FROM orders WHERE id=?', (order_id,)).fetchone())",
+            "recommendation": "先记录请求/查询次数，再评估批处理或缓存；保留事务边界、写入副作用、实时性及返回顺序。逐条交互若为业务要求应保留，未测量前不声称加速。",
+            "source": "static",
+            "rule_id": "QV5_E02",
+            "confidence": 0.7,
+            "status": "new",
+            "condition": "循环执行n次且每次到达调用点时，会产生对应调用；真实I/O次数取决于驱动、缓冲及事务。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "efficiency"
+            ],
+            "primary_dimension": "efficiency",
+            "verification_status": "inconclusive",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": [
+              {
+                "path": "orders/status_query.py",
+                "start_line": 7,
+                "end_line": 7,
+                "role": "trigger",
+                "evidence": "        for order_id in order_ids:"
+              }
+            ]
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H018",
+      "candidates": [
+        {
+          "candidate_id": "H018-F01",
+          "finding": {
+            "path": "manifest/parse_rows.py",
+            "start_line": 2,
+            "end_line": 2,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "文件句柄缺少可见的异常清理保障",
+            "evidence": "    stream = open(path, encoding='utf-8')",
+            "recommendation": "优先用with或覆盖异常路径的finally清理；若所有权由调用者接管，应记录约定。当前仅检查局部可见清理，未运行故障场景。",
+            "source": "static",
+            "rule_id": "QV5_B04",
+            "confidence": 0.7,
+            "status": "new",
+            "condition": "open成功后、正常close之前的操作抛出异常，且本函数拥有该句柄时。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "inconclusive",
+            "assumptions": [
+              "文件句柄由当前函数负责关闭，未发现已知所有权转移。"
+            ],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H019",
+      "candidates": [
+        {
+          "candidate_id": "H019-F01",
+          "finding": {
+            "path": "catalog/default_lookup.py",
+            "start_line": 1,
+            "end_line": 1,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "可变对象作为默认参数",
+            "evidence": "def local_code(code, mapping={}):",
+            "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+            "source": "static",
+            "rule_id": "PY002",
+            "confidence": 0.95,
+            "status": "new",
+            "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H020",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H021",
+      "candidates": [
+        {
+          "candidate_id": "H021-F01",
+          "finding": {
+            "path": "logs/full_materialization.py",
+            "start_line": 3,
+            "end_line": 3,
+            "category": "optimization",
+            "severity": "low",
+            "title": "文件内容整量载入内存",
+            "evidence": "        rows = log.readlines()",
+            "recommendation": "先核对是否需要随机访问或多次遍历，再评估分块/流式处理；保持编码、异常与句柄生命周期。小文件或确需完整内容时保持现状，尚无峰值内存实测。",
+            "source": "static",
+            "rule_id": "QV5_E04",
+            "confidence": 0.7,
+            "status": "new",
+            "condition": "输入文件可能很大且下游允许逐块或逐行处理时，整量读取可能增加峰值内存。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "efficiency"
+            ],
+            "primary_dimension": "efficiency",
+            "verification_status": "inconclusive",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H022",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H023",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H024",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H025",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H026",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H027",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H028",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H029",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H030",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H031",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H032",
+      "candidates": [
+        {
+          "candidate_id": "H032-F01",
+          "finding": {
+            "path": "assembly/parts.py",
+            "start_line": 1,
+            "end_line": 1,
+            "category": "correctness",
+            "severity": "medium",
+            "title": "可变对象作为默认参数",
+            "evidence": "def build_order(part, collected=[]):",
+            "recommendation": "默认值只在函数定义时创建，后续调用会共享同一对象；改为 None 并在函数内创建。",
+            "source": "static",
+            "rule_id": "PY002",
+            "confidence": 0.95,
+            "status": "new",
+            "condition": "未显式传入该参数的多次调用会共享默认对象；仅当发生修改且需求不允许共享时构成行为问题。",
+            "related_evidence": null,
+            "judgment_note": "",
+            "review_dimensions": [
+              "robustness"
+            ],
+            "primary_dimension": "robustness",
+            "verification_status": "unverified",
+            "assumptions": [],
+            "spec_refs": [],
+            "verification_record": null,
+            "evidence_locations": []
+          }
+        }
+      ],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H033",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H034",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H035",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    },
+    {
+      "blind_id": "H036",
+      "candidates": [],
+      "mode": "local static; model not run",
+      "reviewed_source_executed": false
+    }
+  ]
+}

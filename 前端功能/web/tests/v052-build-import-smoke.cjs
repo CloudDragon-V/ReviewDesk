@@ -1,5 +1,5 @@
 // Exercise a real directory picker against the frozen 0.5.2 application.
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'C:/Users/hq/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')

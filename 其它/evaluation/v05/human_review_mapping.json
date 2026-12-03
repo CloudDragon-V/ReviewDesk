@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "access": "researcher-only until independent judgments are frozen",
+  "mapping": [
+    {
+      "blind_id": "H001",
+      "case_id": "V05-B02-P"
+    },
+    {
+      "blind_id": "H002",
+      "case_id": "V05-E01-U"
+    },
+    {
+      "blind_id": "H003",
+      "case_id": "V05-F02-U"
+    },
+    {
+      "blind_id": "H004",
+      "case_id": "V05-B02-N"
+    },
+    {
+      "blind_id": "H005",
+      "case_id": "V05-B03-N"
+    },
+    {
+      "blind_id": "H006",
+      "case_id": "V05-E04-U"
+    },
+    {
+      "blind_id": "H007",
+      "case_id": "V05-F03-U"
+    },
+    {
+      "blind_id": "H008",
+      "case_id": "V05-B01-P"
+    },
+    {
+      "blind_id": "H009",
+      "case_id": "V05-F04-P"
+    },
+    {
+      "blind_id": "H010",
+      "case_id": "V05-B02-U"
+    },
+    {
+      "blind_id": "H011",
+      "case_id": "V05-E01-P"
+    },
+    {
+      "blind_id": "H012",
+      "case_id": "V05-E01-N"
+    },
+    {
+      "blind_id": "H013",
+      "case_id": "V05-B01-U"
+    },
+    {
+      "blind_id": "H014",
+      "case_id": "V05-E03-P"
+    },
+    {
+      "blind_id": "H015",
+      "case_id": "V05-E02-N"
+    },
+    {
+      "blind_id": "H016",
+      "case_id": "V05-E03-U"
+    },
+    {
+      "blind_id": "H017",
+      "case_id": "V05-E02-P"
+    },
+    {
+      "blind_id": "H018",
+      "case_id": "V05-B04-P"
+    },
+    {
+      "blind_id": "H019",
+      "case_id": "V05-B03-U"
+    },
+    {
+      "blind_id": "H020",
+      "case_id": "V05-F04-N"
+    },
+    {
+      "blind_id": "H021",
+      "case_id": "V05-E04-P"
+    },
+    {
+      "blind_id": "H022",
+      "case_id": "V05-B04-N"
+    },
+    {
+      "blind_id": "H023",
+      "case_id": "V05-F04-U"
+    },
+    {
+      "blind_id": "H024",
+      "case_id": "V05-F03-P"
+    },
+    {
+      "blind_id": "H025",
+      "case_id": "V05-F01-P"
+    },
+    {
+      "blind_id": "H026",
+      "case_id": "V05-F03-N"
+    },
+    {
+      "blind_id": "H027",
+      "case_id": "V05-F02-P"
+    },
+    {
+      "blind_id": "H028",
+      "case_id": "V05-E02-U"
+    },
+    {
+      "blind_id": "H029",
+      "case_id": "V05-F02-N"
+    },
+    {
+      "blind_id": "H030",
+      "case_id": "V05-B01-N"
+    },
+    {
+      "blind_id": "H031",
+      "case_id": "V05-F01-U"
+    },
+    {
+      "blind_id": "H032",
+      "case_id": "V05-B03-P"
+    },
+    {
+      "blind_id": "H033",
+      "case_id": "V05-E04-N"
+    },
+    {
+      "blind_id": "H034",
+      "case_id": "V05-B04-U"
+    },
+    {
+      "blind_id": "H035",
+      "case_id": "V05-E03-N"
+    },
+    {
+      "blind_id": "H036",
+      "case_id": "V05-F01-N"
+    }
+  ]
+}

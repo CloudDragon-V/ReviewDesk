@@ -24,6 +24,26 @@ function journal(api, projectId = 'example') {
 const settled = async () => { await new Promise(resolve => setImmediate(resolve)); await Vue.nextTick() }
 const event = (id, kind, date, extra = {}) => ({ id, kind, title: id, revision_id: 'revision1', created_at: date.toISOString(), ...extra })
 
+test('generation journal shows committed requirements, changed files and both revision entry points as text', async () => {
+  const entry = event('应用需求生成', 'generation', new Date(), {
+    detail: '增加风险筛选', requirement_count: 1, changed_paths: ['main.py', 'view.py'],
+    source_revision_id: 'before-version', mode: 'demo', checked: 'python-compile-only',
+    requirements: [{ id: 'r1', path: 'main.py', start_line: 4, text: '<img src=x onerror=alert(1)> 更新调用方' }],
+  })
+  const panel = journal(async () => ({ events: [entry], next_cursor: null }))
+  try {
+    await settled()
+    const html = await panel.render()
+    assert.ok(html.includes('1 个需求 · 2 个改动文件'))
+    assert.ok(html.includes('main.py、view.py'))
+    assert.ok(html.includes('打开生成前的版本'))
+    assert.ok(html.includes('打开应用后的版本'))
+    assert.ok(html.includes('未运行项目测试'))
+    assert.ok(html.includes('&lt;img'))
+    assert.ok(!html.includes('<img src=x'))
+  } finally { panel.stop() }
+})
+
 test('collapsed events identify the file, model, finding count or first Lab outcome', async () => {
   const now = new Date()
   const outcome = '一周实验完成：3 套成品入库，业务账目核对通过'

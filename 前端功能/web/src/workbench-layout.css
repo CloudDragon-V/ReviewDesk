@@ -134,7 +134,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .status-spacer{flex:1}
 .status-job{max-width:34%;overflow:hidden;text-overflow:ellipsis}
 .status-path{max-width:180px;overflow:hidden;text-overflow:ellipsis}
-.ide-shell .fishing{bottom:64px}
+.ide-shell .fishing{--pond-bottom:64px}
 .ide-shell .modal{border-radius:9px}
 .file-delete-dialog{border:1px solid var(--line);color:var(--ink)}
 .file-delete-dialog h2{overflow-wrap:anywhere}
@@ -265,7 +265,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
   .ide-shell .project-context{font-size:12px}
   .workbench-status{gap:9px;padding:0 8px;font-size:10px}
   .workbench-status>span:last-child{display:none}
-  .ide-shell .fishing{bottom:64px;right:9px}
+  .ide-shell .fishing{right:9px}
   .activity-label{display:none}
   .ide-shell .activity-button{width:36px}
   .ide-shell .workspace-content{margin:0 6px 6px;border-radius:9px}
@@ -335,6 +335,9 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 .editor-more button:hover{background:#f0f1ea}
 .editor-document{position:relative;flex:1;min-height:0;overflow:hidden}
 .editor-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fbfbf8eb;color:var(--muted);font-size:13px;z-index:4}
+.empty-project-editor{flex-direction:column;gap:12px;padding:24px;text-align:center}
+.empty-project-editor h3{font-size:17px;color:var(--ink)}
+.empty-project-editor p{max-width:320px;line-height:1.7}
 .editor-status{display:flex;justify-content:space-between;gap:10px;flex:none;padding:5px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);background:#fafaf7}
 .latest-editor-link{margin:8px 12px;text-align:left}
 .scratch-workspace{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;margin:0 13px 13px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}

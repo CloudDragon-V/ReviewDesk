@@ -141,6 +141,36 @@
   },
   {
     "ecosystem": "python",
+    "name": "httpx",
+    "version": "0.28.1",
+    "role": "runtime",
+    "license": "BSD-3-Clause",
+    "files": [
+      "python-packages/httpx/LICENSE.md"
+    ]
+  },
+  {
+    "ecosystem": "python",
+    "name": "httpcore",
+    "version": "1.0.9",
+    "role": "runtime",
+    "license": "BSD-3-Clause",
+    "files": [
+      "python-packages/httpcore/LICENSE.md"
+    ]
+  },
+  {
+    "ecosystem": "python",
+    "name": "certifi",
+    "version": "2026.7.22",
+    "role": "runtime",
+    "license": "MPL-2.0",
+    "files": [
+      "python-packages/certifi/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "python",
     "name": "setuptools",
     "version": "84.0.0",
     "role": "runtime",
