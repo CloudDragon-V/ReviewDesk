@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
+from .model_catalog import discovered
 from .models import Usage
 
 BASE_URL = "https://api.deepseek.com"
@@ -52,12 +53,17 @@ def estimate_cost(model: str, prompt: int, completion: int, hit: int = 0,
 
 def parse_usage(data: Any, model: str, at: datetime) -> Usage:
     """Accept only coherent nonnegative integer usage from API metadata."""
+    missing = {"provider": "deepseek", "estimated_cost_cny": "未知"} if model not in PEAK_PRICES else {}
     if not isinstance(data, dict):
-        return Usage(model=model, note="API 未返回可验证的 usage；费用未知，不能按零费用理解。")
+        return Usage(model=model, note="API 未返回可验证的 usage；费用未知，不能按零费用理解。", **missing)
     prompt, completion = data.get("prompt_tokens"), data.get("completion_tokens")
     hit = data.get("prompt_cache_hit_tokens", 0)
     if any(type(n) is not int or not 0 <= n <= 2_000_000 for n in (prompt, completion, hit)) or hit > prompt:
-        return Usage(model=model, note="API usage 格式不合法；真实用量和费用未知。")
+        return Usage(model=model, note="API usage 格式不合法；真实用量和费用未知。", **missing)
+    if model not in PEAK_PRICES:
+        return Usage(model=model, prompt_tokens=prompt, completion_tokens=completion,
+                     cache_hit_tokens=hit, actual=True, estimated_cost_cny="未知", provider="deepseek",
+                     note="API 返回 Token 用量，费用未知，请以服务商账单为准。")
     return Usage(model=model, prompt_tokens=prompt, completion_tokens=completion,
                  cache_hit_tokens=hit, actual=True,
                  estimated_cost_cny=str(estimate_cost(model, prompt, completion, hit, at)),
@@ -100,8 +106,8 @@ class JsonApiClient:
 def completion_payload(instructions: str, messages: list[dict], model: str, max_tokens: int, *,
                        reasoning: bool = False, json_output: bool = False, stream: bool = False) -> dict:
     """Build a chat-completions request with the same model settings in both transports."""
-    if model not in MODELS:
-        raise ApiError("model", "请选择已核验价格的 DeepSeek 模型。")
+    if model not in MODELS and not discovered("deepseek", model):
+        raise ApiError("model", "请选择支持的 DeepSeek 模型。")
     payload = {"model": model, "messages": [{"role": "system", "content": instructions}, *messages],
                "thinking": {"type": "enabled" if reasoning else "disabled"},
                "max_tokens": max_tokens, "stream": stream}
@@ -109,7 +115,9 @@ def completion_payload(instructions: str, messages: list[dict], model: str, max_
         payload["stream_options"] = {"include_usage": True}
     if json_output:
         payload["response_format"] = {"type": "json_object"}
-    if reasoning:
+    if model not in MODELS:
+        payload.pop("thinking")
+    elif reasoning:
         payload["reasoning_effort"] = "high"
     return payload
 
@@ -154,6 +162,10 @@ class DeepSeekClient(JsonApiClient):
             raise ApiError("network", "DeepSeek 连接被中断；用量未知，请检查网络与平台账单。") from None
         except (UnicodeError, ValueError, RecursionError):
             raise ApiError("format", "DeepSeek 返回的内容不是有效 JSON 对象。") from None
+
+    def list_models(self) -> dict:
+        """Only fetch the catalogue, never the account balance."""
+        return self._request("/models")
 
     def check_connection(self) -> dict:
         """Read balance without creating a charged completion."""

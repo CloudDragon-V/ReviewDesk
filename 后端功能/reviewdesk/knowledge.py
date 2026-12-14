@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import difflib
 import hashlib
+from itertools import batched
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -24,6 +25,7 @@ import uuid
 from .analysis import MAX_FILES
 from .models import SourceFile
 from .context import source_lines
+from .project_memory import record_applied
 from .retrieval import bm25, operation_hits, query_terms, term_counts, tokenize
 
 
@@ -33,6 +35,7 @@ MAX_SYMBOLS = 20000
 MAX_CALLS = 100000
 UNIT_LINES = 100
 INDEX_VERSION = "lexical-bm25-call-v2-decorators"
+_FOLDER_IMPORT_ERROR = "项目已绑定本机目录，请重新扫描原目录。上传、粘贴或导入 Git 版本请另建项目。"
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
@@ -131,7 +134,59 @@ CREATE TABLE IF NOT EXISTS project_sources (
     source_path TEXT NOT NULL,
     source_key TEXT NOT NULL UNIQUE
 );
+CREATE TABLE IF NOT EXISTS project_memory (
+    project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    requirements TEXT NOT NULL,
+    conventions TEXT NOT NULL,
+    enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+    version INTEGER NOT NULL CHECK (version > 0)
+);
+CREATE TABLE IF NOT EXISTS generation_attempts (
+    id TEXT PRIMARY KEY,
+    revision_id TEXT NOT NULL REFERENCES revisions(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    data_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS attempts_by_revision ON generation_attempts(revision_id, created_at);
+CREATE TABLE IF NOT EXISTS applied_attempt_index (
+    revision_id TEXT PRIMARY KEY REFERENCES revisions(id) ON DELETE CASCADE,
+    attempt_id TEXT NOT NULL,
+    changed_files INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS applied_requirements (
+    revision_id TEXT PRIMARY KEY REFERENCES revisions(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    texts_json TEXT NOT NULL,
+    paths_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS applied_by_project ON applied_requirements(project_id, created_at);
+CREATE TABLE IF NOT EXISTS acceptance_suites (
+    id TEXT PRIMARY KEY,
+    revision_id TEXT NOT NULL REFERENCES revisions(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    cases_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS suites_by_revision ON acceptance_suites(revision_id, created_at);
+CREATE TABLE IF NOT EXISTS acceptance_runs (
+    id TEXT PRIMARY KEY,
+    revision_id TEXT NOT NULL REFERENCES revisions(id) ON DELETE CASCADE,
+    suite_id TEXT NOT NULL REFERENCES acceptance_suites(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    results_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS runs_by_revision ON acceptance_runs(revision_id, created_at);
+CREATE INDEX IF NOT EXISTS runs_by_suite ON acceptance_runs(suite_id, created_at);
 PRAGMA user_version = 2;
+"""
+
+_PROJECT_SUMMARY_SQL = """
+    SELECT p.id,p.name,p.created_at,s.source_path,COUNT(r.id) AS revision_count,
+      (SELECT id FROM revisions WHERE project_id=p.id
+       ORDER BY created_at DESC,rowid DESC LIMIT 1) AS latest_revision_id,
+      MAX(r.created_at) AS updated_at
+    FROM projects p LEFT JOIN revisions r ON r.project_id=p.id
+    LEFT JOIN project_sources s ON s.project_id=p.id
 """
 
 
@@ -142,10 +197,16 @@ def _utc_now() -> str:
 def source_fingerprint(sources: list[SourceFile], language: str, analysis_version: str,
                        review_engine_version: str = "unversioned") -> str:
     """Hash actual source content and analysis semantics before running AST."""
+    files = [(_relative_path(source.path), hashlib.sha256(source.content.encode("utf-8")).hexdigest())
+             for source in sources]
+    return _index_fingerprint(files, language, analysis_version, review_engine_version)
+
+
+def _index_fingerprint(files: list[tuple[str, str]], language: str, analysis_version: str,
+                       review_engine_version: str) -> str:
     digest_data = {"language": language, "analysis_version": analysis_version,
                    "review_engine_version": review_engine_version, "index_version": INDEX_VERSION,
-                   "files": sorted((_relative_path(source.path), hashlib.sha256(source.content.encode("utf-8")).hexdigest())
-                                   for source in sources)}
+                   "files": sorted(files)}
     return hashlib.sha256(json.dumps(digest_data, ensure_ascii=False,
                                      separators=(",", ":")).encode()).hexdigest()
 
@@ -199,6 +260,8 @@ class KnowledgeStore:
 
     def __init__(self, path: Path):
         self.path = Path(path)
+        # One bounded generation of token counts, never source strings or ASTs.
+        self._term_cache: tuple[str | None, dict[tuple[str, bytes], Counter[str]]] = (None, {})
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connection(snapshot=False) as connection:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
@@ -228,7 +291,8 @@ class KnowledgeStore:
         finally:
             connection.close()
 
-    def _prepare(self, sources: list[SourceFile], program: dict, *, allow_empty: bool = False) -> dict:
+    def _prepare(self, sources: list[SourceFile], program: dict, *, allow_empty: bool = False,
+                 previous_revision: str | None = None) -> dict:
         minimum = 0 if allow_empty else 1
         if not isinstance(sources, list) or not minimum <= len(sources) <= MAX_FILES:
             raise ValueError(f"每个版本需要 {minimum} 至 {MAX_FILES} 个源码文件。")
@@ -238,6 +302,7 @@ class KnowledgeStore:
         if not language:
             raise ValueError("必须指定源码语言。")
         by_path: dict[str, dict] = {}
+        lines_by_path = {}
         path_keys: set[str] = set()
         total_size = 0
         for source in sources:
@@ -261,8 +326,9 @@ class KnowledgeStore:
             digest = hashlib.sha256(content_bytes).hexdigest()
             if source.sha256 and source.sha256 != digest:
                 raise ValueError(f"源码内容与提供的 SHA-256 不一致：{path}")
+            lines_by_path[path] = source_lines(source.content)
             by_path[path] = {"path": path, "content": source.content,
-                             "sha256": digest, "line_count": max(1, len(source_lines(source.content)))}
+                             "sha256": digest, "line_count": max(1, len(lines_by_path[path]))}
 
         try:
             program_json = json.dumps(program, ensure_ascii=False, sort_keys=True,
@@ -352,7 +418,11 @@ class KnowledgeStore:
 
         units: list[dict] = []
         postings: list[tuple] = []
-        lines_by_path = {path: source_lines(source["content"]) for path, source in by_path.items()}
+        cached_revision, previous_counts = self._term_cache
+        if not previous_revision or cached_revision != previous_revision:
+            previous_counts = {}
+        next_counts = {}
+        cached_terms = 0
         for symbol in symbols:
             first = symbol.get("evidence_start_line", symbol["start_line"])
             for start in range(first, symbol["end_line"] + 1, UNIT_LINES):
@@ -362,33 +432,55 @@ class KnowledgeStore:
                 unit_id = hashlib.sha256(f'{symbol["id"]}\0{start}\0{end}'.encode()).hexdigest()[:32]
                 indexed = "\n".join((symbol["name"], symbol["qualified_name"], symbol["path"],
                                       symbol["signature"], symbol["purpose"], symbol["docstring"], content))
-                counts = term_counts(indexed)
+                # Key the exact text given to the tokenizer, including any symbol
+                # changes caused by other files. Never reuse revision-local IDs.
+                key = (INDEX_VERSION, hashlib.sha256(indexed.encode("utf-8")).digest())
+                counts = previous_counts.get(key)
+                if counts is None:
+                    counts = term_counts(indexed)
+                if cached_terms + len(counts) <= 65_536 and len(next_counts) < 4096:
+                    next_counts[key] = counts
+                    cached_terms += len(counts)
                 unit = {"id": unit_id, "symbol_id": symbol["id"], "path": symbol["path"],
                         "name": symbol["qualified_name"] or symbol["name"], "kind": symbol["kind"],
                         "start_line": start, "end_line": end, "content": content,
                         "token_count": sum(counts.values())}
                 units.append(unit)
-                postings.extend((unit_id, term, count) for term, count in counts.items())
+                postings.extend((term, unit_id, count) for term, count in counts.items())
                 if len(units) > 50000 or len(postings) > 2000000:
                     raise ValueError("代码索引超过本地版容量，请拆分项目后再导入。")
 
+        # Match the primary key order before entering the write transaction.
+        postings.sort()
         # Re-import after a parser/index upgrade creates a new immutable analysis
         # instead of silently reusing stale facts or overwriting historical reports.
         analysis_version = _bounded_text(program.get("analysis_version", "unversioned"),
                                          "分析器版本", 128)
         review_version = _bounded_text(program.get("review_engine_version", "unversioned"),
                                        "审查引擎版本", 128)
-        fingerprint = source_fingerprint(
-            [SourceFile(item["path"], item["content"]) for item in by_path.values()],
+        fingerprint = _index_fingerprint(
+            [(item["path"], item["sha256"]) for item in by_path.values()],
             language, analysis_version, review_version)
         return {"language": language, "sources": list(by_path.values()), "symbols": symbols,
                 "calls": calls, "units": units, "postings": postings,
-                "fingerprint": fingerprint, "program_json": program_json}
+                "fingerprint": fingerprint, "program_json": program_json, "term_cache": next_counts}
+
+    def snapshot_project(self, project_id: str) -> dict:
+        """Reject detached imports into a folder before queueing or resolving Git refs."""
+        project = self.get_project(project_id)
+        if project["source_path"]:
+            raise ValueError(_FOLDER_IMPORT_ERROR)
+        return project
 
     @staticmethod
     def _project(connection: sqlite3.Connection, name: str, project_id: str | None,
-                 source_key: str | None, new_project: bool) -> sqlite3.Row | None:
+                 source_key: str | None, new_project: bool, *, editing: bool = False) -> sqlite3.Row | None:
         """An explicit ID or folder identity wins; names are legacy fallback only."""
+        if project_id is None and not source_key and not new_project:
+            legacy = connection.execute("SELECT id FROM projects WHERE name_key=?", (name.casefold(),)).fetchone()
+            if legacy is None:
+                return None
+            project_id = legacy["id"]
         if project_id is not None:
             project_id = _identifier(project_id, "项目 ID")
             if new_project:
@@ -398,6 +490,10 @@ class KnowledgeStore:
                 raise ValueError("该项目不存在或已删除。")
             old_source = connection.execute("SELECT source_key FROM project_sources WHERE project_id=?",
                                             (project_id,)).fetchone()
+            # A queued folder import may have bound the project after preflight.
+            # Check both cache reads and the transaction that publishes a version.
+            if old_source and not source_key and not editing:
+                raise ValueError(_FOLDER_IMPORT_ERROR)
             if source_key and old_source and old_source["source_key"] != source_key:
                 raise ValueError("所选目录与该项目原目录不同，请作为新项目导入。")
             if source_key:
@@ -409,16 +505,14 @@ class KnowledgeStore:
         if source_key:
             return connection.execute("SELECT p.* FROM projects p JOIN project_sources s ON s.project_id=p.id "
                                       "WHERE s.source_key=?", (source_key,)).fetchone()
-        if new_project:
-            return None
-        return connection.execute("SELECT * FROM projects WHERE name_key=?", (name.casefold(),)).fetchone()
+        return None
 
     @staticmethod
     def _latest_matching_revision(connection: sqlite3.Connection, project_id: str,
                                   fingerprint: str) -> sqlite3.Row | None:
         """Only the latest snapshot can satisfy a refresh without moving backwards."""
         latest = connection.execute(
-            "SELECT r.*,b.version AS index_version FROM revisions r "
+            "SELECT r.id,r.fingerprint,r.language,b.version AS index_version FROM revisions r "
             "JOIN index_batches b ON b.revision_id=r.id WHERE r.project_id=? "
             "ORDER BY r.created_at DESC,r.rowid DESC LIMIT 1", (project_id,)).fetchone()
         if latest is None or latest['index_version'] != INDEX_VERSION:
@@ -427,12 +521,14 @@ class KnowledgeStore:
             return latest
         # Explicit edits have a unique event fingerprint, even when restoring old
         # content. Compare their actual content without re-running AST or indexing.
-        program = json.loads(latest['program_json'])
-        sources = [SourceFile(row['path'], row['content']) for row in connection.execute(
-            "SELECT path,content FROM source_files WHERE revision_id=?", (latest['id'],))]
-        actual = source_fingerprint(sources, latest['language'],
-            program.get('analysis_version', 'unversioned'),
-            program.get('review_engine_version', 'unversioned'))
+        versions = connection.execute(
+            "SELECT json_extract(program_json,'$.analysis_version'), "
+            "json_extract(program_json,'$.review_engine_version') FROM revisions WHERE id=?",
+            (latest['id'],)).fetchone()
+        files = [(row['path'], row['sha256']) for row in connection.execute(
+            "SELECT path,sha256 FROM source_files WHERE revision_id=?", (latest['id'],))]
+        actual = _index_fingerprint(files, latest['language'],
+                                    versions[0] or 'unversioned', versions[1] or 'unversioned')
         return latest if actual == fingerprint else None
 
     def find_unchanged_revision(self, project_name: str, sources: list[SourceFile], language: str,
@@ -469,12 +565,12 @@ class KnowledgeStore:
         if not name or any(ord(character) < 32 for character in name):
             raise ValueError("项目名称不能为空或包含控制字符。")
         initial_empty_project = new_project and project_id is None and source_path is None
-        prepared = self._prepare(sources, program, allow_empty=initial_empty_project
-                                 or (force_new and expected_revision_id is not None))
+        prepared = self._prepare(sources, program, previous_revision=expected_revision_id, allow_empty=initial_empty_project
+                                 or (expected_revision_id is not None and (force_new or latest_only)))
         location, source_key = _source_location(source_path)
         with self._connection(write=True) as connection:
             created_at = _utc_now()
-            project = self._project(connection, name, project_id, source_key, new_project)
+            project = self._project(connection, name, project_id, source_key, new_project, editing=force_new)
             if expected_revision_id is not None:
                 latest = connection.execute(
                     "SELECT id FROM revisions WHERE project_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",
@@ -522,40 +618,48 @@ class KnowledgeStore:
                 (revision_id, unit["id"], unit["symbol_id"], unit["path"], unit["name"], unit["kind"],
                  unit["start_line"], unit["end_line"], unit["content"], unit["token_count"])
                 for unit in prepared["units"]])
-            connection.executemany("INSERT INTO term_postings VALUES (?,?,?,?)", [
-                (revision_id, *posting) for posting in prepared["postings"]])
+            # Avoid allocating another full list of up to two million tuples.
+            # One bound revision ID is shared across each batch of postings.
+            for batch in batched(prepared["postings"], 128):
+                values = ",".join(["(?1,?,?,?)"] * len(batch))
+                params = [revision_id]
+                for posting in batch:
+                    params.extend(posting)
+                connection.execute("INSERT INTO term_postings(revision_id,term,unit_id,frequency) VALUES " + values,
+                                   params)
             connection.executemany("INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?)", [
                 (revision_id, call["id"], call["source"], call["target"], call["callee"], call["path"],
                  call["line"], call["resolved"], call["description"]) for call in prepared["calls"]])
             connection.execute("INSERT INTO index_batches VALUES (?,?,?,?,?,?,?)", (
                 uuid.uuid4().hex, revision_id, INDEX_VERSION, "completed", _utc_now(),
                 len(prepared["units"]), len(prepared["postings"])))
+            audit = program.get('generation')
+            if (force_new and expected_revision_id and isinstance(audit, dict)
+                    and audit.get('source_revision_id') == expected_revision_id):
+                record_applied(connection, project_id, revision_id, created_at, audit)
+                if audit.get('attempt_id'):
+                    connection.execute('INSERT INTO applied_attempt_index VALUES (?,?,?)',
+                                       (revision_id, audit['attempt_id'], len(audit['changed_paths'])))
             if before_commit is not None:
                 before_commit()
-            return {"project_id": project_id, "revision_id": revision_id,
-                    "fingerprint": prepared["fingerprint"], "created": True}
+        self._term_cache = (revision_id, prepared["term_cache"])
+        return {"project_id": project_id, "revision_id": revision_id,
+                "fingerprint": prepared["fingerprint"], "created": True}
 
     def list_projects(self) -> list[dict]:
         """List project summaries; the newest published revision is explicit."""
         with self._connection() as connection:
-            rows = connection.execute("""
-                SELECT p.id,p.name,p.created_at,s.source_path,COUNT(r.id) AS revision_count,
-                  (SELECT id FROM revisions WHERE project_id=p.id
-                   ORDER BY created_at DESC,rowid DESC LIMIT 1) AS latest_revision_id,
-                  MAX(r.created_at) AS updated_at
-                FROM projects p LEFT JOIN revisions r ON r.project_id=p.id
-                LEFT JOIN project_sources s ON s.project_id=p.id
-                GROUP BY p.id ORDER BY updated_at DESC,p.name
-            """).fetchall()
+            rows = connection.execute(_PROJECT_SUMMARY_SQL + " GROUP BY p.id ORDER BY updated_at DESC,p.name").fetchall()
             return [dict(row) for row in rows]
 
     def get_project(self, project_id: str) -> dict:
         """Read the latest snapshot ID and optional local refresh source."""
         project_id = _identifier(project_id, "项目 ID")
-        for project in self.list_projects():
-            if project["id"] == project_id:
-                return project
-        raise ValueError("该项目不存在或已删除。")
+        with self._connection() as connection:
+            row = connection.execute(_PROJECT_SUMMARY_SQL + " WHERE p.id=? GROUP BY p.id", (project_id,)).fetchone()
+            if row is None:
+                raise ValueError("该项目不存在或已删除。")
+            return dict(row)
 
     def list_revisions(self, project_id: str) -> list[dict]:
         """Return only the requested project's published revisions."""
@@ -572,9 +676,15 @@ class KnowledgeStore:
             return [dict(row) for row in rows]
 
     @staticmethod
-    def _revision(connection: sqlite3.Connection, revision_id: str) -> sqlite3.Row:
-        row = connection.execute("""
-            SELECT r.*,p.name AS project_name,s.source_path FROM revisions r JOIN projects p ON p.id=r.project_id
+    def _revision(connection: sqlite3.Connection, revision_id: str, *, id_only: bool = False,
+                  include_program: bool = True) -> sqlite3.Row:
+        columns = "r.id, r.project_id, p.name AS project_name"
+        if not id_only:
+            columns += ",r.fingerprint,r.language,r.created_at,r.file_count,r.symbol_count,r.call_count,s.source_path"
+            if include_program:
+                columns += ",r.program_json"
+        row = connection.execute(f"""
+            SELECT {columns} FROM revisions r JOIN projects p ON p.id=r.project_id
             JOIN index_batches b ON b.revision_id=r.id
             LEFT JOIN project_sources s ON s.project_id=p.id WHERE r.id=?
         """, (revision_id,)).fetchone()
@@ -582,14 +692,51 @@ class KnowledgeStore:
             raise ValueError("该代码版本不存在或已删除，请重新选择项目版本。")
         return row
 
-    def get_revision(self, revision_id: str) -> dict:
-        """Return exact source and analysis snapshots, without consulting newer indexes."""
+    def require_revision(self, revision_id: str) -> None:
+        """Check publication without loading source text or decoding the analysis snapshot."""
         revision_id = _identifier(revision_id, "版本 ID")
         with self._connection() as connection:
-            row = self._revision(connection, revision_id)
+            self._revision(connection, revision_id, id_only=True)
+
+    def revision_identity(self, revision_id: str) -> dict:
+        """Resolve the owning project of a published revision without loading code or analysis."""
+        revision_id = _identifier(revision_id, "版本 ID")
+        with self._connection() as connection:
+            row = self._revision(connection, revision_id, id_only=True)
+            return {"revision_id": row["id"], "project_id": row["project_id"], "project_name": row["project_name"]}
+
+    def get_revision_source(self, revision_id: str, path: str) -> tuple[dict, dict | None]:
+        """Read the project head, folder binding and one source in the same SQLite snapshot."""
+        path = _relative_path(path)
+        revision_id = _identifier(revision_id, "版本 ID")
+        with self._connection() as connection:
+            row = connection.execute("""
+                SELECT p.id,s.source_path,
+                  (SELECT id FROM revisions WHERE project_id=p.id
+                   ORDER BY created_at DESC,rowid DESC LIMIT 1) AS latest_revision_id,
+                  f.path,f.content,f.sha256
+                FROM revisions r JOIN projects p ON p.id=r.project_id
+                JOIN index_batches b ON b.revision_id=r.id
+                LEFT JOIN project_sources s ON s.project_id=p.id
+                LEFT JOIN source_files f ON f.revision_id=r.id AND f.path=?
+                WHERE r.id=?
+            """, (path, revision_id)).fetchone()
+            if row is None:
+                raise ValueError("该代码版本不存在或已删除，请重新选择项目版本。")
+            project = {key: row[key] for key in ("id", "source_path", "latest_revision_id")}
+            source = None if row["path"] is None else {key: row[key] for key in ("path", "content", "sha256")}
+            return project, source
+
+    def get_revision(self, revision_id: str, *, include_program: bool = True) -> dict:
+        """Read exact version sources, optionally omitting the potentially large analysis JSON."""
+        revision_id = _identifier(revision_id, "版本 ID")
+        with self._connection() as connection:
+            row = (self._revision(connection, revision_id) if include_program
+                   else self._revision(connection, revision_id, include_program=False))
             result = dict(row)
             result["revision_id"] = result["id"]
-            result["program"] = json.loads(result.pop("program_json"))
+            if include_program:
+                result["program"] = json.loads(result.pop("program_json"))
             result["sources"] = [dict(item) for item in connection.execute(
                 "SELECT path,content,sha256 FROM source_files WHERE revision_id=? ORDER BY path",
                 (revision_id,)).fetchall()]
@@ -611,7 +758,7 @@ class KnowledgeStore:
             raise ValueError("检索策略仅支持 hybrid、keyword 和 dependency。")
         weights, aliases = query_terms(query)
         with self._connection() as connection:
-            self._revision(connection, revision_id)
+            self._revision(connection, revision_id, id_only=True)
             if not weights:
                 return []
             placeholders = ",".join("?" for _ in weights)
@@ -630,18 +777,21 @@ class KnowledgeStore:
             scores: defaultdict[str, float] = defaultdict(float)
             reasons: defaultdict[str, list[str]] = defaultdict(list)
             symbols: dict[str, str] = {}
+            names: dict[str, set[str]] = {}
             for row in rows:
                 unit_id, term = row["unit_id"], row["term"]
                 contribution = bm25(row["frequency"], row["token_count"], frequencies[term],
                                     stats["count"], stats["avg"] or 1.0) * weights[term]
                 if row["kind"] == "module":
                     contribution *= 0.55
-                name_terms = set(tokenize(row["name"]))
-                if strategy != "keyword" and term in name_terms:
+                if strategy != "keyword" and row["name"] not in names:
+                    names[row["name"]] = set(tokenize(row["name"]))
+                matches_name = strategy != "keyword" and term in names[row["name"]]
+                if matches_name:
                     contribution *= 2.5 if strategy == "hybrid" else 3.5
                 scores[unit_id] += contribution
                 reason = f'中文提示“{aliases[term]}”→ {term}' if term in aliases else f'关键词“{term}”'
-                if strategy != "keyword" and term in name_terms:
+                if matches_name:
                     reason += "匹配符号名"
                 if reason not in reasons[unit_id] and len(reasons[unit_id]) < 6:
                     reasons[unit_id].append(reason)
@@ -676,7 +826,7 @@ class KnowledgeStore:
             _bounded_text(group, "检索词组", 200).strip() for group in (groups or []))])))
         if strategy == "fixed":
             with self._connection() as connection:
-                self._revision(connection, revision_id)
+                self._revision(connection, revision_id, id_only=True)
                 rows = connection.execute("""
                     SELECT id,symbol_id,path,name,kind,start_line,end_line,content
                     FROM code_units WHERE revision_id=? AND kind='module'
@@ -762,14 +912,15 @@ class KnowledgeStore:
         project_id = _identifier(project_id, "项目 ID")
         with self._connection(write=True) as connection:
             connection.execute("DELETE FROM projects WHERE id=?", (project_id,))
+        self._term_cache = (None, {})
 
     def compare_revisions(self, base_id: str, target_id: str) -> dict:
         """Compare same-project snapshots; only unambiguous exact-content moves rename."""
         base_id = _identifier(base_id, "基础版本 ID")
         target_id = _identifier(target_id, "目标版本 ID")
         with self._connection() as connection:
-            base = self._revision(connection, base_id)
-            target = self._revision(connection, target_id)
+            base = self._revision(connection, base_id, id_only=True)
+            target = self._revision(connection, target_id, id_only=True)
             if base["project_id"] != target["project_id"]:
                 raise ValueError("仅支持比较同一项目的两个版本。")
             base_files = {row["path"]: dict(row) for row in connection.execute(

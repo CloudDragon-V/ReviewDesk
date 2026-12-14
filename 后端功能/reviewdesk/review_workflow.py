@@ -1,27 +1,36 @@
 """A unified review workflow with single-use previews and independent billing receipts."""
 
-from copy import deepcopy
-from dataclasses import asdict
 import hashlib
 import json
 import time
+from copy import deepcopy
+from dataclasses import asdict
+from typing import TYPE_CHECKING
 
 from .analysis import analyze_sources
-from .providers import pricing_info, provider_for_model, provider_label, review_output_tokens
 from .context import source_lines
 from .models import SourceFile
-from .review_store import ReviewStore
-from .service import ReviewService, render_report, review_context_evidence
-from .storage import result_from_dict
+from .providers import (
+    pricing_info,
+    provider_for_model,
+    provider_label,
+    review_output_tokens,
+)
 from .quality_dimensions import normalize_review_dimensions, normalize_specification
+from .review_store import ReviewStore
+from .service import ReviewService, render_report
+from .storage import result_from_dict
 
-REVIEW_ENGINE_VERSION = "review-v5-quality-1-ruff-0.17.2"
+if TYPE_CHECKING:
+    from .workbench import Workbench
+
+REVIEW_ENGINE_VERSION = "review-v5-quality-2-ruff-0.17.2"
 
 
 class ReviewWorkflow:
     """Mixin for Workbench; its queue, lock and credentials remain the single owner."""
 
-    def _review_store(self) -> ReviewStore:
+    def _review_store(self: "Workbench") -> ReviewStore:
         with self.lock:
             if not hasattr(self, "_reviews"):
                 self._reviews = ReviewStore(self.directory / "reviews.db")
@@ -42,10 +51,9 @@ class ReviewWorkflow:
                 request.get('specification_id') or None,
                 request.get('_specification', {}).get('sha256'), request.get('git_scope_id') or None)
 
-    def _resolve_review_request(self, request: dict) -> dict:
+    def _resolve_review_request(self: "Workbench", request: dict, revision: dict) -> dict:
         """Resolve only immutable, same-project metadata from local stores."""
         request = deepcopy(request)
-        revision = self.get_revision(request['revision_id'])
         request['review_dimensions'] = normalize_review_dimensions(request.get('review_dimensions'))
         request['_specification'], request['_git_scope'] = {}, None
         if request.get('specification_id'):
@@ -59,8 +67,9 @@ class ReviewWorkflow:
             request['_git_scope'] = scope
         return request
 
-    def _review_fingerprint(self, request: dict) -> str:
-        data = {'parameters': self._review_parameters(request), 'use_ai': request.get('use_ai', False)}
+    @staticmethod
+    def _review_fingerprint(parameters: tuple, use_ai: bool) -> str:
+        data = {'parameters': parameters, 'use_ai': use_ai}
         return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True,
                                          separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
 
@@ -101,7 +110,7 @@ class ReviewWorkflow:
         analysis.limitations = list(dict.fromkeys(analysis.limitations))
         return analysis
 
-    def _target_review(self, revision: dict, request: dict) -> dict | None:
+    def _target_review(self: "Workbench", revision: dict, request: dict) -> dict | None:
         selection = request.get("evidence_selection")
         if not selection:
             return None
@@ -113,23 +122,22 @@ class ReviewWorkflow:
         return {"revision_id": revision["revision_id"], "project_name": revision["project_name"],
                 "query": selection["query"], "hits": hits}
 
-    def preview_review(self, request: dict) -> dict:
+    def preview_review(self: "Workbench", request: dict) -> dict:
         """Freeze the exact analyzed files, context and cost options for ten minutes."""
-        request = self._resolve_review_request(request)
-        parameters = self._review_parameters(request)
         revision = self.get_revision(request["revision_id"])
+        request = self._resolve_review_request(request, revision)
+        parameters = self._review_parameters(request)
         analysis = self._review_analysis(revision, request)
         target = self._target_review(revision, request)
-        context, _, upper = ReviewService(persist=False).prepare_review(analysis, targeted=target, **self._review_options(request))
+        context, _, upper, selected = ReviewService(persist=False).prepare_review_evidence(
+            analysis, targeted=target, **self._review_options(request))
         identifier = self._register_preview("review", parameters=parameters, analysis=analysis,
-                                            context=context, target=target, project_name=revision["project_name"])
+                                            context=deepcopy(context), target=target)
         coverage = [{"path": source.path, "total_lines": len(source_lines(source.content)),
                      "included_lines": sum(end-start+1 for start, end in context.included_spans.get(source.path, []))}
                     for source in analysis.files]
-        selected = review_context_evidence(analysis, request.get('budget', 6000), request.get('strategy', 'dependency'),
-            review_dimensions=request['review_dimensions'], specification=request['_specification'], targeted=target)
         return {**selected, "preview_id": identifier, "context": context.text, "included_spans": context.included_spans,
-                "estimated_tokens": context.estimated_tokens, "estimated_cost_cny": str(upper),
+                "estimated_tokens": context.estimated_tokens, "estimated_cost_cny": str(upper) if upper is not None else None,
                 "limitations": list(dict.fromkeys(analysis.limitations + context.limitations)),
                 "files": list(context.included_spans), "coverage": coverage,
                 "max_output_tokens": review_output_tokens(request.get("model", "deepseek-flash")),
@@ -138,15 +146,15 @@ class ReviewWorkflow:
                 'specification': request['_specification'],
                 'git_scope_id': request.get('git_scope_id')}
 
-    def generate_review(self, request: dict) -> str:
+    def generate_review(self: "Workbench", request: dict) -> str:
         """Queue one review, consuming an AI confirmation only if submission succeeds."""
-        request = self._resolve_review_request(request)
+        identity = self.knowledge.revision_identity(request['revision_id'])
+        request = self._resolve_review_request(request, identity)
         parameters = self._review_parameters(request)
-        fingerprint = self._review_fingerprint(request)
+        fingerprint = self._review_fingerprint(parameters, request.get('use_ai', False))
         previous = self.store.find_submission('review', request.get('client_request_id'), fingerprint)
         if previous:
             return previous
-        self.get_revision(request["revision_id"])
         model = request.get('model', 'deepseek-flash')
         key = self.key(provider_for_model(model)) if request.get("use_ai") else ""
         if request.get("use_ai") and not key:
@@ -162,17 +170,22 @@ class ReviewWorkflow:
                         or time.monotonic() - preview["created"] >= 600
                         or preview["parameters"] != parameters):
                     raise ValueError("请重新预览并确认本次审查的源码与费用。")
-                preview = deepcopy(preview)
+                # The queue takes ownership of this one-use snapshot. Revalidate its
+                # evidence before sending rather than deep-copying the entire graph.
 
             def review(job: str) -> dict:
                 self.store.record_stage(job, 'analyzing', '核对源码版本、需求快照和三方向范围')
                 self.store.update_job(job, "running", 15, "检查当前版本的源码与本地规则")
-                revision = self.get_revision(request["revision_id"])
-                analysis = preview["analysis"] if preview else self._review_analysis(revision, request)
-                target = preview["target"] if preview else self._target_review(revision, request)
+                if preview:
+                    self.knowledge.require_revision(request["revision_id"])
+                    analysis, target = preview["analysis"], preview["target"]
+                else:
+                    revision = self.get_revision(request["revision_id"])
+                    analysis = self._review_analysis(revision, request)
+                    target = self._target_review(revision, request)
                 self.store.update_job(job, "running", 45, "正在审查；模型失败时保留本地检查结果")
                 result = ReviewService(persist=False).review(
-                    analysis, revision["project_name"], use_api=bool(request.get("use_ai")), api_key=key,
+                    analysis, identity["project_name"], use_api=bool(request.get("use_ai")), api_key=key,
                     prepared_context=preview["context"] if preview else None, targeted=target,
                     usage_callback=lambda status, usage: self.store.record_usage(job, status, asdict(usage)),
                     **self._review_options(request))
@@ -185,12 +198,13 @@ class ReviewWorkflow:
                     result.coverage['finding_origins'] = classify_findings(result.findings, scope)
                 result.coverage.update(selected_paths=[source.path for source in analysis.files],
                                        revision_id=request['revision_id'], git_scope_id=request.get('git_scope_id'))
+                report = result.to_dict()
                 self.store.save_checkpoint(job, 'review_result',
-                                           {'revision_id': request['revision_id'], 'report': result.to_dict()})
+                                           {'revision_id': request['revision_id'], 'report': report})
                 self.store.record_stage(job, 'result_ready', '完整审查结果已保存为恢复记录；后续失败可恢复保存。')
                 self.store.update_job(job, "running", 90, "保存审查报告与问题状态")
                 self.store.record_stage(job, 'saving_report', '保存报告与核查状态')
-                saved = self._review_store().save(request["revision_id"], result, task_id=job)
+                saved = self._review_store().save(request["revision_id"], report, task_id=job)
                 self.store.record_stage(job, 'report_saved', '报告已保存')
                 return {"review_id": saved["id"], "revision_id": request["revision_id"],
                         "mode": result.mode, "finding_count": len(result.findings)}
@@ -200,23 +214,23 @@ class ReviewWorkflow:
                 self.previews.pop(request["preview_id"], None)
             return identifier
 
-    def get_review(self, identifier: str) -> dict:
+    def get_review(self: "Workbench", identifier: str) -> dict:
         """Load a complete report with revision identity and triage statuses."""
         return self._review_store().get(identifier)
 
-    def list_reviews(self, revision_id: str) -> list[dict]:
+    def list_reviews(self: "Workbench", revision_id: str) -> list[dict]:
         """List reports belonging only to the selected version."""
-        self.get_revision(revision_id)
+        self.knowledge.require_revision(revision_id)
         return self._review_store().list(revision_id)
 
-    def update_finding(self, identifier: str, index: int, status: str, judgment_note: str | None = None) -> dict:
+    def update_finding(self: "Workbench", identifier: str, index: int, status: str, judgment_note: str | None = None) -> dict:
         """Mark a finding for manual review without modifying reviewed code."""
         return self._review_store().update_finding(identifier, index, status, judgment_note)
 
-    def review_download(self, identifier: str, format: str = "md") -> str:
+    def review_download(self: "Workbench", identifier: str, format: str = "md") -> str:
         """Render the latest persisted statuses as Markdown or JSON."""
         return render_report(result_from_dict(self.get_review(identifier)["report"]), format)
 
-    def delete_revision_reviews(self, revision_ids: list[str]) -> None:
+    def delete_revision_reviews(self: "Workbench", revision_ids: list[str]) -> None:
         """Called under the owning Workbench lock when a project is deleted."""
         self._review_store().delete_revisions(revision_ids)

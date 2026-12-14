@@ -76,6 +76,116 @@ test('execution entry captures all current-project drafts and latest revision wi
   } finally { f.stop() }
 })
 
+test('guided generation restores run settings only after a successful revision switch and never executes', async () => {
+  const f = await workspace()
+  try {
+    const settings = { entryPath: 'b.py', argsText: '--filter', stdinText: 'local only' }
+    f.state.openExecution()
+    f.state.openGeneration(true, settings)
+    assert.equal(f.state.runOpen.value, false)
+    assert.equal(f.state.continueToRun.value, true)
+    const snapshot = JSON.parse(JSON.stringify(f.state.generationContext.value))
+    assert.doesNotMatch(JSON.stringify(snapshot), /local only|--filter/)
+    f.committed()
+    await f.state.generationApplied({ result: { project_id: 'p1', revision_id: 'r2', changed_paths: ['a.py'] }, snapshot })
+    assert.equal(f.state.revision.value.revision_id, 'r2')
+    assert.deepEqual(f.state.executionContext.value.runSettings, settings)
+    assert.equal(f.state.runOpen.value, true)
+    assert.equal(f.state.continueToRun.value, false)
+    assert.equal(f.calls.some(call => call.url === '/api/execution/start'), false)
+    f.state.openGeneration(true, settings)
+    f.state.closeGeneration()
+    f.state.openGeneration()
+    assert.equal(f.state.continueToRun.value, false)
+    assert.equal(f.state.runSettings.value, null)
+  } finally { f.stop() }
+})
+
+test('continuation targets the current draft only after confirmation, without opening a model or saving', async () => {
+  const f = await workspace()
+  try {
+    const s = f.state, edits = []
+    s.editorRef.value = { insertIntent: (...args) => edits.push(args), focus() {} }
+    s.currentDraft.value.content = 'manual = True'
+    s.memoryOpen.value = true
+    const count = f.calls.length
+    s.continueRequirement({ path: 'a.py', revisionId: 'old', reference: '原文' })
+    s.continueRequirement({ path: 'b.py', revisionId: 'r1', reference: '原文' })
+    assert.equal(s.intentTarget.value, null)
+    s.continueRequirement({ path: 'a.py', revisionId: 'r1', reference: '原文' })
+    assert.equal(s.memoryOpen.value, false)
+    assert.equal(s.intentTarget.value.path, 'a.py')
+    assert.equal(s.intentTarget.value.reference, '原文')
+    assert.equal(s.currentDraft.value.content, 'manual = True')
+    assert.deepEqual(edits, [])
+    await s.submitIntent('## 继续修改 ##')
+    assert.deepEqual(edits, [['## 继续修改 ##', true]])
+    assert.equal(f.calls.length, count)
+  } finally { f.stop() }
+})
+
+test('an old applied event cannot send another revision to the run panel', async () => {
+  const f = await workspace()
+  try {
+    f.state.openGeneration(true)
+    const count = f.calls.length
+    await f.state.generationApplied({ result: { project_id: 'other', revision_id: 'r2' }, snapshot: { revision_id: 'old' } })
+    assert.equal(f.state.runOpen.value, false)
+    assert.equal(f.state.revision.value.revision_id, 'r1')
+    assert.equal(f.calls.length, count)
+  } finally { f.stop() }
+})
+
+test('saved diagnostics follow the selected file, hide on edits, and offer a local repair only after confirmation', async () => {
+  const f = await workspace()
+  try {
+    const s = f.state
+    const a = { tool: 'ty', code: 'T1', message: '类型错误', path: 'a.py', line: 1 }
+    const b = { tool: 'Ruff', code: 'F1', message: '变量未定义', path: 'b.py', line: 1, suggestion: '请补充定义' }
+    s.revision.value = { ...s.revision.value, program: { generation: { checks: { new: [a], existing: [b], resolved: [a] } } } }
+    await Vue.nextTick()
+    assert.deepEqual(s.fileDiagnostics.value, [a])
+    assert.equal(s.generationDiagnostics.value.length, 2)
+    s.locateDiagnostic(b)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(s.sourcePath.value, 'b.py')
+    assert.equal(s.activeDiagnostic.value, b)
+    assert.deepEqual(s.fileDiagnostics.value, [b])
+    assert.equal(s.sourceLine.value, 1)
+    s.draftDiagnosticRepair()
+    assert.equal(s.intentTarget.value.kind, 'diagnostic')
+    assert.match(s.intentTarget.value.description, /Ruff F1.*\n变量未定义\n请补充定义/)
+    assert.equal(s.currentDirty.value, false)
+    s.intentTarget.value = null
+    s.editorDrafts.value['p1:a.py'].content += '# edited'
+    assert.equal(s.fileDiagnostics.value, undefined)
+    assert.equal(s.activeDiagnostic.value, undefined)
+    s.draftDiagnosticRepair()
+    assert.equal(s.intentTarget.value, null)
+    s.editorDrafts.value['p1:a.py'].content = f.files['a.py']
+    s.revision.value = { ...s.revision.value, revision_id: 'r0' }
+    assert.equal(s.activeDiagnostic.value, undefined)
+    assert.equal(f.calls.some(call => /\/api\/(?:editor\/save|generation|execution)/.test(call.url)), false)
+  } finally { f.stop() }
+})
+
+test('repair handoff waits for review and inserts only into its original entry file', async () => {
+  const f = await workspace()
+  try {
+    const inserted = []
+    f.state.editorRef.value = { insertIntent: (...args) => inserted.push(args), focus() {}, goToLine() {} }
+    f.state.openExecution()
+    await f.state.writeRepair({ path: 'b.py', description: '运行失败，请修复。' })
+    assert.equal(f.state.runOpen.value, false)
+    assert.equal(f.state.intentTarget.value.path, 'b.py')
+    assert.equal(f.state.intentTarget.value.kind, 'repair')
+    assert.deepEqual(inserted, [])
+    await f.state.submitIntent('## 修复输入 ##')
+    assert.deepEqual(inserted, [['## 修复输入 ##', true]])
+    assert.equal(f.calls.some(call => /\/api\/(?:editor\/save|generation|execution)/.test(call.url)), false)
+  } finally { f.stop() }
+})
+
 test('successful apply clears only matching committed drafts and preserves later edits and other projects', async () => {
   const f = await workspace()
   try {

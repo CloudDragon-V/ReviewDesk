@@ -9,17 +9,21 @@ from decimal import Decimal
 from typing import Any
 
 from .api import ApiError, JsonApiClient
+from .model_catalog import discovered
 from .models import Usage
 
 BASE_URL = "https://api.openai.com/v1"
 PRICE_SOURCE = "https://developers.openai.com/api/docs/pricing"
-PRICE_DATE = "2026-11-22"
+PRICE_DATE = "2026-12-12"
 BUDGET_USD_TO_CNY = Decimal("7.20")
 PRICING_NOTE = "美元单价按 1 USD = 7.20 CNY 的固定预算系数折算；该系数用于预算，不是实时汇率。"
 # USD / million: input, cached input, cache write, output. Official model pages:
 # https://developers.openai.com/api/docs/models/{model}
 PRICES = {
     "gpt-6.2-sol": ("2", "0.10", "2.50", "10"),
+    "gpt-6.3-astra": ("8", "0.40", "10", "40"),
+    "gpt-6.1-terra": ("1", "0.05", "1.25", "5"),
+    "gpt-6-luna": ("0.10", "0.01", "0.125", "0.50"),
     "gpt-6.2-astra": ("8", "0.40", "10", "40"),
     "gpt-6.1-sol": ("2", "0.10", "2.50", "10"),
     "gpt-6-astra": ("10", "1", "12.50", "50"),
@@ -27,7 +31,7 @@ PRICES = {
     "gpt-5.4": ("2.50", "0.25", "2.50", "15"),
 }
 OPENAI_MODELS = tuple(PRICES)
-REASONING_MODELS = frozenset(("gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-astra"))
+REASONING_MODELS = frozenset(m for m in PRICES if m.startswith("gpt-6"))
 MAX_ERROR_BODY_BYTES = 16_384
 _ERROR_CODES = frozenset({
     "invalid_request_error", "invalid_parameter", "unsupported_parameter", "unsupported_value",
@@ -96,7 +100,7 @@ def http_error(status: int, body: bytes = b"") -> ApiError:
 
 def output_tokens(model: str) -> int:
     """Include room for reasoning tokens in the reviewed request budget."""
-    return 8192 if model in REASONING_MODELS else 2500
+    return 8192 if model in REASONING_MODELS or model not in PRICES else 2500
 
 
 def estimate_cost_usd(model: str, prompt: int, completion: int, hit: int = 0,
@@ -115,6 +119,8 @@ def unknown_usage(model: str, **kwargs: Any) -> Usage:
     values = {"provider": "openai", "model": model, "price_source": PRICE_SOURCE,
               "price_checked_at": PRICE_DATE, "budget_usd_to_cny": str(BUDGET_USD_TO_CNY),
               "pricing_note": PRICING_NOTE}
+    if model not in PRICES:
+        values.update(pricing_note="暂无已核验单价，费用未知。", estimated_cost_cny="未知")
     values.update(kwargs)
     return Usage(**values)
 
@@ -136,6 +142,10 @@ def parse_usage(data: Any, model: str) -> Usage:
     if hit + writes > prompt or ("total_tokens" in data and (
             type(data["total_tokens"]) is not int or data["total_tokens"] != prompt + completion)):
         return unknown
+    if model not in PRICES:
+        return unknown_usage(model, prompt_tokens=prompt, completion_tokens=completion,
+                             cache_hit_tokens=hit, cache_write_tokens=writes, actual=True,
+                             note="API 返回 Token 用量，费用未知，请以服务商账单为准。")
     usd = estimate_cost_usd(model, prompt, completion, hit, cache_write=writes)
     return unknown_usage(model, prompt_tokens=prompt, completion_tokens=completion,
                          cache_hit_tokens=hit, cache_write_tokens=writes, actual=True,
@@ -147,12 +157,14 @@ def parse_usage(data: Any, model: str) -> Usage:
 def response_payload(instructions: str, context: str | list[dict], model: str, max_tokens: int, *,
                      reasoning: bool = False, json_output: bool = False, stream: bool = False) -> dict:
     """Build the stateless Responses request used by reviews and editor chats."""
-    if model not in OPENAI_MODELS:
+    if model not in OPENAI_MODELS and not discovered("openai", model):
         raise ApiError("model", "请选择支持的 GPT 模型。")
     effort = "high" if reasoning else "medium" if model in REASONING_MODELS else "none"
     payload = {"model": model, "instructions": instructions, "input": context,
                "reasoning": {"effort": effort}, "max_output_tokens": max_tokens,
                "store": False, "stream": stream, "service_tier": "default"}
+    if model not in PRICES:
+        payload.pop("reasoning")
     if json_output:
         # Responses checks input messages for an explicit JSON instruction.
         # Keep the reviewed context verbatim and count the same instructions

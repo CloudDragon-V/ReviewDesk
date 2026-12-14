@@ -1,0 +1,14 @@
+# Windows x64, CPython 3.14. Native workspace and its local analysis tools.
+PySide6-Essentials==6.11.2
+shiboken6==6.11.2
+ruff==0.17.2
+ty==1.4.0
+
+# Packaging tools used by scripts/build_desktop.py.
+PyInstaller==6.22.2
+pyinstaller-hooks-contrib==2026.7
+altgraph==0.17.5
+packaging==26.3
+pywin32-ctypes==0.2.3
+pefile==2024.8.26
+setuptools==84.0.0

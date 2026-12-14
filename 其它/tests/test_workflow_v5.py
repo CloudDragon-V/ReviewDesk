@@ -1,14 +1,13 @@
 """Production review failure boundaries with real SQLite and mocked paid transport."""
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
 import hashlib
 import json
-from pathlib import Path
 import sqlite3
 import tempfile
-import threading
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
 from unittest.mock import patch
 
 from reviewdesk.models import Usage
@@ -119,9 +118,54 @@ class ReviewV5WorkflowTests(unittest.TestCase):
             recovered = self.workspace.recover_review_job(identifier)
             self.assertEqual(recovered['status'], 'succeeded')
             self.assertTrue(recovered['result']['recovered_without_api'])
+            self.assertIsNone(self.workspace.store.get_checkpoint(identifier))
             self.assertEqual(complete.call_count, 1)
             self.workspace.recover_review_job(identifier)
         self.assertEqual(len(self.workspace.list_reviews(self.revision)), 1)
+
+    def test_preview_selects_once_and_send_rechecks_without_refetching_sources(self):
+        from reviewdesk import service
+        with (patch.object(service, 'review_context_evidence', wraps=service.review_context_evidence) as select,
+              patch.object(self.workspace, 'get_revision', wraps=self.workspace.get_revision) as read):
+            request, preview = self.ai_request('review-single-preview')
+            self.assertEqual((read.call_count, select.call_count), (1, 1))
+            preview['included_spans'].clear()  # The caller cannot mutate the frozen copy.
+            with patch('reviewdesk.service.DeepSeekClient.complete', return_value=({'findings': []}, Usage())) as api:
+                job = self.wait(self.workspace.generate_review(request))
+            self.assertEqual(api.call_count, 1)
+            self.assertEqual(api.call_args.args[1], preview['context'])
+            self.assertEqual((read.call_count, select.call_count), (1, 2))
+        self.assertIsNone(self.workspace.store.get_checkpoint(job['id']))
+        store = self.workspace._review_store()
+        with patch.object(store, '_decode', side_effect=AssertionError('full report not needed')):
+            row = self.workspace.list_reviews(self.revision)[0]
+        self.assertEqual(row['id'], job['result']['review_id'])
+        self.assertEqual(row['finding_count'], job['result']['finding_count'])
+        self.assertNotIn('report', row)
+
+    def test_project_summary_filters_before_limit_and_avoids_task_details(self):
+        store = self.workspace.store
+        with store.connect() as db:
+            db.executemany("INSERT INTO jobs VALUES(?,?,?,?,?,?,?,?,?)", [
+                (str(i),'review','succeeded',100,'done',json.dumps({'project_id': 'other'}),None,'2999','2999')
+                for i in range(60)])
+        with patch.object(store, '_job_details', side_effect=AssertionError('no event queries')):
+            self.assertEqual(len(store.job_summaries()), 50)
+            jobs = store.project_jobs(self.project, [self.revision])
+        self.assertEqual([j['kind'] for j in jobs], ['import'])
+        self.assertNotIn('result', jobs[0])
+
+    def test_success_and_checkpoint_cleanup_rollback_together(self):
+        store = self.workspace.store
+        job = store.create_job('review')
+        store.save_checkpoint(job, 'review_result', {'revision_id': self.revision})
+        with store.connect() as db:
+            db.execute("""CREATE TRIGGER stop_delete BEFORE DELETE ON job_checkpoints
+                BEGIN SELECT RAISE(ABORT,'simulated failure'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            store.update_job(job, 'succeeded', 100, 'done', {'review_id': 'example'})
+        self.assertEqual(store.get_job(job)['status'], 'queued')
+        self.assertIsNotNone(store.get_checkpoint(job))
 
     def test_task_failure_after_report_save_does_not_duplicate_report_on_recovery(self):
         original = self.workspace.store.update_job

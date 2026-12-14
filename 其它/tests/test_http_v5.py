@@ -89,6 +89,20 @@ class ProductionHTTPTests(unittest.TestCase):
                 "environment": {"python": "external-fixture", "os": "test"}, "exit_code": 0,
                 "command": "external test invocation (not executed by ReviewDesk)", **extra}
 
+    def test_open_project_reads_one_snapshot_and_still_rejects_unknown_revisions(self):
+        revision_id = self.imported("中文项目")["revision_id"]
+        expected = self.workspace.get_revision(revision_id)
+        knowledge = self.workspace.knowledge
+        with patch.object(knowledge, "get_revision", wraps=knowledge.get_revision) as read:
+            self.assertEqual(self.okay(self.get("/api/revisions/" + revision_id)), expected)
+            for route in ("/api/manuals?revision_id={}", "/api/reviews?revision_id={}",
+                          "/api/revisions/{}/evidence"):
+                self.okay(self.get(route.format(revision_id)))
+                missing = self.get(route.format("0" * len(revision_id)))
+                self.assertEqual(missing.status_code, 400)
+                self.assertIn("不存在或已删除", missing.json()["detail"])
+            read.assert_called_once_with(revision_id)
+
     def test_preview_budget_specification_dimensions_and_actual_send_are_identical(self):
         imported = self.imported()
         spec = self.okay(self.post(f"/api/projects/{imported['project_id']}/specifications", {

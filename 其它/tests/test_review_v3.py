@@ -163,6 +163,17 @@ class ReviewWorkflowTests(unittest.TestCase):
 
 
 class RuffAdapterTests(unittest.TestCase):
+    @unittest.skipUnless(ruff_executable(), "Ruff is optional outside the packaged environment")
+    def test_ruff_preserves_physical_lines_and_exact_evidence(self):
+        for newline in ("\n", "\r\n"):
+            for extra in ("", "y = 2" + newline):
+                with self.subTest(newline=newline, extra=extra):
+                    content = f"x = 1{newline}print(missing){newline}{extra}"
+                    findings, notes = check_sources([SourceFile("main.py", content)])
+                    self.assertEqual(notes, [])
+                    self.assertEqual([(f.rule_id, f.start_line, f.end_line, f.evidence) for f in findings],
+                                     [("F821", 2, 2, "print(missing)")])
+
     def test_absent_binary_explicitly_falls_back(self):
         with patch("reviewdesk.ruff_adapter.ruff_executable", return_value=None):
             findings, notes = check_sources([SourceFile("a.py", "value=unknown\n")])

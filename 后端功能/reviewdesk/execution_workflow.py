@@ -1,5 +1,7 @@
 """Explicit local Python compilation and managed execution; never a sandbox."""
 from collections import OrderedDict
+from contextlib import contextmanager
+import hashlib
 import json
 import io
 import math
@@ -15,6 +17,7 @@ import tokenize
 from uuid import uuid4
 import warnings
 
+from .analysis import PYTHON_SUFFIXES
 from .editor_workflow import _check_local_chain, _local_path
 from .generation_workflow import _check_frozen, _freeze
 from .intent_precompile import scan_requirements
@@ -24,6 +27,7 @@ from .runtime_process import spawn_owned
 MAX_OUTPUT_BYTES = 128 * 1024
 MAX_STDIN_BYTES = 64 * 1024
 MAX_TIMEOUT_SECONDS = 300
+DESKTOP_MAX_TIMEOUT_SECONDS = 1800
 HANDSHAKE = b'REVIEWDESK_RUN\n'
 _BOOTSTRAP = r'''
 import sys
@@ -68,7 +72,7 @@ def _environment() -> dict[str, str]:
 
 def _checked_path(value: str) -> str:
     path = _relative_path(value)
-    if Path(path).suffix.lower() != '.py' or any(ntpath.isreserved(part) for part in path.split('/')):
+    if Path(path).suffix.lower() not in PYTHON_SUFFIXES or any(ntpath.isreserved(part) for part in path.split('/')):
         raise ValueError('入口必须是项目内有效的 Python 文件。')
     return path
 
@@ -118,6 +122,13 @@ def _check_compile(files: dict[str, str], revision_id: str, includes_drafts: boo
             'requirements': requirements, 'diagnostics': diagnostics}
 
 
+def _compile_key(frozen: dict) -> tuple:
+    """Remember only content digests. A cache hit never authorizes a launch or a write."""
+    return (frozen['revision_id'], tuple(
+        (path, item['disk_sha256'], hashlib.sha256(item['content'].encode('utf-8')).digest())
+        for path, item in frozen['opened'].items()))
+
+
 class ExecutionManager:
     """Keep at most one owned process tree and bounded session-only output."""
 
@@ -126,7 +137,9 @@ class ExecutionManager:
         self._lock = threading.RLock()
         self._runs = OrderedDict()
         self._active = None
+        self._batch = None
         self._closed = False
+        self._last_passed = None
 
     def runtime_info(self) -> dict:
         """Describe the bundled standard-library interpreter without executing it."""
@@ -135,13 +148,17 @@ class ExecutionManager:
         label = '内置 Python（标准库）' if getattr(sys, 'frozen', False) else '当前 Python（标准库隔离模式）'
         return {'builtin': {'available': executable.is_file(), 'path': str(executable), 'label': label},
                 'compile_python_version': '.'.join(map(str, sys.version_info[:3])),
-                'max_timeout_seconds': MAX_TIMEOUT_SECONDS, 'max_output_bytes': MAX_OUTPUT_BYTES}
+                'max_timeout_seconds': MAX_TIMEOUT_SECONDS, 'max_output_bytes': MAX_OUTPUT_BYTES,
+                'desktop_max_timeout_seconds': DESKTOP_MAX_TIMEOUT_SECONDS}
 
     def compile(self, revision_id: str, drafts: list[dict] | None = None) -> dict:
         """Compile raw editor snapshots in memory; do not import or execute sources."""
         with self.workspace.lock:
             frozen = _freeze(self.workspace, revision_id, drafts or [])
-        return _check_compile(frozen['files'], revision_id, bool(drafts))
+        result = _check_compile(frozen['files'], revision_id, bool(drafts))
+        if not drafts and result['ok']:
+            self._last_passed = _compile_key(frozen)
+        return result
 
     def _interpreter(self, supplied: str) -> tuple[str, bool]:
         if not supplied:
@@ -201,8 +218,69 @@ class ExecutionManager:
             if not valid:
                 raise ValueError('所选程序未返回有效的 Python 3 标识，请选择 python.exe。')
 
+    @contextmanager
+    def snapshot_runner(self, revision_id: str):
+        """Reserve the runner for a batch of private checks of one saved revision."""
+        stop, finished = threading.Event(), threading.Event()
+        with self._lock:
+            if self._closed:
+                raise ValueError('运行管理器已关闭，请重新启动软件。')
+            if self._active or self._batch:
+                raise ValueError('已有程序正在运行，请等待结束或先停止。')
+            self._batch = (stop, finished)
+        try:
+            with self.workspace.lock:
+                frozen = _freeze(self.workspace, revision_id, [])
+                self._require_compiled(frozen)
+                executable, _ = self._interpreter('')
+                files = {_checked_path(path): _snapshot_bytes(path, text) for path, text in frozen['files'].items()}
+                if len({path.casefold() for path in files}) != len(files):
+                    raise ValueError('源码路径存在大小写冲突，请重命名后再运行。')
+                _check_frozen(self.workspace, frozen)
+
+            def run(bootstrap: str, payload: str, timeout: float):
+                if stop.is_set():
+                    raise ValueError('本次检查已停止。')
+                try:
+                    with tempfile.TemporaryDirectory(prefix='reviewdesk-check-run-') as cwd:
+                        for path, data in files.items():
+                            target = Path(cwd) / path
+                            target.parent.mkdir(parents=True, exist_ok=True)
+                            with target.open('xb') as stream:
+                                stream.write(data)
+                        command = [executable, '-I', '-S', '-B', '-u', '-X', 'utf8', '-c', bootstrap]
+                        env = dict(_environment(), TEMP=cwd, TMP=cwd, TMPDIR=cwd)
+                        process, tree = spawn_owned(command, cwd=cwd, env=env, limited=True)
+                        record = {'process': process, 'tree': tree, 'started': time.monotonic(),
+                                  'stdout_bytes': bytearray(), 'stderr_bytes': bytearray(),
+                                  'truncated': False, 'directory': None, 'stop_reason': None, 'stop_event': stop,
+                                  'private': True}
+                        self._monitor(record, payload, timeout)
+                        return record
+                except (OSError, ValueError) as exc:
+                    raise ValueError('无法创建临时副本或受限 Python 进程，请检查系统权限和资源限制。') from exc
+
+            yield frozenset(files), run
+        finally:
+            with self._lock:
+                stop.set()
+                self._batch = None
+                finished.set()
+
+    def _require_compiled(self, frozen: dict) -> None:
+        key = _compile_key(frozen)
+        if self._last_passed == key:
+            return
+        checked = _check_compile(frozen['files'], frozen['revision_id'], False)
+        if checked['status'] == 'blocked':
+            raise ValueError('项目仍有待实现的 ## 需求块，请先生成并应用代码后运行。')
+        if not checked['ok']:
+            raise ValueError('项目未通过编译检查，请先查看编译诊断。')
+        self._last_passed = key
+
     def start(self, revision_id: str, entry_path: str, interpreter_path: str = '',
-              args: list[str] | None = None, stdin: str = '', timeout_seconds: float = 30) -> str:
+              args: list[str] | None = None, stdin: str = '', timeout_seconds: float = 30, *,
+              desktop: bool = False) -> str:
         """Run saved files only, retaining the local folder's cwd and resource paths."""
         entry_path = _checked_path(entry_path)
         args = [] if args is None else args
@@ -216,23 +294,20 @@ class ExecutionManager:
             valid_stdin = False
         if not valid_stdin:
             raise ValueError('标准输入最多为 64 KiB 文本。')
+        limit = DESKTOP_MAX_TIMEOUT_SECONDS if desktop else MAX_TIMEOUT_SECONDS
         if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
-                or not 1 <= timeout_seconds <= MAX_TIMEOUT_SECONDS):
-            raise ValueError('运行时限必须在 1 至 300 秒之间。')
+                or not 1 <= timeout_seconds <= limit):
+            raise ValueError(f'运行时限必须在 1 至 {limit} 秒之间。')
         with self._lock:
             if self._closed:
                 raise ValueError('运行管理器已关闭，请重新启动软件。')
-            if self._active:
+            if self._active or self._batch:
                 raise ValueError('已有程序正在运行，请等待结束或先停止。')
             with self.workspace.lock:
                 frozen = _freeze(self.workspace, revision_id, [])
                 if entry_path not in frozen['files']:
                     raise ValueError('入口不在当前项目的源码清单中。')
-                checked = _check_compile(frozen['files'], revision_id, False)
-                if checked['status'] == 'blocked':
-                    raise ValueError('项目仍有待实现的 ## 需求块，请先生成并应用代码后运行。')
-                if not checked['ok']:
-                    raise ValueError('项目未通过编译检查，请先查看编译诊断。')
+                self._require_compiled(frozen)
                 interpreter, external = self._interpreter(interpreter_path)
                 _, project = _check_frozen(self.workspace, frozen)
                 directory = None
@@ -244,20 +319,27 @@ class ExecutionManager:
                 else:
                     encoded = {_checked_path(relative): _snapshot_bytes(relative, content)
                                for relative, content in frozen['files'].items()}
-                    directory = tempfile.TemporaryDirectory(prefix='reviewdesk-run-')
+                    if desktop:
+                        from .desktop_runtime import DesktopSources
+                        directory = DesktopSources(self.workspace.directory, frozen['project_id'], encoded)
+                    else:
+                        directory = tempfile.TemporaryDirectory(prefix='reviewdesk-run-')
+                        try:
+                            for relative, data in encoded.items():
+                                target = Path(directory.name).joinpath(*relative.split('/'))
+                                target.parent.mkdir(parents=True, exist_ok=True)
+                                target.write_bytes(data)
+                        except BaseException:
+                            directory.cleanup()
+                            raise
                     cwd = directory.name
-                    try:
-                        for relative, data in encoded.items():
-                            target = Path(cwd).joinpath(*_checked_path(relative).split('/'))
-                            target.parent.mkdir(parents=True, exist_ok=True)
-                            target.write_bytes(data)
-                    except BaseException:
-                        directory.cleanup()
-                        raise
                     entry = str(Path(cwd).joinpath(*entry_path.split('/')))
                     source_mode = 'workspace_copy'
             identifier = uuid4().hex
-            command = [interpreter, '-I', '-S', '-B', '-u', '-X', 'utf8', '-c', _BOOTSTRAP,
+            # -B prevents writes but Python still reads old same-size, same-second .pyc files.
+            # A fresh cache namespace per desktop run forces imports to use the saved sources.
+            fresh = ['-X', 'pycache_prefix=' + str(Path(cwd) / ('.reviewdesk-' + identifier))] if desktop else []
+            command = [interpreter, '-I', '-S', '-B', '-u', '-X', 'utf8', *fresh, '-c', _BOOTSTRAP,
                        cwd, entry, '1' if external else '0', *args]
             try:
                 process, tree = spawn_owned(command, cwd=cwd, env=_environment())
@@ -316,6 +398,9 @@ class ExecutionManager:
         failure = ''
         try:
             while process.poll() is None:
+                if record.get('private') and record['truncated']:
+                    tree.terminate()
+                    break
                 if time.monotonic()-record['started'] >= timeout:
                     with self._lock:
                         record['stop_reason'] = record['stop_reason'] or 'timed_out'
@@ -345,7 +430,7 @@ class ExecutionManager:
                 try:
                     record['directory'].cleanup()
                 except OSError:
-                    failure = '程序已结束，但临时运行副本清理失败。'
+                    failure = '程序已结束，运行副本被改动或占用，已保留。请检查工作目录。'
             with self._lock:
                 record['exit_code'] = process.returncode
                 record['ended'] = time.monotonic()
@@ -376,7 +461,7 @@ class ExecutionManager:
 
     def has_active(self) -> bool:
         with self._lock:
-            return self._active is not None
+            return self._active is not None or self._batch is not None
 
     def stop(self, run_id: str) -> dict:
         with self._lock:
@@ -395,6 +480,12 @@ class ExecutionManager:
         with self._lock:
             self._closed = True
             active = self._active
+            batch = self._batch
+        if batch:
+            stop, finished = batch
+            stop.set()
+            if not finished.wait(10):
+                raise RuntimeError('后台检查尚未完全停止，不能释放运行管理器。')
         if active:
             self.stop(active)
             with self._lock:

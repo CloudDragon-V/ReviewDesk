@@ -10,7 +10,8 @@ from unittest.mock import patch
 import zipfile
 import io
 
-ROOT = Path(__file__).resolve().parents[2]
+from release_metadata import ROOT, metadata
+
 sys.path.insert(0, str(ROOT / '后端功能'))
 from reviewdesk.workbench import Workbench, APP_VERSION, BUILD_ID
 from reviewdesk.context import source_lines
@@ -74,14 +75,23 @@ def main() -> None:
             reviewed = finished(workspace, workspace.generate_review({'revision_id': imported['revision_id'], 'use_ai': False}))
             review = workspace.get_review(reviewed['review_id'])
             assert review['report']['mode'] == 'local'
-            assert any('Ruff 检查只读' in item for item in review['report']['limitations'])
+            # A clean project can have no Ruff diagnostics. Check a known error
+            # instead of depending on the wording of an informational note.
+            fixture = finished(workspace, workspace.import_files('Ruff CRLF', [
+                {'path': 'main.py', 'content': 'x = 1\r\nprint(missing)\r\ny = 2\r\n'}], new_project=True))
+            checked = finished(workspace, workspace.generate_review(
+                {'revision_id': fixture['revision_id'], 'use_ai': False}))
+            exported = json.loads(workspace.review_download(checked['review_id'], 'json'))
+            assert [(f['start_line'], f['evidence']) for f in exported['findings']
+                    if f['source'] == 'ruff' and f['rule_id'] == 'F821'] == [(2, 'print(missing)')]
             result['review'] = {'findings': len(review['report']['findings']), 'ruff_verified': True,
                                 'md_exported': bool(workspace.review_download(review['id'], 'md')),
                                 'json_exported': bool(json.loads(workspace.review_download(review['id'], 'json')))}
             result['ok'] = True
         finally:
             workspace.close()
-    output = ROOT/'其它/verification/v03-real-project-smoke.json'
+    output = ROOT / '其它/verification' / f"{metadata()['tag']}-real-project-smoke.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

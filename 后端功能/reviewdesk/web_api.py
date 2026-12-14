@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from .analysis import MAX_FILES, MAX_FILE_BYTES
 from .api import MODELS
 from .providers import REVIEW_MODELS, review_model_options
+from .project_memory import FIELD_LIMIT, get_memory, save_memory
 from .languages import supported_languages
 from .lab_evidence import preview_lab_evidence
 from .editor_chat import MAX_REPLY_CHARS, editor_reply, prepare_editor_request
@@ -80,11 +81,21 @@ class GenerationInput(Input):
     revision_id: str = Field(min_length=1, max_length=100)
     active_path: str = Field(default='', max_length=500)
     drafts: list[GenerationDraft] = Field(default_factory=list, max_length=MAX_FILES)
-    model: str = Field(default='deepseek-flash', max_length=60)
+    model: str = Field(default='deepseek-flash', max_length=128)
     max_cost_cny: str | None = Field(default=None, max_length=30)
     max_cost_usd: str | None = Field(default=None, max_length=30)
     budget: int = Field(default=24000, ge=2000, le=64000, strict=True)
-    mode: Literal['ai', 'demo'] = 'ai'
+    mode: Literal['ai', 'demo', 'ollama'] = 'ai'
+    include_paths: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(default_factory=list, max_length=MAX_FILES)
+    plan_note: str = Field(default='', max_length=1000)
+
+
+class ProjectMemoryInput(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    requirements: str = Field(max_length=FIELD_LIMIT)
+    conventions: str = Field(max_length=FIELD_LIMIT)
+    enabled: StrictBool
+    version: int = Field(ge=0, strict=True)
 
 
 class GenerationStart(Input):
@@ -94,6 +105,38 @@ class GenerationStart(Input):
 class GenerationApply(Input):
     proposal_id: str = Field(min_length=1, max_length=100)
     revision_id: str = Field(min_length=1, max_length=100)
+
+
+class SemanticSearch(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    query: str = Field(min_length=1, max_length=500)
+    model: str = Field(default='', max_length=128)
+
+
+class ProfileRequest(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    entry_path: str = Field(min_length=1, max_length=500)
+    stdin: str = Field(default='', max_length=65536)
+    confirmed: StrictBool
+
+
+class AcceptanceCase(Input):
+    mode: Literal['function', 'stdio']
+    path: str = Field(min_length=1, max_length=500)
+    function: str = Field(default='', max_length=128)
+    input: str = Field(max_length=2000)
+    expected: str = Field(max_length=2000)
+
+
+class AcceptanceConfirm(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    cases: list[AcceptanceCase] = Field(min_length=1, max_length=10)
+
+
+class AcceptanceRun(Input):
+    revision_id: str = Field(min_length=1, max_length=100)
+    suite_id: str = Field(min_length=1, max_length=100)
+    confirmed: StrictBool
 
 
 class ExecutionCompileInput(Input):
@@ -387,6 +430,19 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
                 "models": list(MODELS), "has_key": keys['deepseek'], "review_models": review_model_options(), "keys": keys,
                 "retrieval": "符号与关键词检索 + 调用关系扩展", "character_threshold": 5000}
 
+    _register_editor_routes(app, workspace)
+    _register_project_routes(app, workspace)
+    _register_search_routes(app, workspace)
+    _register_review_routes(app, workspace)
+    _register_document_routes(app, workspace)
+    _register_settings_routes(app, workspace)
+    # The Vue fallback must follow every API route.
+    _register_shell_routes(app, workspace, static, shutdown)
+    return app
+
+
+def _register_editor_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Create and edit projects, including explicit generation and execution."""
     @app.get("/api/projects")
     def projects():
         return {"projects": workspace.knowledge.list_projects()}
@@ -407,6 +463,46 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     @app.post('/api/editor/open')
     def editor_open(payload: EditorOpenInput):
         return workspace.open_editor(payload.revision_id, payload.path)
+
+    @app.get('/api/ollama/models')
+    def ollama_models():
+        from .ollama_client import list_models
+        return list_models()
+
+    @app.post('/api/lab/search')
+    def semantic_search(payload: SemanticSearch):
+        from .semantic_search import start_search
+        return {'job_id': start_search(workspace, **payload.model_dump())}
+
+    @app.get('/api/lab/architecture/{revision_id}')
+    def architecture_map(revision_id: str):
+        from .project_insights import architecture
+        return architecture(workspace, revision_id)
+
+    @app.post('/api/lab/profile')
+    def profile_project(payload: ProfileRequest):
+        from .project_insights import start_profile
+        return {'job_id': start_profile(workspace, **payload.model_dump())}
+
+    @app.get('/api/lab/metrics/{revision_id}')
+    def generation_metrics(revision_id: str):
+        from .generation_metrics import evaluation
+        return evaluation(workspace, revision_id)
+
+    @app.get('/api/acceptance/{revision_id}')
+    def acceptance_history(revision_id: str):
+        from .acceptance import history
+        return history(workspace, revision_id)
+
+    @app.post('/api/acceptance/confirm')
+    def confirm_acceptance(payload: AcceptanceConfirm):
+        from .acceptance import confirm_suite
+        return confirm_suite(workspace, **payload.model_dump())
+
+    @app.post('/api/acceptance/run')
+    def run_acceptance(payload: AcceptanceRun):
+        from .acceptance import start_run
+        return {'job_id': start_run(workspace, **payload.model_dump())}
 
     @app.get('/api/execution/runtime')
     def execution_runtime():
@@ -431,6 +527,14 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     @app.post('/api/execution/runs/{run_id}/stop')
     def execution_stop(run_id: str, payload: Input):
         return workspace.execution().stop(run_id)
+
+    @app.get('/api/generation/memory/{revision_id}')
+    def generation_memory(revision_id: str):
+        return get_memory(workspace, revision_id)
+
+    @app.post('/api/generation/memory')
+    def update_generation_memory(payload: ProjectMemoryInput):
+        return save_memory(workspace, **payload.model_dump())
 
     @app.post('/api/generation/preview')
     def generation_preview(payload: GenerationInput):
@@ -475,6 +579,9 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
         from .editor_workflow import format_python
         return {'content': format_python(payload.content)}
 
+
+def _register_project_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Import sources and expose jobs, versions and supporting evidence."""
     @app.post("/api/import")
     def import_files(payload: ImportInput):
         return {"job_id": workspace.import_files(payload.project_name,
@@ -560,8 +667,13 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
 
     @app.get("/api/revisions/{identifier}")
     def revision(identifier: str):
-        return workspace.get_revision(identifier)
+        # SQLite rows and the stored JSON snapshot already contain only JSON values.
+        # Serialize once in this worker, avoiding a second recursive walk on the event loop.
+        return JSONResponse(workspace.get_revision(identifier))
 
+
+def _register_search_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Search indexed code and preview query rewrites."""
     @app.post("/api/query-rewrite/preview")
     def preview_query_rewrite(payload: RewriteInput):
         return workspace.preview_rewrite(payload.query, payload.model, payload.max_cost_cny)
@@ -578,14 +690,9 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     def search_groups(payload: KnowledgeSearchInput):
         return {"results": workspace.knowledge.search_grouped(**payload.model_dump())}
 
-    @app.post("/api/manual/preview")
-    def preview(payload: ManualInput):
-        return workspace.preview_manual(payload.model_dump())
 
-    @app.post("/api/manual")
-    def generate_manual(payload: ManualInput):
-        return {"job_id": workspace.generate_manual(payload.model_dump())}
-
+def _register_review_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Review, verify, compare and export findings."""
     @app.post('/api/review/preview')
     def preview_review(payload: ReviewInput):
         return workspace.preview_review(payload.model_dump())
@@ -629,9 +736,20 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
         return Response(text.encode('utf-8'), media_type='application/json' if format == 'json' else 'text/markdown',
                         headers={'Content-Disposition': f'attachment; filename="ReviewDesk-{identifier}.{format}"'})
 
+
+def _register_document_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Generate, read and export revision-specific manuals."""
+    @app.post("/api/manual/preview")
+    def preview(payload: ManualInput):
+        return workspace.preview_manual(payload.model_dump())
+
+    @app.post("/api/manual")
+    def generate_manual(payload: ManualInput):
+        return {"job_id": workspace.generate_manual(payload.model_dump())}
+
     @app.get("/api/manuals")
     def manuals(revision_id: str):
-        workspace.get_revision(revision_id)
+        workspace.knowledge.require_revision(revision_id)
         return {"manuals": workspace.store.list_manuals(revision_id)}
 
     @app.get("/api/manuals/{identifier}")
@@ -664,6 +782,9 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
     def compare(base_id: str, target_id: str):
         return workspace.knowledge.compare_revisions(base_id, target_id)
 
+
+def _register_settings_routes(app: FastAPI, workspace: Workbench) -> None:
+    """Manage provider settings, preferences and diagnostics."""
     @app.post("/api/settings/key")
     def save_key(payload: KeyInput):
         workspace.set_key(payload.key, payload.remember, payload.provider)
@@ -742,6 +863,10 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
         return Response(json.dumps(data, ensure_ascii=False, indent=2).encode('utf-8'), media_type='application/json',
                         headers={'Content-Disposition': 'attachment; filename="ReviewDesk-diagnostics.json"'})
 
+
+def _register_shell_routes(app: FastAPI, workspace: Workbench, static: Path,
+                           shutdown: Callable[[], None] | None) -> None:
+    """Serve the frontend shell and allow orderly shutdown."""
     @app.post("/api/shutdown")
     def stop():
         if workspace.pending:
@@ -767,5 +892,3 @@ def create_app(directory: Path | None = None, frontend: Path | None = None,
         if not target.is_file():
             return JSONResponse({"detail": "前端尚未构建，请执行新版构建脚本。"}, status_code=503)
         return FileResponse(target)
-
-    return app

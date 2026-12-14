@@ -16,7 +16,7 @@ from .models import Analysis, Context, SourceFile
 
 _KEY = r"[\w-]*(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|secret|password|passwd|private[_-]?key)[\w-]*"
 _ASSIGNMENT = re.compile(
-    rf"(?<![\w-])(?P<prefix>(?:[\"']?{_KEY}[\"']?)\s*[:=]\s*(?:[rubf]{{0,2}})?)"
+    rf"(?<![\w-])(?P<prefix>(?:[\"']?{_KEY}[\"']?)\s*(?::[ \t]*[\w.\[\], |]{{1,160}}=|[:=])\s*(?:[rubf]{{0,2}})?)"
     r"(?P<quote>(?>\"\"\"|'''|\"|'))(?P<value>(?:\\.|(?!\2).)*?)(?P=quote)",
     re.IGNORECASE | re.DOTALL,
 )

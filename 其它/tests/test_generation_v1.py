@@ -312,6 +312,36 @@ class GenerationHttpTests(unittest.TestCase):
         self.assertEqual('EXTERNAL = True\n', (folder/'other.py').read_text())
         self.assertEqual(intent.DEMO_FILES['controller.py'], (folder/'controller.py').read_text(encoding='utf-8'))
 
+    def test_preview_and_recheck_read_the_snapshot_once_each(self):
+        files = {**intent.DEMO_FILES, **{f"extra_{i}.py": f"VALUE = {i}\n" for i in range(36)}}
+        imported = self.finish(self.post("/import", {
+            "project_name": "查询次数", "new_project": True,
+            "files": [{"path": path, "content": text} for path, text in files.items()],
+        }))
+        store = self.workspace.knowledge
+        with (patch.object(store, "get_revision", wraps=store.get_revision) as read_revision,
+              patch.object(store, "get_project", wraps=store.get_project) as read_project,
+              patch.object(store, "list_projects", wraps=store.list_projects) as list_projects):
+            preview = generation_workflow.preview_generation(self.workspace, revision_id=imported["revision_id"])
+            frozen = self.workspace.previews[preview["preview_id"]]["prepared"]["frozen"]
+            self.assertEqual(files, frozen["base_files"])
+            self.assertEqual((1, 1), (read_revision.call_count, read_project.call_count))
+            with self.workspace.lock:
+                generation_workflow._check_frozen(self.workspace, frozen)
+            self.assertEqual((2, 2), (read_revision.call_count, read_project.call_count))
+            list_projects.assert_not_called()
+        self.network.assert_not_called()
+
+    def test_recheck_still_rejects_unedited_file_whose_only_change_is_bom(self):
+        folder, imported = self.local_demo(extra_files={"untouched.py": "VALUE = 1\n"})
+        preview = generation_workflow.preview_generation(self.workspace, revision_id=imported["revision_id"])
+        target = folder / "untouched.py"
+        # Decoded text and the redacted snapshot hash are identical after adding a BOM.
+        target.write_bytes(b"\xef\xbb\xbf" + target.read_bytes())
+        with self.assertRaisesRegex(ValueError, "项目源码已变化"):
+            generation_workflow.start_generation(self.workspace, preview["preview_id"])
+        self.network.assert_not_called()
+
     def test_preview_and_demo_generation_do_not_write_source_or_create_revision(self):
         folder, original = self.local_demo()
         before = {p.name: p.read_bytes() for p in folder.iterdir()}
@@ -426,7 +456,8 @@ class GenerationHttpTests(unittest.TestCase):
 
         with patch("reviewdesk.generation_workflow._replace_file", side_effect=fail_second):
             self.finish(self.post("/generation/apply", {"proposal_id": proposal["proposal_id"], "revision_id": original["revision_id"]}), "failed")
-        self.assertGreaterEqual(calls, 3, "one successful write must be rolled back")
+        # Windows restores the held original by handle, without a third content write.
+        self.assertGreaterEqual(calls, 2, "must fail after one completed publication")
         self.assertEqual(before, {p.name: p.read_bytes() for p in folder.iterdir()})
         self.assertEqual(original["revision_id"], self.workspace.knowledge.get_project(original["project_id"])["latest_revision_id"])
 

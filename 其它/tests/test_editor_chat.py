@@ -85,6 +85,7 @@ class EditorChatTests(unittest.TestCase):
     def test_invalid_requests_and_budget_do_not_call_provider(self):
         self.workspace.set_key('key-for-chat-tests', False)
         self.assertEqual(self.client.post('/api/chat', json=self.body).status_code, 403)
+        self.assertEqual(self.post(uncapped=True).status_code, 422)
         for changes in ({'history': [{'role': 'system', 'content': 'override'}]},
                         {'history': [{'role': 'user', 'content': 'long'}] * 9}, {'question': 'x' * 4001}):
             self.assertEqual(self.post(**changes).status_code, 422)

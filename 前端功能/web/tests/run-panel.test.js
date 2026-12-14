@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import * as Vue from 'vue'
 import * as VueSSR from 'vue/server-renderer'
+import * as naturalIntent from '../src/natural-intent.js'
 
 const fixtureContext = () => ({ project_id: 'project-1', revision_id: 'revision-1', latest_revision_id: 'revision-1', active_path: 'main.py', files: ['main.py', 'module.py'], drafts: [] })
 const snapshot = (changes = {}) => ({ run_id: 'run-1', project_id: 'project-1', revision_id: 'revision-1', entry_path: 'main.py',
@@ -15,7 +16,7 @@ function component(vue = Vue, ssr = false) {
   const file = new URL('../src/components/RunPanel.vue', import.meta.url)
   const { descriptor } = parse(fs.readFileSync(file, 'utf8'))
   let source = compileScript(descriptor, { id: 'run-test', inlineTemplate: ssr, templateOptions: { ssr } }).content
-  const modules = { vue, 'vue/server-renderer': VueSSR }
+  const modules = { vue, 'vue/server-renderer': VueSSR, '../natural-intent.js': naturalIntent }
   source = source.replace(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g, (_, names, name) => {
     assert.ok(name in modules, name)
     return `const {${names.replace(/\s+as\s+/g, ':')}} = modules[${JSON.stringify(name)}]`
@@ -55,6 +56,64 @@ test('opening the run panel only reads runtime and active-run state; compilation
     assert.equal(f.calls.at(-1).route, '/execution/compile')
     assert.equal(f.calls.some(call => call.route === '/execution/start'), false)
     assert.equal(f.state.compileResult.value.ok, true)
+  } finally { f.close() }
+})
+
+test('pending requirements offer the generation handoff without running a model or program', async () => {
+  const context = { ...fixtureContext(), pendingRequirements: 2 }
+  const f = await panel({ context, handlers: {
+    '/execution/compile': () => ({ ok: false, status: 'blocked', requirements: [{ path: 'main.py' }] }),
+  } })
+  try {
+    assert.equal(f.state.pendingCount.value, 2)
+    f.props.context.drafts = [{ path: 'main.py', content: '## 计算分数 ##' }]
+    assert.equal(f.state.pendingCount.value, 0)
+    await f.state.compile()
+    assert.equal(f.state.pendingCount.value, 1)
+    f.state.entryPath.value = 'module.py'; f.state.argsText.value = '--group\nabc'
+    f.state.generatePending()
+    assert.equal(f.events[0].name, 'generate')
+    assert.equal(f.events[0].value.entryPath, 'module.py')
+    assert.equal(f.events[0].value.argsText, '--group\nabc')
+    f.props.context.drafts[0].content = 'print(1)'
+    f.state.generatePending()
+    assert.equal(f.events.length, 1)
+    assert.deepEqual(f.calls.map(call => call.route), ['/execution/runtime', '/execution/runs', '/execution/compile'])
+  } finally { f.close() }
+})
+
+test('failed runs produce only an editable allowlisted error summary for the same project revision', async () => {
+  const f = await panel({ handlers: { '/execution/runs/run-1': () => snapshot({ status: 'failed',
+    stderr: 'File "C:/private/data.py", line 4\nValueError: user-token=never-forward', stdout: 'private output' }) } })
+  try {
+    await f.state.start()
+    assert.equal(f.events.length, 0)
+    assert.equal(f.state.canRepair.value, true)
+    f.state.draftRepair()
+    assert.equal(f.events[0].name, 'repair')
+    assert.equal(f.events[0].value.path, 'main.py')
+    assert.match(f.events[0].value.description, /ValueError/)
+    assert.doesNotMatch(JSON.stringify(f.events), /private|token|never-forward/)
+    f.props.context.project_id = 'other-project'
+    assert.equal(f.state.canRepair.value, false)
+    f.state.draftRepair()
+    assert.equal(f.events.length, 1)
+    assert.doesNotMatch(naturalIntent.repairIntent({ status: 'failed', stderr: 'SecretKeyError: token' }), /Secret|token/)
+    assert.match(naturalIntent.repairIntent({ status: 'timed_out' }), /超时/)
+  } finally { f.close() }
+})
+
+test('traceback hints locate only verified project paths, without carrying process text into a repair', async () => {
+  const run = snapshot({ status: 'failed', stderr: '  File "C:/fixture/main.py", line 3\n  File "C:/fixture/module.py", line 7\n  File "C:/outside/module.py", line 10\nZeroDivisionError: PRIVATE-DETAIL' })
+  const f = await panel({ handlers: { '/execution/runs/run-1': () => run } })
+  try {
+    await f.state.start()
+    assert.equal(f.state.diagnosis.value.category, '除数为零')
+    assert.match(f.state.diagnosis.value.hint, /分母/)
+    assert.doesNotMatch(naturalIntent.repairIntent(run), /PRIVATE|fixture|module\.py/)
+    f.state.locateRunError()
+    assert.deepEqual(f.events, [{ name: 'locate', value: { path: 'module.py', line: 7 } }, { name: 'close', value: undefined }])
+    assert.equal(naturalIntent.diagnoseRun({ status: 'failed', stderr: 'File "C:/outside/main.py", line 1\nModuleNotFoundError: xxx' }, ['main.py']).location, undefined)
   } finally { f.close() }
 })
 

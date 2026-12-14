@@ -1,4 +1,4 @@
-# ReviewDesk Reading 0.6.6 — third-party notices
+# ReviewDesk Reading 0.8.0 — third-party notices
 
 ReviewDesk application source is MIT licensed. Components retain their own licenses; they are not all MIT.
 Python is bundled with the Windows executable. The end user does not install Python, Node.js or Qt.
@@ -28,6 +28,7 @@ The original license texts and machine-readable versions are in _internal/licens
 | click | 8.5.0 | BSD-3-Clause | runtime |
 | h11 | 0.16.0 | MIT | runtime |
 | ruff | 0.17.2 | MIT | runtime |
+| ty | 1.4.0 | See included text | runtime |
 | httpx | 0.28.1 | BSD-3-Clause | runtime |
 | httpcore | 1.0.9 | BSD-3-Clause | runtime |
 | certifi | 2026.7.22 | MPL-2.0 | runtime |
@@ -47,6 +48,7 @@ The original license texts and machine-readable versions are in _internal/licens
 | @codemirror/lang-python | 6.2.1 | MIT | production dependency closure; tree shaking may omit unused modules |
 | @codemirror/language | 6.13.1 | MIT | production dependency closure; tree shaking may omit unused modules |
 | @codemirror/lint | 6.9.8 | MIT | production dependency closure; tree shaking may omit unused modules |
+| @codemirror/merge | 6.13.0 | MIT | production dependency closure; tree shaking may omit unused modules |
 | @codemirror/search | 6.7.2 | MIT | production dependency closure; tree shaking may omit unused modules |
 | @codemirror/state | 6.7.6 | MIT | production dependency closure; tree shaking may omit unused modules |
 | @codemirror/streamparser | 6.0.0 | MIT | production dependency closure; tree shaking may omit unused modules |

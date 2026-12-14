@@ -5,7 +5,7 @@ import hashlib
 from pathlib import PurePosixPath
 
 from .analysis import (
-    MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, _SENSITIVE_FILES,
+    MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, PYTHON_SUFFIXES, _SENSITIVE_FILES,
     _build_package_dirs, _excluded_source_directory,
 )
 from .context import redact_secrets
@@ -25,7 +25,7 @@ def prepare_uploaded_sources(files: list[dict], language: str = "python", *,
     were skipped by size/encoding limits; this context is not an upload API field.
     """
     from .languages import get_adapter
-    get_adapter(language)
+    language = get_adapter(language).language
     if not isinstance(files, list) or not 1 <= len(files) <= MAX_UPLOAD_ENTRIES:
         raise ValueError("请提供源码文件；单次最多接收 20000 个目录项。")
     if root_prefix is not None:
@@ -73,7 +73,7 @@ def prepare_uploaded_sources(files: list[dict], language: str = "python", *,
             reason = "生成文件或依赖目录"
         elif lower[-1] in _SENSITIVE_FILES or lower[-1].startswith(("secret_", "credentials_")):
             reason = "敏感配置文件"
-        elif language == "python" and PurePosixPath(path).suffix.lower() != ".py":
+        elif language == "python" and PurePosixPath(path).suffix.lower() not in PYTHON_SUFFIXES:
             reason = "非 Python 文件"
         elif "\x00" in content:
             reason = "含二进制空字节的文件"

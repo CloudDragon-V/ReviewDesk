@@ -106,6 +106,15 @@ class RedactionTests(unittest.TestCase):
         self.assertNotIn("passphrase", redacted)
         self.assertIn("example.com", redacted)
 
+    def test_sensitive_annotated_assignment_is_masked_before_preview(self):
+        from reviewdesk.context import redact_secrets
+        for annotation in ("str", "typing.Optional[str]", "str | None"):
+            original = f'password: {annotation} = "sensitive-test-value"\nstatus: str = "public"'
+            masked = redact_secrets(original)
+            self.assertNotIn("sensitive-test-value", masked)
+            self.assertIn('status: str = "public"', masked)
+            self.assertEqual(masked.count("\n"), 1)
+
     def test_context_redacts_before_slicing_multiline_assignment(self):
         source = 'password = """first-line\nsecond-line\nthird-line"""\ndef f(x):\n    return x / 0\n'
         result = build_context(analyze_sources([SourceFile("s.py", source)]), 6000)

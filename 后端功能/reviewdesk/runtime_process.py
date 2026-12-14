@@ -66,7 +66,7 @@ def _resume_initial_thread(process: subprocess.Popen) -> None:
 class ProcessTree:
     """Attach before sending the bootstrap handshake; never run without ownership."""
 
-    def __init__(self, process: subprocess.Popen):
+    def __init__(self, process: subprocess.Popen, *, limited: bool = False):
         self.process = process
         self._lock = threading.Lock()
         self._handle = None
@@ -109,6 +109,11 @@ class ProcessTree:
         try:
             limits = ExtendedLimits()
             limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if limited:
+                # Limit the entire disposable check, including any descendants it starts.
+                limits.basic.flags |= 0x0008 | 0x0200  # ACTIVE_PROCESS | JOB_MEMORY
+                limits.basic.active_processes = 8
+                limits.job_memory = 512 * 1024 * 1024
             if not kernel.SetInformationJobObject(handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
                 raise OSError(ctypes.get_last_error(), '无法设置运行进程组。')
             if not kernel.AssignProcessToJobObject(handle, wintypes.HANDLE(int(process._handle))):
@@ -145,7 +150,8 @@ class ProcessTree:
                     raise OSError(ctypes.get_last_error(), '无法释放运行进程组。')
 
 
-def spawn_owned(command: list[str], *, cwd: str, env: dict[str, str]) -> tuple[subprocess.Popen, ProcessTree]:
+def spawn_owned(command: list[str], *, cwd: str, env: dict[str, str],
+                limited: bool = False) -> tuple[subprocess.Popen, ProcessTree]:
     """The command must wait for a stdin handshake before executing user code."""
     # PyInstaller changes the process-wide DLL directory. Do not make an
     # independently installed interpreter load ReviewDesk's bundled DLLs.
@@ -175,7 +181,7 @@ def spawn_owned(command: list[str], *, cwd: str, env: dict[str, str]) -> tuple[s
             finally:
                 if kernel and not kernel.SetDllDirectoryW(previous):
                     raise OSError(ctypes.get_last_error(), '无法恢复应用 DLL 搜索路径。')
-        tree = ProcessTree(process)
+        tree = ProcessTree(process, limited=True) if limited else ProcessTree(process)
         if os.name == 'nt':
             _resume_initial_thread(process)
         return process, tree

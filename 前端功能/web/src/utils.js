@@ -1,5 +1,7 @@
 import MarkdownIt from 'markdown-it'
+import { symbolSearchText } from './revision-workflow.js'
 export { streamEditorChat } from './chat-stream.js'
+export { isLatestRevision, readRevisionWorkspace, useRevisionLists } from './revision-workflow.js'
 export { manualBundleUrl, manualPartUrl } from './v3-utils.js'
 
 /** Resolve old reports from their model ID when provider metadata is absent. */
@@ -94,7 +96,7 @@ export function renderManual(text = '') {
 
 export function matchSymbol(symbol, query = '', path = '') {
   const needle = query.trim().toLowerCase()
-  return (!path || symbol.path === path) && (!needle || [symbol.name, symbol.qualified_name, symbol.path, symbol.purpose, symbol.signature].join(' ').toLowerCase().includes(needle))
+  return (!path || symbol.path === path) && (!needle || symbolSearchText(symbol).includes(needle))
 }
 
 /** Vertical layout for the generation preview's before/after call graphs. */

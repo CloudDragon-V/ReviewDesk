@@ -19,14 +19,14 @@ export function intentFingerprint(context) {
 export function intentPreviewPayload(context, { model, maxCostUsd = '10', mode = 'ai' }) {
   const source = captureIntentContext(context)
   if (!source.revision_id) throw new Error('请先打开一个已导入的 Python 项目。')
-  if (!['ai', 'demo'].includes(mode)) throw new Error('请选择有效的生成方式。')
+  if (!['ai', 'demo', 'ollama'].includes(mode)) throw new Error('请选择有效的生成方式。')
   // A preview only scans locally. Preserve even incomplete input so the server
   // can return requirements together with its budget error; never raise the cap.
   return { ...source, model: String(model || ''), max_cost_usd: String(maxCostUsd), budget: 24000, mode }
 }
 
 export function intentCostError(maxCostUsd, mode = 'ai') {
-  if (mode === 'demo') return ''
+  if (mode === 'demo' || mode === 'ollama') return ''
   const cost = Number(maxCostUsd)
   if (!Number.isFinite(cost) || cost <= 0) return '请填写大于 0 美元的费用上限。'
   return cost > 10 ? '单次费用上限最多为 10 美元，请调低后重试。' : ''
@@ -63,6 +63,9 @@ export function intentCallKeys(program = {}) {
 }
 
 export function intentUsageText(usage, mode = 'ai') {
+  if (mode === 'ollama') return usage?.actual === true
+    ? `本机 Ollama · 输入 ${usage.prompt_tokens} / 输出 ${usage.completion_tokens} Token · 无云端费用`
+    : '本机 Ollama · 未返回完整用量 · 无云端费用'
   if (mode === 'demo') return '本地固定演示 · 未调用模型服务'
   if (!usage || usage.actual === false) return 'API 实际用量未知，以服务商账单为准。'
   const input = usage.prompt_tokens ?? usage.input_tokens

@@ -4,7 +4,7 @@ import { Compartment, EditorState, Prec } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view'
 import { indentWithTab, redo, undo } from '@codemirror/commands'
 import { openSearchPanel } from '@codemirror/search'
-import { editorDocumentUpdate, editorDocuments, editorRuntime, externalDocumentChange } from '../code-editor.js'
+import { diagnosticUpdate, editorDocumentUpdate, editorDocuments, editorRuntime, editorText, externalDocumentChange, insertIntentTransaction } from '../code-editor.js'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -12,11 +12,12 @@ const props = defineProps({
   fileKey: { type: String, default: 'scratch' },
   line: { type: Number, default: 0 },
   endLine: { type: Number, default: 0 },
+  diagnostics: Array,
 })
 const emit = defineEmits(['update:modelValue', 'save', 'cursor', 'line-click'])
 const editorRoot = ref(null)
 const editable = new Compartment()
-let view, activeKey, compositionTimer
+let view, activeKey, compositionTimer, displayedDiagnostics
 
 const theme = EditorView.theme({
   '&': { height: '100%', backgroundColor: 'var(--editor-background, #fff)', color: '#334155', fontSize: '13px' },
@@ -30,6 +31,7 @@ const theme = EditorView.theme({
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#f6f8fb' },
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: '#e2ecfc' },
   '.cm-matchingBracket': { backgroundColor: '#e4ebf3', outline: '1px solid #b9c6d7' },
+  '.cm-intent': { backgroundColor: '#e1f1d7', color: '#345d2a', borderRadius: '3px', boxShadow: '0 0 0 1px #cfe5c0' },
   '.cm-placeholder': { color: '#9aa3b1' },
   '.cm-panels': { backgroundColor: '#fafbfc', color: '#566275', fontFamily: 'inherit' },
   '.cm-panels-top': { borderBottom: '1px solid #e9edf2' },
@@ -77,7 +79,7 @@ function editorExtensions() {
     } } }),
     EditorView.updateListener.of(update => {
       if (update.docChanged && update.transactions.some(transaction => transaction.docChanged && !transaction.annotation(externalDocumentChange))) {
-        emit('update:modelValue', update.state.doc.toString())
+        emit('update:modelValue', editorText(update.state.doc))
       }
       if (update.docChanged || update.selectionSet) cursorChanged()
     }),
@@ -89,6 +91,13 @@ function editorExtensions() {
   ]
 }
 
+function refreshDiagnostics(force = false) {
+  if (!force && displayedDiagnostics === props.diagnostics) return
+  const update = diagnosticUpdate(view.state, props.diagnostics)
+  if (update) view.dispatch(update)
+  displayedDiagnostics = props.diagnostics
+}
+
 function synchronize() {
   if (!view || view.composing) return
   if (activeKey !== props.fileKey) {
@@ -96,6 +105,7 @@ function synchronize() {
     const document = editorDocuments.open(props.fileKey, props.modelValue)
     activeKey = props.fileKey
     view.setState(document.state.update({ effects: editorRuntime.reconfigure(editorExtensions()) }).state)
+    refreshDiagnostics(true)
     if (document.scroll) view.dispatch({ effects: document.scroll })
     // A requested source location may arrive before the asynchronous file text.
     // Ordinary tab switches use line=0 and keep the cached cursor/scroll instead.
@@ -105,6 +115,7 @@ function synchronize() {
   }
   const update = editorDocumentUpdate(view.state, props.modelValue)
   if (update) view.dispatch(update)
+  refreshDiagnostics(Boolean(update))
   if (view.state.readOnly !== props.readOnly) view.dispatch({ effects: editable.reconfigure(readOnlyExtensions()) })
   if (update && props.line) goToLine(props.line, props.endLine)
 }
@@ -116,7 +127,14 @@ function goToLine(line, endLine = line) {
   view.dispatch({ selection: { anchor: first.from, head: last.to }, effects: EditorView.scrollIntoView(first.from, { y: 'center' }) })
 }
 
-watch(() => [props.fileKey, props.modelValue, props.readOnly], synchronize, { flush: 'post' })
+function insertIntent(block, append = false) {
+  if (!view || view.composing || props.readOnly || activeKey !== props.fileKey || editorText(view.state.doc) !== props.modelValue) {
+    throw new Error('编辑器内容正在变化，请稍后重试。')
+  }
+  view.dispatch(insertIntentTransaction(view.state, block, append))
+}
+
+watch(() => [props.fileKey, props.modelValue, props.readOnly, props.diagnostics], synchronize, { flush: 'post' })
 watch(() => [props.line, props.endLine], ([line, endLine]) => goToLine(line, endLine), { flush: 'post' })
 
 onMounted(() => {
@@ -124,6 +142,7 @@ onMounted(() => {
   const document = editorDocuments.open(activeKey, props.modelValue)
   const state = document.state.update({ effects: editorRuntime.reconfigure(editorExtensions()) }).state
   view = new EditorView({ parent: editorRoot.value, state, ...(document.scroll ? { scrollTo: document.scroll } : {}) })
+  refreshDiagnostics(true)
   if (props.line) goToLine(props.line, props.endLine)
   cursorChanged()
 })
@@ -135,13 +154,14 @@ onBeforeUnmount(() => {
   view = null
 })
 
-defineExpose({ focus: () => view?.focus(), find, goToLine, undo: () => view && undo(view), redo: () => view && redo(view) })
+defineExpose({ focus: () => view?.focus(), find, goToLine, insertIntent, undo: () => view && undo(view), redo: () => view && redo(view) })
 </script>
 
-<template><div ref="editorRoot" class="code-editor" :class="{ 'is-readonly': readOnly }" /></template>
+<template><div ref="editorRoot" class="code-editor" :class="{ 'is-readonly': readOnly, 'has-diagnostics': diagnostics?.length }" /></template>
 
 <style scoped>
 .code-editor { height: 100%; min-height: 180px; min-width: 0; overflow: hidden; }
+.code-editor:not(.has-diagnostics) :deep(.cm-gutter-lint) { display: none; }
 .code-editor :deep(.cm-panel.cm-search) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .code-editor :deep(.cm-panel.cm-search label) { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; width: auto; min-height: 28px; margin: 0; padding: 0; font-size: 12px; font-weight: 400; line-height: 20px; white-space: nowrap; }
 .code-editor :deep(.cm-panel.cm-search input[type=checkbox]) { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; min-height: 0; margin: 0; padding: 0; vertical-align: middle; box-shadow: none; }

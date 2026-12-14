@@ -13,6 +13,7 @@ $taskBackend = Join-Path $taskRoot '后端功能'
 $taskWeb = Join-Path $taskFrontend 'web'
 $taskPython = Join-Path $taskOther '.venv\Scripts\python.exe'
 $taskRuff = Join-Path $taskOther '.venv\Scripts\ruff.exe'
+$taskTy = Join-Path $taskOther '.venv\Scripts\ty.exe'
 $taskMetadataJson = & $taskPython (Join-Path $PSScriptRoot 'release_metadata.py')
 if ($LASTEXITCODE -ne 0) { throw 'Release metadata validation failed.' }
 $taskMetadata = $taskMetadataJson | ConvertFrom-Json
@@ -65,7 +66,7 @@ if (-not $FrontendTestLog) {
 }
 
 # Reuse the final test evidence supplied by the caller; do not rerun the full suites.
-foreach ($taskRequired in @($taskPython, $taskRuff, $BackendTestLog, $FrontendTestLog)) {
+foreach ($taskRequired in @($taskPython, $taskRuff, $taskTy, $BackendTestLog, $FrontendTestLog)) {
     if (-not (Test-Path -LiteralPath $taskRequired -PathType Leaf)) { throw ('Required build input is missing: ' + $taskRequired) }
 }
 $taskBackendResult = Get-Content -LiteralPath $BackendTestLog -Raw -Encoding UTF8
@@ -116,7 +117,7 @@ try {
     $taskNotices = Join-Path $taskOther 'WORKBENCH_THIRD_PARTY_NOTICES.md'
     & $taskPython (Join-Path $PSScriptRoot 'collect_workbench_licenses.py')
     if ($LASTEXITCODE -ne 0) { throw 'Runtime license collection failed.' }
-    & $taskPython -m PyInstaller --noupx --clean --noconfirm --windowed --name ReviewDeskReading --paths $taskBackend --distpath $taskStageDist --workpath (Join-Path $taskStage 'pyinstaller') --specpath (Join-Path $taskOther ('packaging\' + $taskTag)) --icon (Join-Path $taskFrontend 'resources\reviewdesk.ico') --add-binary ($taskRuff+';tools') --add-data ($taskWeb+'\dist;web') --add-data ($taskRuntime+';python-runtime') --add-data ($taskOther+'\licenses-workbench;licenses') --add-data ($taskOther+'\LICENSE;.') --add-data ($taskNotices+';.') --exclude-module PySide6 --exclude-module shiboken6 --exclude-module tkinter --exclude-module pytest --exclude-module uvicorn.loops.uvloop --exclude-module uvicorn.protocols.http.httptools_impl --exclude-module uvicorn.protocols.websockets (Join-Path $taskFrontend 'workbench.py')
+    & $taskPython -m PyInstaller --noupx --clean --noconfirm --windowed --name ReviewDeskReading --paths $taskBackend --distpath $taskStageDist --workpath (Join-Path $taskStage 'pyinstaller') --specpath (Join-Path $taskOther ('packaging\' + $taskTag)) --icon (Join-Path $taskFrontend 'resources\reviewdesk.ico') --add-binary ($taskRuff+';tools') --add-binary ($taskTy+';tools') --add-data ($taskWeb+'\dist;web') --add-data ($taskRuntime+';python-runtime') --add-data ($taskOther+'\licenses-workbench;licenses') --add-data ($taskOther+'\LICENSE;.') --add-data ($taskNotices+';.') --exclude-module PySide6 --exclude-module shiboken6 --exclude-module tkinter --exclude-module pytest --exclude-module uvicorn.loops.uvloop --exclude-module uvicorn.protocols.http.httptools_impl --exclude-module uvicorn.protocols.websockets (Join-Path $taskFrontend 'workbench.py')
     if ($LASTEXITCODE -ne 0) { throw 'Workbench PyInstaller build failed.' }
     $taskBundle = Join-Path $taskStageDist 'ReviewDeskReading'
     Copy-Item -LiteralPath (Join-Path $taskOther 'README.md'), $taskNotices, (Join-Path $taskOther 'LICENSE') -Destination $taskBundle -Force

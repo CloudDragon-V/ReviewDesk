@@ -148,6 +148,8 @@ test('production requirement and evidence mutations use immutable project and re
   const scope = Vue.effectScope()
   const state = scope.run(() => component('ProductionPanel', false).setup(props, { expose() {}, emit: (...args) => events.push(args) }))
   await new Promise(resolve => setTimeout(resolve, 0))
+  const evidenceReads = () => calls.filter(item => item.path === '/revisions/revision-a/evidence' && !item.options)
+  assert.equal(evidenceReads().length, 1, 'initial evidence and benchmark lists share an in-flight read')
   state.spec.value = { title: '订单约定', text: '金额非负', source: 'user_requirement', version: '1', confirmed_by: '开发者' }
   await state.saveSpecification()
   assert.ok(calls.find(item => item.path === '/projects/project-a/specifications' && item.options?.method === 'POST'))
@@ -157,6 +159,7 @@ test('production requirement and evidence mutations use immutable project and re
   assert.equal(template.status, 'not_run')
   assert.deepEqual(template.source_hashes, { 'a.py': 'source-hash' })
   await state.saveEvidence()
+  assert.equal(evidenceReads().length, 2, 'saving evidence must fetch new benchmark records')
   assert.ok(calls.find(item => item.path === '/revisions/revision-a/evidence' && item.options?.method === 'POST'))
   assert.ok(events.find(item => item[0] === 'notice' && item[1].includes('不匹配')))
   scope.stop()

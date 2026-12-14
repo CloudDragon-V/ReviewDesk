@@ -5,7 +5,9 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -14,6 +16,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from reviewdesk import editor_workflow, source_write_guard
 from reviewdesk.web_api import create_app
 
 
@@ -234,6 +237,20 @@ class EditorWorkflowTests(unittest.TestCase):
         with patch('reviewdesk.editor_workflow.MAX_TOTAL_BYTES', 2):
             self.assertIn('8 MiB', self.finish(self.add(original, ('more.py', b'')), 'failed')['error'])
 
+    def test_append_rejects_stale_local_sources_without_reloading_each_file(self):
+        main, initial = self.local()
+        original = self.finish(self.add(initial, ('second.py', b'y = 1\n')))['result']
+        second = main.parent / 'second.py'
+        second.write_bytes(b'y = 3\n')
+        with patch.object(self.workspace, 'get_revision', wraps=self.workspace.get_revision) as read:
+            failed = self.finish(self.add(original, ('helper.py', b'z = 2\n')), 'failed')
+        read.assert_called_once_with(original['revision_id'])
+        self.assertIn('重新扫描', failed['error'])
+        self.assertFalse((main.parent / 'helper.py').exists())
+        self.assertEqual(second.read_bytes(), b'y = 3\n')
+        self.assertEqual(self.workspace.knowledge.get_project(original['project_id'])['latest_revision_id'],
+                         original['revision_id'])
+
     def test_competing_additions_use_latest_revision_as_their_base(self):
         path, original = self.local()
         first = self.add(original, ('first.py', b''))
@@ -346,6 +363,36 @@ class EditorWorkflowTests(unittest.TestCase):
         self.assertEqual(len({original['revision_id'], second['revision_id'], refreshed['revision_id']}), 3)
         self.assertEqual(self.opened(refreshed)['content'], 'x = 1\n')
 
+    def test_switch_files_reads_one_source_per_open_and_no_analysis_payload(self):
+        first = self.uploaded()
+        second = self.uploaded('x = 42\n')
+        store = self.workspace.knowledge
+        connect = store._connection
+        sources = []
+
+        def count_rows(cursor, values):
+            row = sqlite3.Row(cursor, values)
+            self.assertNotIn('program_json', row.keys())
+            if 'content' in row.keys():
+                sources.append(row['path'])
+            return row
+
+        @contextmanager
+        def traced_connection():
+            with connect() as connection:
+                connection.row_factory = count_rows
+                yield connection
+
+        with patch.object(store, '_connection', traced_connection):
+            for result, path, expected in ((first, 'helper.py', 'value = 3\n'),
+                                           (second, 'app.py', 'x = 42\n'),
+                                           (first, 'app.py', 'x = 1\n')):
+                opened = self.workspace.open_editor(result['revision_id'], path)
+                self.assertEqual(opened['content'], expected)
+                self.assertEqual(opened['save_target'], 'workspace')
+                self.assertIsNone(opened['disk_sha256'])
+        self.assertEqual(sources, ['helper.py', 'app.py', 'app.py'])
+
     def test_history_and_unknown_paths_cannot_be_written(self):
         original = self.uploaded()
         opened = self.opened(original)
@@ -398,6 +445,96 @@ class EditorWorkflowTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), b'x = 1\n')
         self.assertEqual(self.workspace.knowledge.get_project(original['project_id'])['latest_revision_id'], original['revision_id'])
         self.assertFalse(list(path.parent.glob('.reviewdesk-edit-*')))
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows handle sharing')
+    def test_save_rechecks_disk_after_acquiring_file_guard(self):
+        path, original = self.local()
+        opened = self.opened(original)
+        acquire = source_write_guard.SourceWriteGuard.__enter__
+
+        def external_first(guard):
+            path.write_bytes(b'x = 3\n')
+            return acquire(guard)
+
+        with patch.object(source_write_guard.SourceWriteGuard, '__enter__', external_first):
+            failed = self.save(opened, 'x = 2\n', 'failed')
+        self.assertIn('外部修改', failed['error'])
+        self.assertEqual(path.read_bytes(), b'x = 3\n')
+        self.assertEqual(self.workspace.knowledge.get_project(original['project_id'])['latest_revision_id'],
+                         original['revision_id'])
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows handle sharing')
+    def test_save_denies_external_writes_during_staging_and_sqlite_commit(self):
+        """A separate Python process must not overwrite either the original or its replacement."""
+        database = self.workspace.knowledge.path.resolve()
+        connect = sqlite3.connect
+        sync = os.fsync
+        script = (
+            'import sys\nfrom pathlib import Path\n'
+            'try: Path(sys.argv[1]).write_bytes(b"x = 3\\n")\n'
+            'except PermissionError: print("blocked")\n'
+            'else: print("overwritten")\n'
+        )
+
+        def compete(phase):
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', script, str(path)],
+                                    capture_output=True, text=True, check=True, timeout=5,
+                                    creationflags=subprocess.CREATE_NO_WINDOW)
+            observed.append((phase, result.stdout.strip()))
+
+        def sync_and_compete(fd):
+            sync(fd)
+            if list(path.parent.glob('.reviewdesk-edit-*')):
+                compete('staging')
+
+        class ObservedConnection(sqlite3.Connection):
+            def commit(connection):
+                if connection.in_transaction and connection.total_changes:
+                    compete('commit')
+                    if fail:
+                        raise sqlite3.OperationalError('simulated COMMIT failure')
+                return super().commit()
+
+        def observed_connect(filename, *args, **kwargs):
+            if Path(filename).resolve() == database:
+                kwargs['factory'] = ObservedConnection
+            return connect(filename, *args, **kwargs)
+
+        for fail in (False, True):
+            with self.subTest(commit_failure=fail):
+                path, original = self.local(name=f'edit-{fail}')
+                opened = self.opened(original)
+                observed = []
+                with patch.object(os, 'fsync', sync_and_compete), patch.object(sqlite3, 'connect', observed_connect):
+                    job = self.save(opened, 'x = 2\n', 'failed' if fail else 'succeeded')
+                self.assertEqual(observed, [('staging', 'blocked'), ('commit', 'blocked')])
+                latest = self.workspace.knowledge.get_project(original['project_id'])['latest_revision_id']
+                self.assertEqual(latest, original['revision_id'] if fail else job['result']['revision_id'])
+                self.assertEqual(path.read_bytes(), b'x = 1\n' if fail else b'x = 2\n')
+                self.assertEqual(self.workspace.get_revision(latest)['sources'][0]['content'], path.read_text())
+                self.assertFalse(list(path.parent.glob('.reviewdesk-*')))
+                path.write_bytes(b'x = 4\n')  # Handles have been released in both cases.
+
+    def test_save_rejects_competing_revision_before_file_replacement(self):
+        from reviewdesk.models import SourceFile
+        path, original = self.local()
+        opened = self.opened(original)
+        before = self.workspace.get_revision(original['revision_id'])
+        sources = [SourceFile(item['path'], item['content'], item['sha256']) for item in before['sources']]
+        save_revision = self.workspace.knowledge.save_revision
+
+        def publish_competing_revision(*args, **kwargs):
+            save_revision(before['project_name'], sources, before['program'],
+                          project_id=before['project_id'], force_new=True)
+            return save_revision(*args, **kwargs)
+
+        with patch.object(self.workspace.knowledge, 'save_revision', side_effect=publish_competing_revision), \
+             patch.object(editor_workflow, '_replace_file', wraps=editor_workflow._replace_file) as replace:
+            failed = self.save(opened, 'x = 2\n', 'failed')
+        self.assertIn('版本已变化', failed['error'])
+        replace.assert_not_called()
+        self.assertEqual(path.read_bytes(), b'x = 1\n')
+        self.assertEqual(len(self.workspace.knowledge.list_revisions(original['project_id'])), 2)
 
     def test_link_replacement_is_rejected(self):
         path, original = self.local()

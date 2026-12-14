@@ -4,6 +4,7 @@ from contextlib import closing
 from pathlib import Path
 import sqlite3
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -161,6 +162,59 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(repeated["refresh_mode"], "snapshot")
         self.assertTrue(any("保存的源码快照" in note for note in repeated["limitations"]))
 
+    def test_folder_rejects_upload_paste_and_git_without_touching_files(self):
+        folder = self.folder("bound")
+        first = self.finish(self.workspace.import_folder("bound", str(folder)))
+        pid = first["project_id"]
+        pasted = [{"path": "main.py", "content": "x = 2\n"}]
+        for files in (pasted, FILES):
+            with self.assertRaisesRegex(ValueError, "本机目录"):
+                self.workspace.import_files("bound", files, project_id=pid)
+        with self.assertRaisesRegex(ValueError, "本机目录"):
+            self.workspace.import_git({"name": "bound", "project_id": pid})
+        separate = self.finish(self.workspace.import_files("bound", pasted, new_project=True))
+        self.assertEqual(separate["refresh_mode"], "snapshot")
+        self.assertNotEqual(separate["project_id"], pid)
+        self.assertEqual(len(self.workspace.knowledge.list_revisions(pid)), 1)
+        self.assertEqual(self.finish(self.workspace.refresh_project(pid))["revision_id"], first["revision_id"])
+        self.assertEqual((folder / "main.py").read_bytes(), FILES[0]["content"].encode())
+
+    def test_queued_snapshot_refresh_reads_latest_after_save(self):
+        first = self.finish(self.workspace.import_files("queued", FILES, new_project=True))
+        opened = self.workspace.open_editor(first["revision_id"], "main.py")
+        release = threading.Event()
+        blocker = self.workspace.submit("import", lambda job: {"released": release.wait(10)})
+        try:
+            edit = self.workspace.save_editor({**opened, "content": "x = 2\n"})
+            refresh = self.workspace.refresh_project(first["project_id"])
+        finally:
+            release.set()
+        self.assertTrue(self.finish(blocker)["released"])
+        saved = self.finish(edit)
+        refreshed = self.finish(refresh)
+        self.assertEqual(refreshed["revision_id"], saved["revision_id"])
+        self.assertTrue(refreshed["unchanged"])
+        self.assertEqual(len(self.workspace.knowledge.list_revisions(first["project_id"])), 2)
+
+    def test_queued_snapshot_import_cannot_follow_later_folder_binding(self):
+        first = self.finish(self.workspace.import_files("before", FILES, new_project=True))
+        pid = first["project_id"]
+        folder = self.folder("after")
+        release = threading.Event()
+        blocker = self.workspace.submit("import", lambda job: {"released": release.wait(10)})
+        try:
+            binding = self.workspace.import_folder("before", str(folder), project_id=pid)
+            queued = self.workspace.import_files("before", [{"path": "a.py", "content": "x=2"}], project_id=pid)
+        finally:
+            release.set()
+        self.assertTrue(self.finish(blocker)["released"])
+        self.finish(binding)
+        self.workspace.executor.shutdown(wait=True)
+        job = self.workspace.store.get_job(queued)
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("本机目录", job["error"])
+        self.assertEqual(len(self.workspace.knowledge.list_revisions(pid)), 1)
+
     def test_legacy_database_migration_keeps_versions_and_source_contents(self):
         first = self.finish(self.workspace.import_files("old", FILES))
         before = self.workspace.knowledge.get_revision(first["revision_id"])
@@ -173,6 +227,14 @@ class ImportTests(unittest.TestCase):
         with closing(sqlite3.connect(reopened.path)) as db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_empty_snapshot_refresh_after_engine_update_stays_empty(self):
+        first = self.finish(self.workspace.create_empty_project("empty"))
+        with patch("reviewdesk.review_workflow.REVIEW_ENGINE_VERSION", "next-review"):
+            updated = self.finish(self.workspace.refresh_project(first["project_id"]))
+            cached = self.finish(self.workspace.refresh_project(first["project_id"]))
+        self.assertEqual(updated["revision_id"], cached["revision_id"])
+        self.assertEqual(self.workspace.get_revision(updated["revision_id"])["sources"], [])
 
     def test_project_source_cannot_be_silently_rebound(self):
         left, right = self.folder("one"), self.folder("two")

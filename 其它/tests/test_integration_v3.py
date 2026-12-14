@@ -175,6 +175,19 @@ class HTTPV3Tests(unittest.TestCase):
         findings = self.get("/api/reviews/" + result["review_id"]).json()["report"]["findings"]
         self.assertTrue(any(f["source"] == "ruff" and f["rule_id"] == "F821" for f in findings))
 
+    @unittest.skipUnless(ruff_executable(), "Ruff is an optional package")
+    def test_folder_crlf_ruff_location_survives_export(self):
+        folder = self.root / "crlf"
+        folder.mkdir()
+        raw = b"x = 1\r\nprint(missing)\r\ny = 2\r\n"
+        (folder / "main.py").write_bytes(raw)
+        imported = self.finished(self.post("/api/import-folder", {"path": str(folder)}))
+        result = self.finished(self.post("/api/review", {"revision_id": imported["revision_id"]}))
+        report = self.get(f"/api/reviews/{result['review_id']}/download?format=json").json()
+        self.assertEqual([(f["start_line"], f["evidence"]) for f in report["findings"]
+                          if f["rule_id"] == "F821"], [(2, "print(missing)")])
+        self.assertEqual((folder / "main.py").read_bytes(), raw)
+
     def test_manual_function_scope_preserves_physical_line_numbers(self):
         content = 'outside = "do-not-send\u2028suffix"\ndef chosen():\n    return "selected-value"\ndef other():\n    return "outside-tail"\n'
         imported = self.imported([{"path": "scope.py", "content": content}])

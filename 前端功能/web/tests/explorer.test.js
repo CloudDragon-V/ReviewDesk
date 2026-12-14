@@ -27,6 +27,23 @@ test('1500 source files render only expanded branches and searches reveal matchi
   assert.deepEqual(explorer.explorerRows(tree, new Set(), 'file_1499.py').map(row => row.path), ['module_29', 'module_29/file_1499.py'])
 })
 
+test('large flat folders render the viewport with stable top and bottom spacers', () => {
+  const rows = Array.from({ length: 1500 }, (_, index) => ({ path: `file_${index}.py` }))
+  const step = explorer.fileRowHeight
+  for (const top of [-5, 0, 124 * step + 1, 1480 * step, 1900 * step]) {
+    const window = explorer.fileWindow(rows, top, 20 * step)
+    assert.ok(window.rows.length <= 37)
+    assert.equal(window.before + window.rows.length * step + window.after, rows.length * step)
+    const first = Math.max(0, Math.min(1480, Math.floor(top / step)))
+    assert.ok(window.rows.includes(rows[first]))
+    assert.ok(window.rows.includes(rows[first + 19]))
+    assert.equal(rows[window.start], window.rows[0])
+  }
+  const filtered = rows.slice(-2)
+  assert.deepEqual(explorer.fileWindow(filtered, 50000, 700), { rows: filtered, start: 0, before: 0, after: 0 })
+  assert.equal(explorer.fileWindow(rows, 0, 100000).rows.length, rows.length)
+})
+
 test('filtered problems retain report indices for status and source selection', () => {
   const findings = [{ title: '重复请求', path: 'orders.py' }, { title: '库存不足', path: 'stock.py' }, { title: '库存统计', path: 'report.py' }]
   assert.deepEqual(explorer.explorerFindings(findings, '库存').map(row => row.index), [1, 2])

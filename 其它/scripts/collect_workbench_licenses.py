@@ -15,7 +15,7 @@ WEB = ROOT / "前端功能" / "web"
 PYTHON_RUNTIME = (
     "fastapi", "starlette", "pydantic", "pydantic_core", "annotated-types",
     "annotated-doc", "typing_extensions", "typing-inspection", "anyio", "idna",
-    "uvicorn", "click", "h11", "ruff", "httpx", "httpcore", "certifi",
+    "uvicorn", "click", "h11", "ruff", "ty", "httpx", "httpcore", "certifi",
     "setuptools",
 )
 BUILD_TOOLS = ("PyInstaller", "pyinstaller-hooks-contrib", "altgraph", "packaging",

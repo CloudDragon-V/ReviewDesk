@@ -152,10 +152,14 @@ def generic_secret_hits(data: bytes) -> int:
         payloads += [data.decode(encoding, errors="ignore").encode("utf-8")
                      for encoding in ("utf-16-le", "utf-16-be")]
     for payload in payloads:
-        if any(len(set(match.group())) >= 12 for pattern in patterns
+        # Each regex has a mandatory literal, also after decoding UTF-16 payloads.
+        if any(len(set(match.group())) >= 12 for pattern, markers in zip(patterns, (
+               (b"sk-",), (b"ghp_", b"gho_", b"ghu_", b"ghs_", b"ghr_"), (b"AKIA", b"ASIA")), strict=True)
+               if any(marker in payload for marker in markers)
                for match in re.finditer(pattern, payload)):
             return 1
-        if re.search(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s+[A-Za-z0-9+/=\r\n]{64,}", payload):
+        if b"PRIVATE KEY-----" in payload and re.search(
+                rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s+[A-Za-z0-9+/=\r\n]{64,}", payload):
             return 1
     return 0
 

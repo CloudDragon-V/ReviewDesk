@@ -1,23 +1,36 @@
 """Application orchestration: local evidence, selective context, validated AI."""
 
-from dataclasses import replace
-from decimal import Decimal
 import json
 import math
-from pathlib import Path, PurePosixPath
 import re
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path, PurePosixPath
 
 from .analysis import analyze_sources, scan_project
 from .api import ApiError, DeepSeekClient
-from .openai_api import OpenAIClient
-from .providers import (enforce_cost_limit, provider_for_model, provider_label, review_estimate_cost,
-                        review_output_tokens, usage_for_model)
 from .context import build_context, estimate_tokens, redact_secrets, source_lines
 from .models import Analysis, Context, Finding, ReviewResult, SourceFile, Usage
-from .quality_dimensions import (DIMENSIONS, DIMENSION_LABELS, DIMENSION_MAPPING_VERSION,
-                                 bounded_strings, normalize_review_dimensions,
-                                 normalize_specification, task_coverage, task_prompt)
+from .openai_api import OpenAIClient
+from .providers import (
+    enforce_cost_limit,
+    provider_for_model,
+    provider_label,
+    review_estimate_cost,
+    review_output_tokens,
+    usage_for_model,
+)
+from .quality_dimensions import (
+    DIMENSION_LABELS,
+    DIMENSION_MAPPING_VERSION,
+    DIMENSIONS,
+    bounded_strings,
+    normalize_review_dimensions,
+    normalize_specification,
+    task_coverage,
+    task_prompt,
+)
 from .storage import ReportStore
 
 MAX_OUTPUT_TOKENS = 2500
@@ -92,7 +105,7 @@ def validate_findings(payload: dict, analysis: Analysis, context: Context,
     for item in candidates[:100]:
         try:
             if not isinstance(item, dict):
-                raise ValueError()
+                raise TypeError()
             primary = _source_evidence(item, files, context)
             path, start, end = primary["path"], primary["start_line"], primary["end_line"]
             cat, severity = item["category"], item["severity"]
@@ -123,9 +136,9 @@ def validate_findings(payload: dict, analysis: Analysis, context: Context,
                 continue
             if not dimensions and set(selected_dimensions) != set(DIMENSIONS):
                 continue
-            prose = " ".join((title, recommendation, condition))
+            prose = f"{title} {recommendation} {condition}"
             if re.search(r"已(?:实际)?(?:运行|执行|测试|复现|验证)|(?<!未)经(?:实测|测试|验证)|实测(?:结果|表明|证明)|"
-                         r"测试(?:已)?通过|验证通过|成功复现|tests? passed|we (?:ran|tested|verified)", prose, re.I):
+                         r"测试(?:已)?通过|验证通过|成功复现|tests? passed|we (?:ran|tested|verified)", prose, re.IGNORECASE):
                 raise ValueError()
             if "efficiency" in dimensions and re.search(r"(?:加速|提升|降低|减少|节省|更快).{0,12}\d+(?:\.\d+)?\s*(?:%|％|倍)", prose):
                 raise ValueError()
@@ -261,10 +274,7 @@ def review_context_evidence(analysis: Analysis, budget: int = 6000, strategy: st
             "limitations": context.limitations}
 
 
-def _review_context(analysis: Analysis, budget: int, strategy: str, dimensions: list[str],
-                    specification: dict, targeted: dict | None = None) -> Context:
-    selected = review_context_evidence(analysis, budget, strategy, review_dimensions=dimensions,
-                                       specification=specification, targeted=targeted)
+def _review_context(selected: dict) -> Context:
     return Context(selected["context"], selected["estimated_tokens"], selected["included_spans"],
                    selected["limitations"], selected["strategy"])
 
@@ -302,20 +312,32 @@ class ReviewService:
     def preview(self, analysis: Analysis, budget: int = 6000, strategy: str = "dependency", *,
                 review_dimensions: list[str] | None = None, specification: dict | None = None) -> Context:
         """Return the same selected context used by the next review."""
-        return _review_context(analysis, budget, strategy, normalize_review_dimensions(review_dimensions),
-                               normalize_specification(specification))
+        return _review_context(review_context_evidence(analysis, budget, strategy,
+                               review_dimensions=review_dimensions, specification=specification))
 
     def prepare_review(self, analysis: Analysis, model: str = "deepseek-flash", budget: int = 6000,
                        strategy: str = "dependency", category: str = "all",
-                       max_cost_cny: str = "0.20", prepared_context: Context | None = None,
+                       max_cost_cny: str | None = "0.20", prepared_context: Context | None = None,
                        targeted: dict | None = None, *, review_dimensions: list[str] | None = None,
-                       specification: dict | None = None) -> tuple[Context, str, Decimal]:
-        """Validate the frozen context and identical cost ceiling before any request."""
+                       specification: dict | None = None) -> tuple[Context, str, Decimal | None]:
+        """Validate the frozen context and any requested cost ceiling before sending."""
+        context, prompt, upper, _ = self.prepare_review_evidence(
+            analysis, model, budget, strategy, category, max_cost_cny, prepared_context, targeted,
+            review_dimensions=review_dimensions, specification=specification)
+        return context, prompt, upper
+
+    def prepare_review_evidence(self, analysis: Analysis, model: str = "deepseek-flash", budget: int = 6000,
+                                strategy: str = "dependency", category: str = "all",
+                                max_cost_cny: str | None = "0.20", prepared_context: Context | None = None,
+                                targeted: dict | None = None, *, review_dimensions: list[str] | None = None,
+                                specification: dict | None = None) -> tuple[Context, str, Decimal | None, dict]:
+        """Select evidence once per preview or send. Always revalidate the frozen context on send."""
         if category not in CATEGORIES | {"all"}:
             raise ValueError("未知审查类别。")
         dimensions = normalize_review_dimensions(review_dimensions)
-        spec = normalize_specification(specification)
-        expected = _review_context(analysis, budget, strategy, dimensions, spec, targeted)
+        selected = review_context_evidence(analysis, budget, strategy, review_dimensions=dimensions,
+                                           specification=specification, targeted=targeted)
+        expected = _review_context(selected)
         if prepared_context is not None and prepared_context != expected:
             raise ValueError("预览源码或选择参数已改变，请重新预览。")
         context = prepared_context if prepared_context is not None else expected
@@ -324,13 +346,14 @@ class ReviewService:
         prompt = SYSTEM_PROMPT + task_prompt(dimensions) + ("\n本次仅审查类别：" + category if category != "all" else "")
         upper = review_estimate_cost(model, estimate_tokens(prompt) + context.estimated_tokens + 128,
                                      review_output_tokens(model), peak=True)
-        enforce_cost_limit(upper, max_cost_cny)
-        return context, prompt, upper
+        if max_cost_cny is not None:
+            enforce_cost_limit(upper, max_cost_cny)
+        return context, prompt, upper, selected
 
     def review(self, analysis: Analysis, project_name: str, use_api: bool = False,
                api_key: str = "", model: str = "deepseek-flash", budget: int = 6000,
                strategy: str = "dependency", category: str = "all",
-                max_cost_cny: str = "0.20", *, prepared_context: Context | None = None, targeted: dict | None = None,
+                max_cost_cny: str | None = "0.20", *, prepared_context: Context | None = None, targeted: dict | None = None,
                 usage_callback: Callable[[str, Usage], None] | None = None,
                 review_dimensions: list[str] | None = None, specification: dict | None = None) -> ReviewResult:
         """Review one immutable snapshot; a paid request is made at most once."""
@@ -349,17 +372,21 @@ class ReviewService:
         if not analysis.files:
             raise ValueError("没有可审查的 Python 文件。")
         context = None
-        if targeted:
-            context = _review_context(analysis, budget, strategy, dimensions, spec, targeted)
+        if use_api:
+            context, prompt, _ = self.prepare_review(analysis, model, budget, strategy, category,
+                                                     max_cost_cny, prepared_context, targeted,
+                                                     review_dimensions=dimensions, specification=spec)
+        elif targeted:
+            context = _review_context(review_context_evidence(analysis, budget, strategy,
+                                      review_dimensions=dimensions, specification=spec, targeted=targeted))
+        if targeted and context is not None:
             spans = context.included_spans
             result.findings = findings = [finding for finding in findings if any(
                 start <= finding.start_line <= finding.end_line <= end for start, end in spans.get(finding.path, []))]
-        result.coverage = _coverage(analysis, dimensions, findings, context)
         if not use_api:
+            result.coverage = _coverage(analysis, dimensions, findings, context)
             return result
-        context, prompt, _ = self.prepare_review(analysis, model, budget, strategy, category,
-                                                 max_cost_cny, prepared_context, targeted,
-                                                 review_dimensions=dimensions, specification=spec)
+        assert context is not None
         result.mode = "hybrid"
         result.limitations.extend(context.limitations)
         try:
@@ -418,11 +445,14 @@ def render_report(result: ReviewResult, format: str = "md") -> str:
         unknown = result.mode != "local" and not u.actual
         token_summary = ("API 真实用量：未知；输入、输出、缓存命中均未取得可信数值。" if unknown else
                          f"API 真实用量：{'是' if u.actual else '未调用 API'}；输入 {u.prompt_tokens}，输出 {u.completion_tokens}，缓存命中 {u.cache_hit_tokens}")
-        cost_summary = "未知" if unknown else "¥" + u.estimated_cost_cny
+        unpriced = u.estimated_cost_cny in (None, "未知")
+        cost_summary = "未知" if unknown or unpriced else "¥" + u.estimated_cost_cny
+        source = ("模型单价未知，费用以服务商账单为准。" if unpriced else
+                  f"单价核查：{u.price_checked_at}；来源：{u.price_source}")
         rows = ["# ReviewDesk 代码审查报告", "", f"项目：{plain(result.project_name)}", "",
                 f"时间：{result.created_at} · 模式：{result.mode} · 文件：{result.file_count}", "",
                 token_summary, "", f"估算费用：{cost_summary}；{plain(u.note)}", "",
-                f"单价核查：{u.price_checked_at}；来源：{u.price_source}", ""]
+                source, ""]
         if u.model:
             rows.extend(["审查模型：" + plain(u.model), ""])
         if u.estimated_cost_usd is not None and u.actual:

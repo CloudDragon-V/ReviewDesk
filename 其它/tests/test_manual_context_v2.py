@@ -1,6 +1,5 @@
 """Offline regressions for source coverage and trustworthy report links."""
 
-import re
 import unittest
 from unittest.mock import patch
 from urllib.parse import quote

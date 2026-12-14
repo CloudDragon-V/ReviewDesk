@@ -10,7 +10,6 @@ import marshal
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
-import sys
 from threading import Thread
 import time
 import types
@@ -26,7 +25,7 @@ from prepare_standalone_python import EXCLUDED_PARTS, PTH_TEXT, verify_runtime
 
 from archive_workbench import (
     CERTIFI_CA_PATH,
-    ROOT, OTHER, RELEASE, PREFIX, VERSION, TAG, RELEASE_INFO, EXCLUDED_DIRECTORIES, EXCLUDED_NAMES,
+    OTHER, RELEASE, PREFIX, VERSION, TAG, RELEASE_INFO, EXCLUDED_DIRECTORIES, EXCLUDED_NAMES,
     FISHING_ART_SOURCE, FISHING_ART_NAMES, FISHING_MEDIA_NAMES,
     credential_bytes, credential_hits, embedded_credential_scan,
 )
@@ -134,6 +133,21 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
                 "前端功能/web/src/call-graph.js", "前端功能/web/src/components/CallGraph.vue",
                 "前端功能/web/src/components/call-graph.css", "前端功能/web/tests/call-graph.test.js",
                 "后端功能/reviewdesk/intent_precompile.py", "后端功能/reviewdesk/generation_workflow.py",
+                "后端功能/reviewdesk/ty_adapter.py", "后端功能/reviewdesk/generation_checks.py",
+                "后端功能/reviewdesk/acceptance.py", "后端功能/reviewdesk/acceptance_runner.py",
+                "后端功能/reviewdesk/project_insights.py", "后端功能/reviewdesk/semantic_search.py",
+                "后端功能/reviewdesk/ollama_client.py", "后端功能/reviewdesk/generation_metrics.py",
+                "前端功能/web/src/components/GenerationMetrics.vue", "前端功能/web/src/components/AcceptancePanel.vue",
+                "前端功能/web/src/components/LabPanel.vue", "前端功能/web/tests/acceptance-browser-smoke.cjs",
+                "前端功能/web/tests/lab-browser-smoke.cjs", "其它/需求规则目录/自然语言编程开发与验证.md",
+                "后端功能/reviewdesk/source_write_guard.py", "其它/tests/test_generation_write_guard.py",
+                "其它/tests/test_generation_boundary_http.py", "其它/tests/test_generation_boundary_input.py",
+                "其它/tests/test_generation_boundary_proposal.py", "其它/tests/test_generation_boundary_workflow.py",
+                "前端功能/web/src/revision-workflow.js", "前端功能/web/tests/editor-workspace.test.js",
+                "前端功能/web/tests/revision-browser-smoke.cjs",
+                "前端功能/web/tests/performance-browser-smoke.cjs",
+                "其它/需求规则目录/0.6.9运行流畅度.md",
+                "其它/需求规则目录/0.6.8保存与版本审查.md",
                 "后端功能/reviewdesk/execution_workflow.py", "后端功能/reviewdesk/runtime_process.py",
                 "其它/tests/test_generation_v1.py", "其它/tests/test_execution_v1.py",
                 "其它/tests/test_openai_json_errors.py",
@@ -168,7 +182,7 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
                 "python.exe", "python314.dll", "python314.zip", "python314._pth", "runtime-manifest.json"))
             required.update("ReviewDeskReading/需求规则目录/" + name for name in (
                 "需求块生成与最小记事本.md", "0.6编译运行与版本交付.md", "0.6生成修复与交付检查.md",
-                "0.6.3鱼塘贴图与视觉说明.md"))
+                "0.6.3鱼塘贴图与视觉说明.md", "0.6.9运行流畅度.md"))
             if archive.read(runtime_prefix + "python314._pth").decode("utf-8") != PTH_TEXT:
                 raise RuntimeError("Portable Python runtime is not isolated.")
             with zipfile.ZipFile(io.BytesIO(archive.read(runtime_prefix + "python314.zip"))) as stdlib:
@@ -181,6 +195,12 @@ def inspect_zip(path: Path, kind: str, key: bytes) -> dict:
             raise RuntimeError("Archive is missing a required application/source component.")
         if not all(any(name.startswith(asset_prefix) and name.endswith(suffix) for name in names) for suffix in (".js", ".css")):
             raise RuntimeError("Archive lacks production JavaScript or CSS resources.")
+        editor_chunks = list((OTHER.parent / "前端功能/web/dist/assets").glob("CodeEditor-*"))
+        if not {".js", ".css"}.issubset({chunk.suffix for chunk in editor_chunks}):
+            raise RuntimeError("Frontend build lacks lazy-loaded editor JavaScript or styles.")
+        for chunk in editor_chunks:
+            if asset_prefix + chunk.name not in names or archive.read(asset_prefix + chunk.name) != chunk.read_bytes():
+                raise RuntimeError("Archive is missing the matching lazy-loaded editor resources.")
         return {"kind": kind, "file_count": len(entries), "uncompressed_bytes": sum(entry.file_size for entry in entries),
                 "crc_ok": True, "required_paths_present": True, "forbidden_paths_absent": True,
                 "credential_hits": secret_hits, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
@@ -382,6 +402,21 @@ def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict
                     "content": local["content"].replace("12", "24"), "expected_sha256": local["expected_sha256"],
                     "disk_sha256": local["disk_sha256"]}))
         checks["editor_local_file_saved"] = target.read_bytes() == original_bytes.replace(b"12", b"24")
+        checks["bound_folder_rejects_detached_import"] = False
+        try:
+            api("import", {"project_id": local_saved["project_id"],
+                           "files": [{"path": "stock.py", "content": "stock = 36\n"}]})
+        except HTTPError as error:
+            with error:
+                checks["bound_folder_rejects_detached_import"] = (
+                    error.code == 400 and "本机目录" in json.load(error)["detail"])
+        crlf = finish(api("import", {"project_name": "CRLF review", "new_project": True,
+                     "files": [{"path": "main.py", "content": "x = b'%d' % 0\r\nprint(missing)\r\ny = 2\r\n"}]}))
+        crlf_job = finish(api("review", {"revision_id": crlf["revision_id"], "use_ai": False}))
+        exported = api(f"reviews/{crlf_job['review_id']}/download?format=json")
+        checks["crlf_ruff_evidence"] = [(item["start_line"], item["evidence"]) for item in exported["findings"]
+                                        if item["rule_id"] == "F821"] == [(2, "print(missing)")]
+        checks["bytes_formatting"] = not any(item["rule_id"] == "PY006" for item in exported["findings"])
         formatted = api("editor/format", {"content": "stock={\"battery\":12}\n"})
         checks["editor_bundled_ruff_formats"] = formatted["content"] == 'stock = {"battery": 12}\n'
         offline_review = finish(api("review", {"revision_id": saved["revision_id"],
@@ -475,6 +510,45 @@ def verify_frozen_previews(executable: Path, directory: Path, env: dict) -> dict
             empty_project["project_id"] == emptied["project_id"] == refilled["project_id"]
             and snapshot_files(emptied["revision_id"]) == {}
             and snapshot_files(refilled["revision_id"]) == {"next.py": ""})
+        demo = finish(api("generation/demo", {}))
+        preview = api("generation/preview", {"revision_id": demo["revision_id"], "mode": "demo"})
+        proposal = finish(api("generation/generate", {"preview_id": preview["preview_id"]}))
+        checks["natural_preview"] = bool(preview["plan"]["items"] and preview["context_map"])
+        checks["natural_tools"] = proposal["checks"]["complete"] and proposal["usage"] is None
+        applied = finish(api("generation/apply", {"proposal_id": proposal["proposal_id"],
+                                                  "revision_id": demo["revision_id"]}))
+        demo_revision = applied["revision_id"]
+        checks["natural_history"] = bool(api("generation/memory/" + demo_revision)["history"])
+        checks["natural_compile"] = api("execution/compile", {"revision_id": demo_revision})["status"] == "passed"
+        # This is a deterministic, internal demo in a new data directory. Never run imported sources.
+        run_id = api("execution/start", {"revision_id": demo_revision, "entry_path": "controller.py"})["run_id"]
+        for _ in range(150):
+            demo_run = api("execution/runs/" + run_id)
+            if demo_run["status"] != "running":
+                break
+            time.sleep(.1)
+        checks["natural_run"] = (demo_run["status"] == "succeeded"
+                                 and demo_run["stdout"].splitlines() == ["全部结果: 2", "高风险: 1", "低风险: 1"])
+        example = {"mode": "stdio", "path": "controller.py", "function": "", "input": "",
+                   "expected": "全部结果: 2\n高风险: 1\n低风险: 1"}
+        suite = api("acceptance/confirm", {"revision_id": demo_revision, "cases": [example]})
+        accepted = finish(api("acceptance/run", {"revision_id": demo_revision, "suite_id": suite["id"],
+                                                 "confirmed": True}))
+        checks["natural_acceptance"] = (accepted["passed"] == accepted["total"] == 1
+                                        and accepted["results"][0]["passed"]
+                                        and api("acceptance/" + demo_revision)["suites"][0]["cases"] == [example])
+        overview = api("lab/architecture/" + demo_revision)
+        checks["lab_graph"] = len(overview["nodes"]) == 3 and bool(overview["edges"])
+        hits = finish(api("lab/search", {"revision_id": demo_revision, "query": "筛选风险", "model": ""}))
+        checks["lab_concept_search"] = hits["mode"] == "local" and bool(hits["results"])
+        profile = finish(api("lab/profile", {"revision_id": demo_revision, "entry_path": "controller.py",
+                                              "stdin": "", "confirmed": True}))
+        checks["lab_profiler"] = any(row["name"] == "show_results" and row["calls"] > 0
+                                      for row in profile["hotspots"])
+        rows = api("lab/metrics/" + demo_revision)["attempts"]
+        checks["lab_metrics"] = (len(rows) == 1 and rows[0]["mode"] == "demo"
+                                 and rows[0]["version"] == demo_revision and rows[0]["input"] is None
+                                 and rows[0]["tests"]["passed"] == 1 and rows[0]["files"] == 3)
         if not all(checks.values()):
             raise RuntimeError("Packaged verification failed: " + ", ".join(k for k, v in checks.items() if not v))
         api("shutdown", {})

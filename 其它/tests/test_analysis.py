@@ -39,6 +39,10 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(len(analyze("x = 2 / 0\ny = 3 // 0\nz = 4 % 0\n").findings), 3)
         self.assertFalse(analyze("x = '%s' % 0\n").findings)
 
+    def test_bytes_formatting_is_not_numeric_modulo(self):
+        code = "x = b'%d' % 0\ny = '%d' % 0\nz = 10 % 0\n"
+        self.assertEqual([(f.rule_id, f.start_line) for f in analyze(code).findings], [("PY006", 3)])
+
     def test_eval_risk_and_shadowing(self):
         self.assertEqual(analyze("def f(text):\n    return eval(text)\n").findings[0].rule_id, "PY007")
         self.assertFalse(analyze("def f(eval, text):\n    return eval(text)\n").findings)

@@ -70,7 +70,7 @@ class ProductionWorkflow:
         name = _text(request.get("name", ""), "项目名称", 200, required=True)
         project_id = request.get("project_id")
         if project_id is not None:
-            self.knowledge.get_project(project_id)
+            self.knowledge.snapshot_project(project_id)
         repository = LocalGit(request.get("repo_path"))
         base_commit = repository.commit(request.get("base_ref"))
         head_commit = repository.commit(request.get("head_ref"))
@@ -108,7 +108,7 @@ class ProductionWorkflow:
 
         with self.lock:
             if project_id is not None:
-                self.knowledge.get_project(project_id)
+                self.knowledge.snapshot_project(project_id)
             return self.submit("git_import", generate)
 
     def get_git_scope(self, identifier: str) -> dict:
@@ -197,7 +197,7 @@ class ProductionWorkflow:
 
     def list_evidence(self, revision_id: str) -> list[dict]:
         """Include failed, not-run and mismatched evidence instead of counting it as passed."""
-        self.knowledge.get_revision(revision_id)
+        self.knowledge.require_revision(revision_id)
         return self._production_store().list("evidence", revision_id=revision_id)
 
     def verify_finding(self, review_id: str, index: int, payload: dict) -> dict:

@@ -18,6 +18,7 @@ import warnings
 from collections.abc import Iterable, Sequence
 
 from .models import Analysis, Finding, GraphEdge, GraphNode, SourceFile
+from .source_write_guard import open_source_fd
 
 
 MAX_FILES = 1500
@@ -27,13 +28,16 @@ MAX_ENTRIES = 20_000
 MAX_DEPTH = 20
 MAX_AST_NODES = 80_000
 MAX_FINDINGS = 2000
+PYTHON_SUFFIXES = (".py", ".pyw")
+_PACKAGE_MARKERS = tuple("__init__" + suffix for suffix in PYTHON_SUFFIXES)
 _EXCLUDED_DIRS = {
     "__pycache__", "venv", "env", "node_modules", "site-packages", "dist",
     "build", "vendor", "vendors", "htmlcov", "coverage", "$recycle.bin",
 }
 _SENSITIVE_FILES = {
-    "secrets.py", "credentials.py", "private_key.py", "api_keys.py",
-    "local_settings.py", "settings_local.py", "secret.py", "passwords.py",
+    name + suffix for suffix in PYTHON_SUFFIXES
+    for name in ("secrets", "credentials", "private_key", "api_keys",
+                 "local_settings", "settings_local", "secret", "passwords")
 }
 
 
@@ -45,11 +49,11 @@ def _is_link(info: os.stat_result) -> bool:
 
 
 def _build_package_dirs(paths: Iterable[str]) -> set[str]:
-    """Recognize build packages from direct __init__.py file paths, not descendants."""
+    """Recognize build packages from direct Python package markers, not descendants."""
     result = set()
     for path in paths:
         parts = path.replace("\\", "/").casefold().split("/")
-        if len(parts) >= 2 and parts[-2:] == ["build", "__init__.py"]:
+        if len(parts) >= 2 and parts[-2] == "build" and parts[-1] in _PACKAGE_MARKERS:
             result.add("/".join(parts[:-1]))
     return result
 
@@ -67,13 +71,17 @@ def _excluded_source_directory(parts: Sequence[str], build_packages: set[str]) -
 
 def _has_package_marker(directory: Path) -> bool:
     """Inspect only file metadata; never import a package or follow its marker link."""
-    try:
-        info = (directory / "__init__.py").lstat()
-    except OSError:
-        return False
-    return (stat.S_ISREG(info.st_mode) and not _is_link(info)
-            and not (getattr(info, "st_file_attributes", 0)
-                     & getattr(stat, "FILE_ATTRIBUTE_HIDDEN", 2)))
+    for marker in _PACKAGE_MARKERS:
+        try:
+            info = (directory / marker).lstat()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return False
+        return (stat.S_ISREG(info.st_mode) and not _is_link(info)
+                and not (getattr(info, "st_file_attributes", 0)
+                         & getattr(stat, "FILE_ATTRIBUTE_HIDDEN", 2)))
+    return False
 
 
 def _valid_path(path: str) -> str | None:
@@ -157,7 +165,7 @@ def scan_project(root: Path, max_files: int = MAX_FILES, *, analyze: bool = True
                     else:
                         children.append((Path(entry.path), depth + 1))
                     continue
-                if not stat.S_ISREG(info.st_mode) or not name.endswith(".py"):
+                if not stat.S_ISREG(info.st_mode) or not name.endswith(PYTHON_SUFFIXES):
                     continue
                 if name in _SENSITIVE_FILES or name.startswith(("secret_", "credentials_")):
                     skip("敏感配置文件")
@@ -178,7 +186,7 @@ def scan_project(root: Path, max_files: int = MAX_FILES, *, analyze: bool = True
                 # fstat comparison catches a replaced file; O_NOFOLLOW is used
                 # when the host supports it. Concurrent directory replacement
                 # is not an OS sandbox; review a stable project snapshot.
-                fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
+                fd = open_source_fd(path, os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0))
                 with os.fdopen(fd, "rb") as handle:
                     opened = os.fstat(handle.fileno())
                     if _is_link(opened) or not stat.S_ISREG(opened.st_mode) or (
@@ -214,17 +222,30 @@ def scan_project(root: Path, max_files: int = MAX_FILES, *, analyze: bool = True
 
 
 def _module_name(path: str) -> str:
-    parts = path[:-3].split("/")
+    parts = path.rsplit(".", 1)[0].split("/")
     if parts[-1] == "__init__":
         parts.pop()
     return ".".join(parts) or "__init__"
+
+
+def _shadowed_pyw(paths: Iterable[str]) -> set[str]:
+    """Windows imports prefer a sibling .py. Both scripts remain editable and runnable."""
+    python, gui = set(), set()
+    for path in paths:
+        stem, _, extension = path.rpartition(".")
+        if extension.lower() == "py":
+            python.add(stem)
+        elif extension.lower() == "pyw":
+            gui.add(path)
+    return {path for path in gui if path.rpartition(".")[0] in python}
 
 
 def _definition_id(path: str, qualifier: str = "") -> str:
     return f"{path}::{qualifier or '<module>'}"
 
 
-def analyze_sources(files: list[SourceFile]) -> Analysis:
+def analyze_sources(files: list[SourceFile], *, _trees: dict[str, ast.Module] | None = None,
+                    include_graph: bool = True) -> Analysis:
     """Analyze validated in-memory Python files, without running or importing them."""
     result = Analysis()
     trees: dict[str, ast.Module] = {}
@@ -244,18 +265,22 @@ def analyze_sources(files: list[SourceFile]) -> Analysis:
         paths.add(path)
         snapshot = SourceFile(path, source.content, source.sha256 or hashlib.sha256(raw).hexdigest())
         result.files.append(snapshot)
-        result.nodes.append(GraphNode(_definition_id(path), _module_name(path), "module", path, 1))
+        if include_graph:
+            result.nodes.append(GraphNode(_definition_id(path), _module_name(path), "module", path, 1))
         try:
-            tree = ast.parse(source.content, filename=path)
-            if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
-                result.limitations.append(f"{path}：语法树超过 {MAX_AST_NODES} 节点上限，仅保留源码快照。")
-                continue
-            # ast.parse alone accepts return/break outside a valid scope.
-            # Compilation validates those scopes without executing any code.
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", SyntaxWarning)
-                compile(tree, path, "exec")
-            trees[path] = tree
+            tree = _trees.get(path) if _trees is not None else None
+            if tree is None:
+                # Syntax failures and files rejected by the structure analyzer still
+                # need the static checker's own diagnostics and capacity limits.
+                tree = ast.parse(source.content, filename=path)
+                if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
+                    result.limitations.append(f"{path}：语法树超过 {MAX_AST_NODES} 节点上限，仅保留源码快照。")
+                    continue
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", SyntaxWarning)
+                    compile(tree, path, "exec")
+            if include_graph:
+                trees[path] = tree
             _Rules(snapshot, result).visit(tree)
             from .quality_rules import quality_findings
             remaining = max(0, MAX_FINDINGS - len(result.findings))
@@ -273,11 +298,13 @@ def analyze_sources(files: list[SourceFile]) -> Analysis:
         omitted += len(files) - 2000
     if omitted:
         result.limitations.append(f"输入中有 {omitted} 个文件因路径、重复、二进制或大小限制被跳过。")
+    result.findings.sort(key=lambda finding: (finding.path, finding.start_line, finding.rule_id))
+    if not include_graph:
+        return result
     try:
         _build_graph(trees, result)
     except (RecursionError, MemoryError):
         result.limitations.append("部分语法树过深，关系图不完整。")
-    result.findings.sort(key=lambda finding: (finding.path, finding.start_line, finding.rule_id))
     result.nodes = list({node.id: node for node in result.nodes}.values())
     result.edges = sorted(
         { (edge.source, edge.target, edge.kind): edge for edge in result.edges }.values(),
@@ -388,8 +415,9 @@ class _Rules(ast.NodeVisitor):
     def visit_BinOp(self, node: ast.BinOp) -> None:
         if isinstance(node.op, (ast.Div, ast.FloorDiv, ast.Mod)) and isinstance(node.right, ast.Constant):
             if type(node.right.value) in {int, float, complex, bool} and node.right.value == 0:
-                # String formatting uses % with different semantics.
-                string_mod = isinstance(node.op, ast.Mod) and isinstance(node.left, ast.Constant) and isinstance(node.left.value, str)
+                # Both text and bytes literals use % for formatting.
+                string_mod = (isinstance(node.op, ast.Mod) and isinstance(node.left, ast.Constant)
+                              and isinstance(node.left.value, (str, bytes)))
                 if not string_mod:
                     self.report(node, "PY006", "correctness", "high", "除数为零",
                                 "分母为字面量零，数值运算将失败；检查表达式并对实际分母做有效性判断。", 0.96)
@@ -570,7 +598,7 @@ class _Graph(ast.NodeVisitor):
         if not node.level:
             return node.module or ""
         current = _module_name(self.path).split(".")
-        if not self.path.endswith("__init__.py"):
+        if PurePosixPath(self.path).stem != "__init__":
             current.pop()
         if node.level > len(current):
             return ""
@@ -645,7 +673,8 @@ class _Graph(ast.NodeVisitor):
 
 
 def _build_graph(trees: dict[str, ast.Module], result: Analysis) -> None:
-    modules = {_module_name(path): path for path in trees}
+    shadowed = _shadowed_pyw(item.path for item in result.files)
+    modules = {_module_name(path): path for path in trees if path not in shadowed}
     # A conventional src layout makes imports resolve without running sys.path.
     for module, path in list(modules.items()):
         if module.startswith("src."):

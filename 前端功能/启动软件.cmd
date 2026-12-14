@@ -2,9 +2,18 @@
 chcp 65001 >nul
 setlocal
 set "REVIEWDESK_PYTHON=%~dp0..\其它\.venv\Scripts\pythonw.exe"
-if not exist "%REVIEWDESK_PYTHON%" (
-  echo 找不到开发环境。请双击 其它\运行文件\v063\ReviewDeskReading.exe，或安装 其它\安装包\ReviewDeskReading-0.6.3-Setup-win-x64.exe。
-  pause
-  exit /b 1
+if exist "%REVIEWDESK_PYTHON%" (
+  start "" "%REVIEWDESK_PYTHON%" "%~dp0desktop.py" %*
+  exit /b 0
 )
-start "" "%REVIEWDESK_PYTHON%" "%~dp0workbench.py" %*
+if exist "%~dp0..\Windows软件版\ReviewDeskDesktop.exe" (
+  start "" "%~dp0..\Windows软件版\ReviewDeskDesktop.exe" %*
+  exit /b 0
+)
+if exist "%~dp0..\其它\运行文件\v0910\ReviewDeskDesktop.exe" (
+  start "" "%~dp0..\其它\运行文件\v0910\ReviewDeskDesktop.exe" %*
+  exit /b 0
+)
+echo 请按原生桌面工作台文档配置 Python 环境，或安装桌面版。
+pause
+exit /b 1

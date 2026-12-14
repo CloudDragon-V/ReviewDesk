@@ -141,6 +141,16 @@
   },
   {
     "ecosystem": "python",
+    "name": "ty",
+    "version": "1.4.0",
+    "role": "runtime",
+    "license": "See included text",
+    "files": [
+      "python-packages/ty/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "python",
     "name": "httpx",
     "version": "0.28.1",
     "role": "runtime",
@@ -343,6 +353,16 @@
     "license": "MIT",
     "files": [
       "frontend-packages/codemirror__lint-6.9.8/LICENSE"
+    ]
+  },
+  {
+    "ecosystem": "npm",
+    "name": "@codemirror/merge",
+    "version": "6.13.0",
+    "role": "production dependency closure; tree shaking may omit unused modules",
+    "license": "MIT",
+    "files": [
+      "frontend-packages/codemirror__merge-6.13.0/LICENSE"
     ]
   },
   {

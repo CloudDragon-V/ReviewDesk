@@ -6,9 +6,10 @@ import * as VueSSR from 'vue/server-renderer'
 import * as utils from '../src/utils.js'
 import * as v3 from '../src/v3-utils.js'
 import * as explorer from '../src/explorer-utils.js'
+import * as labGraph from '../src/lab-graph.js'
 
 const modules = { vue: Vue, 'vue/server-renderer': VueSSR, '../utils.js': utils,
-  '../v3-utils.js': v3, '../explorer-utils.js': explorer }
+  '../v3-utils.js': v3, '../explorer-utils.js': explorer, '../lab-graph.js': labGraph }
 
 /** Compile the real component for SSR rendering or for exercising its setup handlers. */
 export function component(name, ssr = true, id = name, inlineTemplate = ssr) {

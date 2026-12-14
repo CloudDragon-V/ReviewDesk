@@ -20,8 +20,8 @@ from .review_workflow import ReviewWorkflow
 from .production_workflow import ProductionWorkflow
 from .editor_workflow import EditorWorkflow
 
-APP_VERSION = "0.6.6"
-BUILD_ID = "20261203.10"
+APP_VERSION = "0.8.0"
+BUILD_ID = "20261212.7"
 
 
 class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
@@ -159,7 +159,12 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
                     message = ("说明书已保存；自动导出失败，可下载正文或仅重试导出。"
                                if result.get("export_status") == "failed" else "处理完成")
                     self.store.update_job(identifier, "succeeded", 100, message, result)
-                    self.store.record_stage(identifier, 'complete', message)
+                    # A missing progress entry must not demote an already committed
+                    # result or make a successfully retired checkpoint necessary.
+                    try:
+                        self.store.record_stage(identifier, 'complete', message)
+                    except Exception:
+                        logging.warning("Job %s completed without a final stage entry", identifier)
                 except (ValueError, RuntimeError, OSError) as exc:
                     message = scrub(str(exc))[:1000] or "处理失败，请缩小项目后重试。"
                     self.store.update_job(identifier, "failed", 100, "处理失败", error=message)
@@ -204,6 +209,21 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
                 raise ValueError("后台已关闭，请重新打开软件。") from None
         return identifier
 
+    def wait_for_job(self, identifier: str) -> dict:
+        """Wait off the GUI thread for this process's job, then read its durable status."""
+        from concurrent.futures import CancelledError
+
+        with self.lock:
+            future = self.futures.get(identifier)
+        if future is not None:
+            try:
+                future.result()
+            except CancelledError:
+                # cancel_job publishes cancellation while holding the workspace lock.
+                with self.lock:
+                    return self.store.get_job(identifier)
+        return self.store.get_job(identifier)
+
     def cancel_job(self, identifier: str) -> dict:
         """Cancel only queued work; an already sent paid request cannot be undone."""
         with self.lock:
@@ -226,7 +246,7 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
             if job['status'] not in {'failed', 'interrupted'} or not checkpoint or checkpoint['kind'] != 'review_result':
                 raise ValueError('没有可恢复保存的完整报告；不会自动重发模型请求，请核对任务记录。')
             saved = checkpoint['payload']
-            self.get_revision(saved['revision_id'])
+            self.knowledge.require_revision(saved['revision_id'])
             report = result_from_dict(saved['report'])
             self.store.record_stage(identifier, 'recovering', '只恢复已完成报告的保存，不调用模型。')
             published = self._review_store().save(saved['revision_id'], report, task_id=identifier)
@@ -253,16 +273,16 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
                      new_project: bool = False) -> str:
         """Validate before queueing and preserve a stable sanitized snapshot."""
         from .project_sources import prepare_uploaded_sources
-        sources, limitations = prepare_uploaded_sources(files, language, root_prefix=root_prefix)
-        if project_id:
+        if project_id is not None:
             if new_project:
                 raise ValueError("新建项目与导入现有项目版本不能同时选择。")
-            self.knowledge.get_project(project_id)
+            self.knowledge.snapshot_project(project_id)
+        sources, limitations = prepare_uploaded_sources(files, language, root_prefix=root_prefix)
         return self.submit("import", lambda job: self._index(
             job, name, sources, language, limitations, project_id=project_id, new_project=new_project))
 
     def import_folder(self, name: str, path: str, language: str = "python", *,
-                      project_id: str | None = None) -> str:
+                      project_id: str | None = None, allow_empty: bool = False) -> str:
         """Read only the local folder deliberately chosen by the current user."""
         from .languages import get_adapter
         get_adapter(language)
@@ -277,7 +297,7 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
             from .project_sources import prepare_uploaded_sources
             snapshot = scan_project(target, analyze=False)
             sources, limitations = ([], [])
-            if snapshot.files or not project_id:
+            if snapshot.files or (not project_id and not allow_empty):
                 sources, limitations = prepare_uploaded_sources([asdict(s) for s in snapshot.files], language)
             return self._index(job, name or target.name, sources, language,
                                snapshot.limitations + limitations, project_id=project_id,
@@ -289,11 +309,17 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
         project = self.knowledge.get_project(project_id)
         if project["source_path"]:
             return self.import_folder(project["name"], project["source_path"], project_id=project_id)
-        revision = self.knowledge.get_revision(project["latest_revision_id"])
-        sources = [SourceFile(item["path"], item["content"], item["sha256"]) for item in revision["sources"]]
-        limitations = ["此项目由上传或粘贴建立，本次复查保存的源码快照；如需检查源文件改动，请导入新版本。"]
-        return self.submit("refresh", lambda job: self._index(
-            job, project["name"], sources, revision["language"], limitations, project_id=project_id))
+
+        def refresh(job: str) -> dict:
+            # An earlier queued save may have published a new version since the click.
+            current = self.knowledge.snapshot_project(project_id)
+            revision = self.knowledge.get_revision(current["latest_revision_id"])
+            sources = [SourceFile(item["path"], item["content"], item["sha256"]) for item in revision["sources"]]
+            limitations = ["本次复查保存的源码快照。如需检查源文件改动，请导入新版本。"]
+            return self._index(job, current["name"], sources, revision["language"], limitations,
+                               project_id=project_id, expected_revision_id=current["latest_revision_id"])
+
+        return self.submit("refresh", refresh)
 
     def import_demo(self) -> str:
         """Import teaching examples exactly as user source data."""
@@ -302,8 +328,9 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
 
     def _index(self, job: str, name: str, sources: list[SourceFile], language: str,
                extra_limitations: list[str] | None = None, *, project_id: str | None = None,
-               source_path: str | None = None, new_project: bool = False) -> dict:
-        from .languages import get_adapter
+               source_path: str | None = None, new_project: bool = False,
+               expected_revision_id: str | None = None) -> dict:
+        from .editor_workflow import _editor_program
         from .understanding import ANALYSIS_VERSION
         from .review_workflow import REVIEW_ENGINE_VERSION
         name = scrub(name.strip()) or "未命名 Python 项目"
@@ -316,22 +343,14 @@ class Workbench(ReviewWorkflow, ProductionWorkflow, EditorWorkflow):
             cached["refresh_mode"] = "folder" if cached["source_path"] else "snapshot"
             return cached
         self.store.update_job(job, "running", 25, "解析函数、调用与变量变化")
-        program = get_adapter(language).analyze(sources)
+        program = _editor_program(sources, language, extra_limitations or [],
+                                  review_version=REVIEW_ENGINE_VERSION, check=analyze_sources)
         if new_project and not sources:
             program["creation"] = {"kind": "empty_project", "source": "new_project"}
-        program["review_engine_version"] = REVIEW_ENGINE_VERSION
-        analysis = analyze_sources(sources) if language == "python" else None
-        program["findings"] = [asdict(item) for item in analysis.findings] if analysis else []
-        program.setdefault("limitations", []).extend(extra_limitations or [])
-        if analysis:
-            program["limitations"].extend(analysis.limitations)
-        program["limitations"] = list(dict.fromkeys(program["limitations"]))
-        if language == "python":
-            from .intent_precompile import annotate_program
-            annotate_program(program, sources)
         self.store.update_job(job, "running", 75, "保存版本快照与可检索代码单元")
         result = self.knowledge.save_revision(name, sources, program, project_id=project_id,
-                                              source_path=source_path, new_project=new_project, latest_only=True)
+                                              source_path=source_path, new_project=new_project, latest_only=True,
+                                              expected_revision_id=expected_revision_id)
         result["limitations"] = program["limitations"]
         result["source_path"] = self.knowledge.get_project(result["project_id"])["source_path"]
         result["refresh_mode"] = "folder" if result["source_path"] else "snapshot"

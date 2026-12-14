@@ -14,6 +14,19 @@ const baseRevision = ref(''), baseReviews = ref([]), baseReview = ref(''), compa
 const benchmarkBaseRevision = ref(''), benchmarkTargetRevision = ref(''), benchmarkBaseRecords = ref([]), benchmarkTargetRecords = ref([])
 const benchmarkBase = ref(''), benchmarkTarget = ref(''), correctnessEvidence = ref([]), benchmarkGoal = ref('lower'), benchmarkComparison = ref(null), comparingBenchmark = ref(false)
 const benchmarkSequences = { base: 0, target: 0 }
+// Evidence and benchmark selectors often open the same revision together.
+// Share only the pending request, so revisiting a version always refreshes it.
+const pendingEvidence = new Map()
+function readRecords(id) {
+  if (!pendingEvidence.has(id)) {
+    const request = props.api(`/revisions/${encodeURIComponent(id)}/evidence`).finally(() => {
+      if (pendingEvidence.get(id) === request) pendingEvidence.delete(id)
+    })
+    pendingEvidence.set(id, request)
+  }
+  return pendingEvidence.get(id)
+}
+
 let generation = 0, evidenceGeneration = 0, scopeGeneration = 0, comparisonGeneration = 0
 let evidenceFileSequence = 0
 const sourceNames = { user_requirement: '已确认的业务需求', interface_contract: '接口契约', test_expectation: '测试预期', readme: 'README 约定', comment: '源码注释' }
@@ -49,7 +62,7 @@ watch(evidenceRevision, async id => {
   evidence.value = []; emit('evidence', []); loadingEvidence.value = Boolean(id)
   if (!id) return
   try {
-    const result = await props.api(`/revisions/${encodeURIComponent(id)}/evidence`)
+    const result = await readRecords(id)
     if (current !== evidenceGeneration) return
     evidence.value = result.evidence || []; emit('evidence', evidence.value)
   } catch (error) { if (current === evidenceGeneration) fail(error) }
@@ -92,7 +105,7 @@ async function loadBenchmarkRecords(side, id) {
   records.value = []; selection.value = ''; correctnessEvidence.value = []; benchmarkComparison.value = null
   if (!id) return
   try {
-    const result = await props.api(`/revisions/${encodeURIComponent(id)}/evidence`)
+    const result = await readRecords(id)
     if (current !== benchmarkSequences[side]) return
     records.value = result.evidence || []
     selection.value = records.value.find(item => item.kind === 'benchmark')?.id || ''
@@ -159,6 +172,7 @@ async function saveEvidence() {
   const id = evidenceRevision.value
   try {
     const result = await post(`/revisions/${encodeURIComponent(id)}/evidence`, parseEvidenceJson(evidenceText.value))
+    pendingEvidence.delete(id)
     emit('evidence-saved')
     if (id !== evidenceRevision.value) return
     const item = result.evidence || result

@@ -2,7 +2,9 @@ import { Annotation, Compartment, EditorState } from '@codemirror/state'
 import { basicSetup } from 'codemirror'
 import { python, pythonLanguage } from '@codemirror/lang-python'
 import { completeFromList, ifNotIn } from '@codemirror/autocomplete'
-import { indentUnit } from '@codemirror/language'
+import { ensureSyntaxTree, indentUnit, syntaxTree } from '@codemirror/language'
+import { Decoration, ViewPlugin } from '@codemirror/view'
+import { diagnosticCount, lintGutter, setDiagnostics } from '@codemirror/lint'
 import { isolateHistory } from '@codemirror/commands'
 import { search } from '@codemirror/search'
 
@@ -27,14 +29,126 @@ const editorPhrases = {
 export function createEditorState(content = '', extensions = []) {
   return EditorState.create({
     doc: content,
-    extensions: [basicSetup, python(), pythonLanguage.data.of({ autocomplete: pythonKeywordCompletion }), indentUnit.of('    '), EditorState.tabSize.of(4),
-      EditorState.phrases.of(editorPhrases), search({ top: true }), editorRuntime.of(extensions)],
+    extensions: [basicSetup, python(), intentHighlights, pythonLanguage.data.of({ autocomplete: pythonKeywordCompletion }), indentUnit.of('    '), EditorState.tabSize.of(4),
+      EditorState.phrases.of(editorPhrases), search({ top: true }), lintGutter(), editorRuntime.of(extensions)],
   })
+}
+
+// Python tools use one-based character columns. CodeMirror offsets count UTF-16
+// units, so a supplementary character before an error occupies two offsets.
+function diagnosticColumn(line, column) {
+  let offset = 0
+  for (let index = 1; index < column && offset < line.length; index++) {
+    offset += line.text.codePointAt(offset) > 0xffff ? 2 : 1
+  }
+  return line.from + offset
+}
+
+export function diagnosticUpdate(state, items) {
+  if (!items?.length && !diagnosticCount(state)) return null
+  const diagnostics = []
+  for (const item of items || []) {
+    if (!Number.isInteger(item.line) || item.line < 1 || item.line > state.doc.lines) continue
+    const first = state.doc.line(item.line)
+    const last = Number.isInteger(item.end_line) && item.end_line >= item.line && item.end_line <= state.doc.lines
+      ? state.doc.line(item.end_line) : first
+    const from = diagnosticColumn(first, item.column || 1)
+    let to = item.end_column > 0 ? diagnosticColumn(last, item.end_column) : last.to
+    if (to <= from) to = from === first.to ? from : diagnosticColumn(first, (item.column || 1) + 1)
+    diagnostics.push({ from, to: Math.max(from, to), source: [item.tool, item.code].filter(Boolean).join(' '),
+      message: item.message, severity: ['warning', 'error'].includes(item.severity) ? item.severity : 'info',
+      markClass: 'cm-generation-diagnostic' })
+  }
+  return state.update(setDiagnostics(state, diagnostics))
+}
+
+// CodeMirror creates a new immutable Text on edit. Reuse its string for the
+// v-model echo and tab restore, without keeping evicted documents alive.
+const documentText = new WeakMap()
+export function editorText(doc) {
+  if (!documentText.has(doc)) documentText.set(doc, doc.toString())
+  return documentText.get(doc)
+}
+
+// Only inspect marker candidates. The incremental Python parser distinguishes
+// actual comments from identical lines in triple-quoted strings and f-strings.
+export function intentRanges(state, tree = syntaxTree(state)) {
+  const text = editorText(state.doc), ranges = []
+  for (let pos = text.indexOf('##'); pos >= 0 && pos < tree.length; pos = text.indexOf('##', pos)) {
+    const start = pos, line = state.doc.lineAt(pos)
+    pos = line.to + 1
+    if (text.slice(line.from, start).trim()) continue
+    const node = tree.resolveInner(start + 1)
+    if (node.name !== 'Comment' || node.from !== start) continue
+    let parent = node.parent
+    while (parent && !['FormatString', 'String'].includes(parent.name)) parent = parent.parent
+    if (parent) continue
+    const marker = line.text.trim()
+    if (marker !== '##') {
+      if (marker.endsWith('##') && marker.slice(2, -2).trim()) ranges.push({ from: start, to: line.to })
+      continue
+    }
+    let body = false
+    for (let row = line.number + 1; row <= state.doc.lines; row++) {
+      const next = state.doc.line(row), value = next.text.trim()
+      if (value && !value.startsWith('#')) break
+      pos = next.to + 1
+      if (value === '##') {
+        if (body) ranges.push({ from: start, to: next.to })
+        break
+      }
+      if (value.slice(1).trim()) body = true
+    }
+  }
+  return ranges
+}
+
+const intentMark = Decoration.mark({ class: 'cm-intent' })
+const intentHighlights = ViewPlugin.fromClass(class {
+  constructor(view) { this.render(view.state) }
+  update(update) {
+    if (update.docChanged || syntaxTree(update.state) !== syntaxTree(update.startState)) this.render(update.state)
+  }
+  render(state) {
+    this.decorations = Decoration.set(intentRanges(state).map(({ from, to }) => intentMark.range(from, to)))
+  }
+}, { decorations: plugin => plugin.decorations })
+
+/** Insert a complete comment without replacing code or the user's selection. */
+export function insertIntentTransaction(state, block, append = false) {
+  if (state.readOnly || !block) throw new Error('当前文件不可编辑。')
+  const { doc } = state
+  let line = doc.lineAt(state.selection.main.from)
+  // Keep shebangs and Python source encoding declarations in their original positions.
+  for (let row = 1; row <= Math.min(doc.lines, 2); row++) {
+    const header = doc.line(row)
+    if (row >= line.number && /^\s*#(?:!|.*?coding[=:])/.test(header.text)) {
+      if (row === doc.lines) append = true
+      else line = doc.line(row + 1)
+    }
+  }
+  const indent = append ? '' : line.text.match(/^[ \t]*/)[0]
+  const comment = block.split('\n').map(part => indent + part).join('\n')
+  const prefix = append && doc.line(doc.lines).length ? '\n' : ''
+  const from = append ? doc.length : line.from
+  const blank = !append && !line.text.trim()
+  const insert = prefix + comment + (blank ? '' : '\n')
+  const transaction = state.update({
+    changes: { from, to: blank ? line.to : from, insert },
+    selection: { anchor: from + prefix.length + comment.length },
+    annotations: isolateHistory.of('full'), scrollIntoView: true,
+  })
+  const start = from + prefix.length + indent.length
+  const tree = ensureSyntaxTree(transaction.state, start + 2, 100)
+  if (!tree || !intentRanges(transaction.state, tree).some(range => range.from === start)) {
+    throw new Error('这里无法插入独立需求块。请将光标移到字符串和其他需求块之外的空行。')
+  }
+  return transaction
 }
 
 /** Apply parent updates as one undoable edit; an echoed v-model value is a no-op. */
 export function editorDocumentUpdate(state, content) {
-  const previous = state.doc.toString()
+  const previous = editorText(state.doc)
   if (previous === content) return null
   let start = 0, oldEnd = previous.length, newEnd = content.length
   while (start < oldEnd && start < newEnd && previous[start] === content[start]) start++

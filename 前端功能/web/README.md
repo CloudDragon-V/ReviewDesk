@@ -19,6 +19,8 @@ npm test
 
 ## 修改入口
 
+- `src/revision-workflow.js` 负责版本选择、并行读取、函数与变量检索及分页。文件树渲染范围由 `src/explorer-utils.js` 中的 `fileWindow` 计算。浏览器基准与复测步骤见[运行流畅度](../../其它/需求规则目录/0.6.9运行流畅度.md)。
+
 - `src/App.vue`：项目导入、任务轮询、视图切换、API 设置、版本对比和模型请求预览。
 - `src/components/GenerationPanel.vue`：需求块扫描、模型与费用预览、补丁检查及应用。
 - `src/components/RunPanel.vue`：草稿编译、解释器与参数、运行输出轮询、超时和停止。

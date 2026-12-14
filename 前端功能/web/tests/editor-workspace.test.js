@@ -7,7 +7,7 @@ import * as utils from '../src/utils.js'
 import * as v3 from '../src/v3-utils.js'
 
 // Run the App's actual editing handlers against a small versioned API fixture.
-function workspace({ saveFailure = false, deleteFailure = false, content = 'value = 1\r\n' } = {}) {
+function workspace({ saveFailure = false, deleteFailure = false, content = 'value = 1\r\n', version = 1, respond } = {}) {
   const { descriptor } = parse(fs.readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8'))
   let source = compileScript(descriptor, { id: 'editor-workspace' }).content
   source = source.replace(/import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]/g, (_, bindings, module) => {
@@ -16,12 +16,16 @@ function workspace({ saveFailure = false, deleteFailure = false, content = 'valu
     return `const {${bindings.replace(/\s+as\s+/g, ':')}} = ${target}`
   }).replace(/import (\w+) from ['"]\.\/components\/[^'"]+['"]/g, 'const $1 = {}').replace('export default', 'return')
   const calls = [], files = { 'a.py': content, 'b.py': 'other = 1\n' }
-  let version = 1, result = {}
+  let result = {}
   const revision = () => ({ revision_id: `r${version}`, project_id: 'p1', project_name: 'Fixture', sources: Object.keys(files).map(path => ({ path, content: '[REDACTED SNAPSHOT]' })), findings: [], program: {} })
   const project = () => ({ id: 'p1', latest_revision_id: `r${version}`, name: 'Fixture' })
   const fetch = async (url, options) => {
     const body = options.body ? JSON.parse(options.body) : null
     calls.push({ url, body })
+    if (respond) {
+      const response = await respond(url, body)
+      if (response !== undefined) return { ok: true, json: async () => response }
+    }
     let data = {}, ok = true
     if (url === '/api/editor/open') data = { revision_id: body.revision_id, path: body.path, content: files[body.path], expected_sha256: `hash-${body.path}-${body.revision_id}`, disk_sha256: `disk-${body.path}`, save_target: 'file' }
     else if (url === '/api/editor/save') {
@@ -50,9 +54,16 @@ function workspace({ saveFailure = false, deleteFailure = false, content = 'valu
       }
     } else if (url === '/api/import') {
       files[body.files[0].path] = body.files[0].content; version++; result = { revision_id: `r${version}`, project_id: 'p1' }; data = { job_id: 'import' }
+    } else if (url === '/api/review') {
+      result = { review_id: 'report', revision_id: body.revision_id }
+      data = { job_id: 'review' }
+    } else if (url === '/api/reviews/report') data = { id: 'report', revision_id: result.revision_id, report: { findings: [] } }
+    else if (url === '/api/projects/p1/refresh') {
+      result = { project_id: 'p1', revision_id: `r${version}` }
+      data = { job_id: 'refresh' }
     } else if (url.startsWith('/api/jobs/')) data = { status: 'done', result }
     else if (url === '/api/projects') data = { projects: [project()] }
-    else if (url.startsWith('/api/revisions/')) data = revision()
+    else if (url.startsWith('/api/revisions/')) data = { ...revision(), revision_id: url.split('/').at(-1) }
     else if (url.startsWith('/api/projects/')) data = { revisions: [] }
     else if (url.startsWith('/api/manuals?')) data = { manuals: [] }
     else if (url.startsWith('/api/reviews?')) data = { reviews: [] }
@@ -66,6 +77,27 @@ function workspace({ saveFailure = false, deleteFailure = false, content = 'valu
   state.revision.value = revision(); state.projects.value = [project()]
   return { state, calls, files, stop: () => scope.stop() }
 }
+
+test('a Chinese starter creates a separate main.py project without changing an existing scratch draft', async () => {
+  const { state, calls, stop } = workspace()
+  try {
+    state.openScratch()
+    state.updateScratch('private = 1\n')
+    state.page.value = 'workspace'; state.revision.value = null
+    await Vue.nextTick()
+    state.openIntent('new')
+    await state.submitIntent('## 输出平均数 ##')
+    const request = calls.find(call => call.url === '/api/import').body
+    assert.equal(request.new_project, true)
+    assert.deepEqual(request.files, [{ path: 'main.py', content: '## 输出平均数 ##\n' }])
+    assert.equal(state.scratch.value.content, 'private = 1\n')
+    assert.equal(state.scratchDirty.value, true)
+    assert.equal(state.sourcePath.value, 'main.py')
+    assert.equal(state.generationOpen.value, true)
+    assert.equal(state.continueToRun.value, true)
+    assert.equal(calls.some(call => /\/api\/(?:generation\/generate|execution\/start)/.test(call.url)), false)
+  } finally { stop() }
+})
 
 test('call graph exploration keeps the diagram wide until explicitly locating code', () => {
   const { state, stop } = workspace()
@@ -243,6 +275,209 @@ test('failed saves keep the edited draft and never preview the older code', asyn
     assert.equal(state.currentDirty.value, true)
     assert.equal(calls.some(call => call.url === '/api/review/preview'), false)
   } finally { stop() }
+})
+
+test('concurrent opens share one request and a save stays on the selected file with fresh hashes', async () => {
+  const { state, calls, stop } = workspace()
+  try {
+    await Promise.all([state.ensureEditorDraft('p1', 'r1', 'b.py'), state.ensureEditorDraft('p1', 'r1', 'b.py')])
+    state.openSourceFile('b.py')
+    state.updateEditor('other = 2\n')
+    assert.equal(await state.saveCurrentEditor(), true)
+    assert.deepEqual(calls.filter(c => c.url === '/api/editor/open').map(c => c.body), [
+      { revision_id: 'r1', path: 'b.py' }, { revision_id: 'r2', path: 'b.py' },
+    ])
+    assert.equal(state.sourcePath.value, 'b.py')
+    assert.equal(state.currentDraft.value.expected_sha256, 'hash-b.py-r2')
+    state.updateEditor('other = 3\n')
+    assert.equal(await state.saveCurrentEditor(), true)
+    assert.equal(state.currentDraft.value.expected_sha256, 'hash-b.py-r3')
+  } finally { stop() }
+})
+
+test('a failed draft read can retry and an older response cannot replace the next revision', async () => {
+  let attempts = 0, release
+  const gate = new Promise(resolve => { release = resolve })
+  const { state, stop } = workspace({ respond: async (url, body) => {
+    if (url !== '/api/editor/open') return
+    if (++attempts === 1) throw new Error('stale file')
+    if (body.revision_id === 'r1') await gate
+  } })
+  try {
+    await assert.rejects(state.ensureEditorDraft('p1', 'r1', 'b.py'), /stale file/)
+    const previous = state.ensureEditorDraft('p1', 'r1', 'b.py')
+    await state.ensureEditorDraft('p1', 'r2', 'b.py')
+    release()
+    await previous
+    assert.equal(state.editorDrafts.value['p1:b.py'].revision_id, 'r2')
+    assert.equal(attempts, 3)
+  } finally { release(); stop() }
+})
+
+test('large snapshots use indexed relationships and bounded pages with full-result filtering', async () => {
+  const { state, stop } = workspace()
+  try {
+    const symbols = Array.from({ length: 510 }, (_, i) => ({
+      name: 'Worker' + i, id: 's' + i, path: i % 2 ? 'a.py' : 'b.py', kind: 'function',
+      variables: [{ name: 'fee' + i, events: [{ expression: String(i) }] }],
+    }))
+    const calls = symbols.slice(1).map(symbol => ({ source: symbol.id, target: 's0', resolved: true }))
+    state.revision.value = { ...state.revision.value, program: { symbols, calls } }
+    state.tab.value = 'symbols'
+    assert.equal(Vue.isProxy(state.revision.value.program.symbols), false)
+    assert.equal(state.visibleSymbols.value.length, 100)
+    state.selectedId.value = 's0'
+    assert.equal(state.callers.value.length, 509)
+    assert.deepEqual(state.selectedCalls.value, [])
+    state.selectSymbol(symbols.at(-1))
+    await Vue.nextTick()
+    assert.equal(state.visibleSymbols.value.at(-1).id, 's509')
+    assert.equal(state.selectedCalls.value[0].target, 's0')
+    state.symbolQuery.value = 'WORKER501'
+    await Vue.nextTick()
+    assert.deepEqual(state.visibleSymbols.value.map(s => s.id), ['s501'])
+    state.tab.value = 'variables'
+    assert.equal(state.visibleVariables.value.length, 20)
+    state.variablePage.value = 2
+    assert.equal(state.visibleVariables.value[0].name, 'fee20')
+    state.variableScope.value = 's509'
+    await Vue.nextTick()
+    assert.equal(state.visibleVariables.value[0].name, 'fee509')
+    state.variableScope.value = ''
+    state.variableQuery.value = 'FEE401'
+    assert.equal(state.visibleVariables.value[0].symbol.id, 's401')
+  } finally { stop() }
+})
+
+test('historical local, AI and targeted reviews keep the selected revision and preserve latest edits', async () => {
+  const { state, calls, stop } = workspace({ version: 2 })
+  try {
+    await state.ensureEditorDraft('p1', 'r2', 'a.py')
+    state.sourcePath.value = 'a.py'
+    state.updateEditor('value = 3\n')
+    await state.openRevision('r1')
+    await state.runReview(false)
+    await state.previewReview()
+    await state.runReview(true)
+    state.query.value = 'value'
+    state.searchResults.value = [{ id: 'unit' }]
+    state.selectedUnits.value = ['unit']
+    await state.useEvidence('review')
+    assert.equal(state.error.value, '')
+    assert.deepEqual(calls.filter(c => c.url === '/api/editor/save'), [])
+    const requests = calls.filter(c => ['/api/review', '/api/review/preview'].includes(c.url))
+    assert.deepEqual(requests.map(c => [c.url, c.body.revision_id]), [
+      ['/api/review', 'r1'], ['/api/review/preview', 'r1'], ['/api/review', 'r1'], ['/api/review/preview', 'r1'],
+    ])
+    assert.deepEqual(requests.at(-1).body.evidence_selection.unit_ids, ['unit'])
+    assert.equal(state.review.value.revision_id, 'r1')
+    assert.equal(state.hasProjectDrafts.value, false)
+    assert.equal(state.anyDirty.value, true)
+    state.closeSourceFile('a.py')
+    assert.equal(state.pendingEditorAction.value, null)
+    await state.openRevision('r2')
+    assert.equal(state.currentDraft.value.content, 'value = 3\n')
+    assert.equal(state.currentDirty.value, true)
+  } finally { stop() }
+})
+
+function revisionRoutes(id) {
+  return {
+    [`/api/revisions/${id}`]: { project_id: id, revision_id: id, project_name: id, sources: [{ path: id + '.py' }] },
+    [`/api/projects/${id}/revisions`]: { revisions: [{ id }, { id: id + '-old' }] },
+    [`/api/manuals?revision_id=${id}`]: { manuals: [{ id }] },
+    [`/api/reviews?revision_id=${id}`]: { reviews: [{ id }] },
+    [`/api/manuals/${id}`]: { id, revision_id: id },
+    [`/api/reviews/${id}`]: { id, revision_id: id, report: { findings: [{ path: id + '.py', start_line: 7 }] } },
+  }
+}
+
+for (const delayed of ['revisions/A', 'projects/A/revisions', 'manuals/A', 'reviews/A', 'failed request']) {
+  test(`opening B discards stale response for A at ${delayed}`, async () => {
+    let release, reached
+    const gate = new Promise(resolve => { release = resolve })
+    const entered = new Promise(resolve => { reached = resolve })
+    const routes = { ...revisionRoutes('A'), ...revisionRoutes('B') }
+    const { state, stop } = workspace({ respond: async url => {
+      if (url === '/api/' + (delayed === 'failed request' ? 'projects/A/revisions' : delayed)) {
+        reached()
+        await gate
+        if (delayed === 'failed request') throw new Error('A failed')
+      }
+      return routes[url]
+    } })
+    try {
+      const previous = state.openRevision('A')
+      await entered
+      await state.openRevision('B')
+      release()
+      await previous
+      assert.equal(state.error.value, '')
+      assert.equal(state.revision.value.revision_id, 'B')
+      assert.equal(state.projectName.value, 'B')
+      assert.equal(state.revisions.value[0].id, 'B')
+      assert.equal(state.baseRevision.value, 'B-old')
+      assert.equal(state.manuals.value[0].id, 'B')
+      assert.equal(state.manual.value.id, 'B')
+      assert.equal(state.reviews.value[0].id, 'B')
+      assert.equal(state.review.value.id, 'B')
+      assert.equal(state.sourcePath.value, 'B.py')
+      assert.equal(state.sourceLine.value, 7)
+    } finally { release(); stop() }
+  })
+}
+
+test('a local project only refreshes its original directory and can start a separate paste import', async () => {
+  const { state, calls, stop } = workspace()
+  try {
+    const folder = 'D:/example'
+    state.revision.value.source_path = folder
+    state.projects.value[0].source_path = folder
+    state.openImport(true)
+    assert.equal(state.importMode.value, 'folder')
+    assert.equal(state.folderPath.value, folder)
+    for (const mode of ['upload', 'paste', 'git', 'folder']) {
+      state.importMode.value = mode
+      state.folderPath.value = 'D:/another'
+      await state.submitImport()
+      assert.match(state.error.value, /另建项目/)
+    }
+    assert.equal(calls.some(c => c.body), false)
+    state.openImport(true)
+    await state.submitImport()
+    assert.equal(calls.filter(c => c.url === '/api/projects/p1/refresh').length, 1)
+    assert.equal(state.importOpen.value, false)
+    state.openImport(false)
+    state.importMode.value = 'paste'
+    state.pastedCode.value = 'from_new_project = True'
+    await state.submitImport()
+    const submission = calls.find(c => c.url === '/api/import').body
+    assert.equal(submission.new_project, true)
+    assert.equal(submission.project_id, undefined)
+  } finally { stop() }
+})
+
+test('a delayed history lookup cannot reopen the previous project or replace a new task error', async () => {
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const routes = { ...revisionRoutes('A'), ...revisionRoutes('B') }
+  const { state, stop } = workspace({ respond: async url => {
+    if (url === '/api/manuals/A') await gate
+    if (url === '/api/reviews/A') { await gate; throw new Error('stale review') }
+    return routes[url]
+  } })
+  try {
+    const history = state.openJobResult({ result: { manual_id: 'A' } })
+    const report = state.loadReview('A')
+    await state.openRevision('B')
+    state.error.value = 'B error'
+    release()
+    await Promise.all([history, report])
+    assert.equal(state.error.value, 'B error')
+    assert.equal(state.revision.value.revision_id, 'B')
+    assert.equal(state.manual.value.id, 'B')
+    assert.equal(state.tab.value, 'code')
+  } finally { release(); stop() }
 })
 
 test('empty new files can be saved; scratch survives navigation and replacements require a choice', async () => {

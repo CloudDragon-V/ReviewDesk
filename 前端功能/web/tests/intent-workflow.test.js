@@ -360,6 +360,71 @@ test('a draft changed during scan invalidates its result and never submits gener
   } finally { fixture.stop() }
 })
 
+test('manual context and one-time instructions invalidate previous estimates and refresh together', async () => {
+  const f = await panel({ previewHandler: (body, result, n) => ({ ...result,
+    preview_id: 'p-' + n,
+    context_map: [{ path: 'b.py', reason: '调用关系', selected: !!body.include_paths, required: false }],
+    context_stats: { full_estimated_tokens: 200, estimated_tokens: n === 1 ? 100 : 200 },
+  }) })
+  try {
+    assert.match(await renderPanel(f), /减少 100 \(50.0%\)/)
+    f.state.includePaths.value = ['b.py']
+    f.state.planNote.value = '固定返回格式'
+    assert.equal(f.state.previewFresh.value, false)
+    await f.state.generate()
+    assert.equal(f.calls.length, 1)
+    await f.state.prepare()
+    assert.deepEqual(f.calls[1].body.include_paths, ['b.py'])
+    assert.equal(f.calls[1].body.plan_note, '固定返回格式')
+    assert.match(f.state.tokenComparison.value, /相同/)
+    await f.state.generate()
+    assert.deepEqual(f.calls[2].body, { preview_id: 'p-2' })
+  } finally { f.stop() }
+})
+
+test('static findings stay separated, incomplete runs stay visible and navigation never applies changes', async () => {
+  const item = { tool: 'ty', code: 'invalid-argument-type', path: 'items.py', line: 1, message: '<bad>', suggestion: '检查参数' }
+  const checks = { new: [item], existing: [], resolved: [], complete: false, warnings: ['Ruff 不可用'] }
+  const f = await panel({ proposalResult: { ...createFileProposal(), checks } })
+  try {
+    await f.state.generate()
+    f.state.detailTab.value = 'checks'
+    const html = await renderPanel(f)
+    for (const word of ['本次新增', '原有问题', '已解决', '&lt;bad&gt;', '检查参数', 'Ruff 不可用']) assert.ok(html.includes(word), word)
+    f.state.checkGroup.value = 'resolved'
+    assert.match(await renderPanel(f), /暂无可用记录/)
+    f.state.showEditFor(item)
+    assert.equal(f.state.selectedFile.value, 1)
+    assert.equal(f.state.detailTab.value, 'diff')
+    assert.equal(f.calls.some(call => call.path === '/generation/apply'), false)
+  } finally { f.stop() }
+})
+
+test('local plan displays constraints and acceptance without invoking a model', async () => {
+  const f = await panel({ previewHandler: (_, result) => ({ ...result, plan: {
+    items: [{ id: 'req-1', intent: '补充功能', targets: ['show'], constraints: ['不能写文件'], acceptance: ['返回列表'] }],
+    files: [{ path: 'main.py', reason: '调用方', in_context: false }], steps: ['更新入口'], risks: ['核对调用方'],
+  } }) })
+  try {
+    const html = await renderPanel(f)
+    for (const label of ['本地推断', '不能写文件', '返回列表', '更新入口', '核对调用方', '未含正文']) assert.ok(html.includes(label), label)
+    assert.deepEqual(f.calls.map(call => call.path), ['/generation/preview'])
+  } finally { f.stop() }
+})
+
+test('run settings are requested only after successful guided apply and no code is executed', async () => {
+  for (const failApply of [true, false]) {
+    const f = await panel({ failApply })
+    try {
+      await f.state.generate()
+      await f.state.apply(true)
+      assert.deepEqual(f.events.filter(e => ['applied', 'continue-to-run'].includes(e.name)).map(e => e.name),
+        failApply ? [] : ['continue-to-run', 'applied'])
+      assert.deepEqual(f.calls.map(call => call.path), ['/generation/preview', '/generation/generate', '/generation/apply'])
+    } finally { f.stop() }
+  }
+})
+
 test('generation only submits the confirmed preview ID and apply only submits server proposal IDs', async () => {
   const fixture = await panel()
   try {

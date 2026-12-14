@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 
-from reviewdesk.models import Context, ReviewResult, Usage
+from reviewdesk.models import ReviewResult, Usage
 from reviewdesk.service import ReviewService
 from reviewdesk.storage import ReportStore
 from reviewdesk_ui.ui import MainWindow

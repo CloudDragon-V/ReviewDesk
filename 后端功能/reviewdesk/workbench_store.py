@@ -1,16 +1,16 @@
 """Durable work states and beginner manuals, separate from legacy reports."""
 
-from contextlib import closing, contextmanager
 import json
 import re
-from pathlib import Path
 import sqlite3
 import threading
-from typing import Any, Iterator
+from collections.abc import Generator
+from contextlib import closing, contextmanager
+from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from .models import utc_now
-
 
 _JOBS_WITH_RECEIPTS = """
     SELECT j.*, r.usage, coalesce(r.status, 'not_sent') AS request_status,
@@ -44,6 +44,7 @@ class WorkbenchStore:
                     id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL,
                     progress INTEGER NOT NULL, message TEXT NOT NULL,
                     result TEXT, error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS jobs_recent ON jobs(created_at DESC,id DESC);
                 CREATE TABLE IF NOT EXISTS manuals (
                     id TEXT PRIMARY KEY, revision_id TEXT NOT NULL, project_name TEXT NOT NULL,
                     markdown TEXT NOT NULL, character_count INTEGER NOT NULL,
@@ -54,6 +55,22 @@ class WorkbenchStore:
                 CREATE INDEX IF NOT EXISTS manuals_revision ON manuals(revision_id, created_at);
                 CREATE TABLE IF NOT EXISTS usage_receipts (
                     job_id TEXT PRIMARY KEY, status TEXT NOT NULL, usage TEXT NOT NULL, updated_at TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS receipt_calendar (
+                    job_id TEXT PRIMARY KEY, instant TEXT, model TEXT);
+                CREATE INDEX IF NOT EXISTS receipt_time ON receipt_calendar(instant);
+                CREATE INDEX IF NOT EXISTS receipt_model ON receipt_calendar(model);
+                CREATE TRIGGER IF NOT EXISTS receipt_added AFTER INSERT ON usage_receipts BEGIN
+                    INSERT OR REPLACE INTO receipt_calendar(job_id) VALUES(NEW.job_id);
+                END;
+                CREATE TRIGGER IF NOT EXISTS receipt_changed AFTER UPDATE ON usage_receipts BEGIN
+                    DELETE FROM receipt_calendar WHERE job_id=OLD.job_id;
+                    INSERT OR REPLACE INTO receipt_calendar(job_id) VALUES(NEW.job_id);
+                END;
+                CREATE TRIGGER IF NOT EXISTS receipt_removed AFTER DELETE ON usage_receipts BEGIN
+                    DELETE FROM receipt_calendar WHERE job_id=OLD.job_id;
+                END;
+                INSERT OR IGNORE INTO receipt_calendar(job_id) SELECT job_id FROM usage_receipts
+                    LIMIT CASE WHEN EXISTS(SELECT 1 FROM receipt_calendar) THEN 0 ELSE -1 END;
                 CREATE TABLE IF NOT EXISTS job_submissions (
                     request_id TEXT PRIMARY KEY, kind TEXT NOT NULL, fingerprint TEXT NOT NULL,
                     job_id TEXT NOT NULL UNIQUE);
@@ -87,7 +104,7 @@ class WorkbenchStore:
                            ("正文已保存，自动导出尚未完成；可下载正文或重试导出。",))
 
     @contextmanager
-    def connect(self) -> Iterator[sqlite3.Connection]:
+    def connect(self) -> Generator[sqlite3.Connection]:
         """Always close SQLite connections, including failed transactions."""
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
@@ -100,6 +117,15 @@ class WorkbenchStore:
     def recover_jobs(self) -> None:
         """Mark interrupted work honestly; never silently repeat charged calls."""
         with self.connect() as db:
+            # Old releases retained the full second copy even after publication.
+            # Failed and interrupted jobs must keep their only recovery copy.
+            db.execute("""
+                DELETE FROM job_checkpoints WHERE kind='review_result' AND EXISTS (
+                    SELECT 1 FROM jobs WHERE id=job_checkpoints.job_id AND status='succeeded'
+                    AND kind='review' AND CASE WHEN json_valid(result)
+                        THEN json_extract(result,'$.review_id') IS NOT NULL END
+                )
+            """)
             for row in db.execute("SELECT id FROM jobs WHERE status IN ('queued','running')"):
                 db.execute("INSERT INTO job_events(job_id,stage,message,created_at) VALUES(?,?,?,?)",
                            (row['id'], 'interrupted', '运行已中断；保存的阶段与用量回执保留。', utc_now()))
@@ -185,43 +211,35 @@ class WorkbenchStore:
             row = db.execute('SELECT kind,payload FROM job_checkpoints WHERE job_id=?', (identifier,)).fetchone()
         return {'kind': row['kind'], 'payload': json.loads(row['payload'])} if row else None
 
-    def delete_revision_checkpoints(self, revision_ids: list[str]) -> None:
-        """Project deletion removes recoverable report/spec content, retaining billing receipts."""
-        identifiers = set(revision_ids)
-        with self.connect() as db:
-            rows = db.execute("SELECT job_id,payload FROM job_checkpoints WHERE kind='review_result'").fetchall()
-            for row in rows:
-                if json.loads(row['payload']).get('revision_id') in identifiers:
-                    db.execute('DELETE FROM job_checkpoints WHERE job_id=?', (row['job_id'],))
-
     def delete_project_job_content(self, project_id: str, revision_ids: list[str]) -> None:
         """Remove Git diffs and recoverable report content when their project is deleted."""
-        revisions, owned = set(revision_ids), set()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            for row in db.execute("SELECT job_id,payload FROM job_checkpoints WHERE kind='review_result'").fetchall():
-                if json.loads(row['payload']).get('revision_id') in revisions:
-                    owned.add(row['job_id'])
-            for row in db.execute('SELECT id,result FROM jobs WHERE result IS NOT NULL').fetchall():
-                result = json.loads(row['result'])
-                if (result.get('project_id') == project_id or any(result.get(key) in revisions for key in
-                        ('revision_id', 'target_revision_id', 'base_revision_id'))):
-                    owned.add(row['id'])
-            for identifier in owned:
-                db.execute('DELETE FROM job_checkpoints WHERE job_id=?', (identifier,))
-                db.execute('UPDATE jobs SET result=?,error=NULL,message=?,updated_at=? WHERE id=?',
-                           (json.dumps({'project_deleted': True}), '关联项目已删除，源码和报告恢复内容已清理。',
-                            utc_now(), identifier))
+            db.execute("""
+                CREATE TEMP TABLE removed_jobs AS
+                WITH versions AS (SELECT value FROM json_each(?))
+                SELECT job_id FROM job_checkpoints WHERE kind='review_result'
+                    AND json_extract(payload,'$.revision_id') IN versions
+                UNION SELECT id FROM jobs WHERE result IS NOT NULL AND (
+                    json_extract(result,'$.project_id')=? OR json_extract(result,'$.revision_id') IN versions
+                    OR json_extract(result,'$.target_revision_id') IN versions
+                    OR json_extract(result,'$.base_revision_id') IN versions)
+            """, (json.dumps(revision_ids), project_id))
+            db.execute('DELETE FROM job_checkpoints WHERE job_id IN removed_jobs')
+            db.execute('UPDATE jobs SET result=?,error=NULL,message=?,updated_at=? WHERE id IN removed_jobs',
+                       (json.dumps({'project_deleted': True}), '关联项目已删除，源码和报告恢复内容已清理。', utc_now()))
 
     @staticmethod
-    def _job_details(db: sqlite3.Connection, item: dict) -> dict:
+    def _job_details(db: sqlite3.Connection, item: dict, events: list[dict] | None = None) -> dict:
         checkpoint = item.pop('has_checkpoint')
         item['result'] = json.loads(item['result']) if item['result'] else None
         if item['usage'] is not None:
             item['usage'] = json.loads(item['usage'])
-        events = db.execute('SELECT stage,message,created_at FROM job_events WHERE job_id=? '
-                            'ORDER BY sequence DESC LIMIT 64', (item['id'],)).fetchall()
-        item['events'] = [dict(event) for event in reversed(events)]
+        if events is None:
+            events = [dict(event) for event in db.execute(
+                'SELECT stage,message,created_at FROM job_events WHERE job_id=? '
+                'ORDER BY sequence DESC LIMIT 64', (item['id'],))]
+        item['events'] = events[::-1]
         item['stage'] = item['events'][-1]['stage'] if item['events'] else item['status']
         item['recovery_action'] = (None if (item.get('result') or {}).get('project_deleted') else
                                    'save_review' if checkpoint and item['status'] in {'failed', 'interrupted'}
@@ -239,6 +257,8 @@ class WorkbenchStore:
                        (status, min(100, max(0, progress)), message,
                         json.dumps(result, ensure_ascii=False) if result is not None else None,
                         error, utc_now(), identifier))
+            if status == 'succeeded' and result and result.get('review_id'):
+                db.execute("DELETE FROM job_checkpoints WHERE job_id=? AND kind='review_result'", (identifier,))
 
     def get_job(self, identifier: str) -> dict:
         """Load one task for UI polling."""
@@ -251,10 +271,14 @@ class WorkbenchStore:
 
     def record_usage(self, identifier: str, status: str, usage: dict) -> None:
         """Preserve billing facts independently of Markdown rendering or export."""
+        from .usage_chart import calendar_entry
+        raw, updated = json.dumps(usage, ensure_ascii=False), utc_now()
+        summary = calendar_entry(status, usage if len(raw.encode('utf-8')) <= 16384 else {}, updated)
         with self.connect() as db:
             db.execute("INSERT INTO usage_receipts VALUES(?,?,?,?) ON CONFLICT(job_id) DO UPDATE "
                        "SET status=excluded.status,usage=excluded.usage,updated_at=excluded.updated_at",
-                       (identifier, status, json.dumps(usage, ensure_ascii=False), utc_now()))
+                       (identifier, status, raw, updated))
+            db.execute("UPDATE receipt_calendar SET instant=?,model=? WHERE job_id=?", (*summary, identifier))
         stage = 'request_submitted' if status == 'submitted' else 'response_received'
         self.record_stage(identifier, stage, '模型请求已发送；中断后不会自动重发。' if status == 'submitted'
                           else '模型请求状态与实际用量（或未知状态）已记录。')
@@ -265,9 +289,43 @@ class WorkbenchStore:
             raise ValueError("任务查询数量必须为 1 到 100。")
         with self.connect() as db:
             db.execute("BEGIN")
-            rows = db.execute(_JOBS_WITH_RECEIPTS + "ORDER BY j.created_at DESC,j.id DESC LIMIT ?", (limit,))
-            return [self._job_details(db, dict(row, usage=row['usage'] or None,
-                                               request_status=row['request_status'] or 'not_sent')) for row in rows]
+            rows = db.execute(_JOBS_WITH_RECEIPTS + "ORDER BY j.created_at DESC,j.id DESC LIMIT ?", (limit,)).fetchall()
+            events = {row["id"]: [] for row in rows}
+            for event in db.execute("""
+                SELECT job_id,stage,message,created_at FROM (
+                    SELECT *, row_number() OVER (PARTITION BY job_id ORDER BY sequence DESC) AS n
+                    FROM job_events WHERE job_id IN (SELECT value FROM json_each(?))
+                ) WHERE n<=64 ORDER BY job_id,n
+            """, (json.dumps(list(events)),)):
+                details = dict(event)
+                events[details.pop('job_id')].append(details)
+            return [self._job_details(db, dict(row), events[row['id']]) for row in rows]
+
+    def job_summaries(self) -> list[dict]:
+        """List task labels for the activity view. Fetch receipts and events only on selection."""
+        with self.connect() as db:
+            return [dict(row) for row in db.execute("""
+                SELECT id,created_at,kind,status,message FROM jobs ORDER BY created_at DESC,id DESC LIMIT 50
+            """)]
+
+    def project_jobs(self, project_id: str, revision_ids: list[str]) -> list[dict]:
+        """Limit after checking both ownership fields. Unattributed jobs stay out of the project."""
+        with self.connect() as db:
+            rows = db.execute("""
+                WITH candidates AS (
+                    SELECT id,created_at,kind,status,
+                        NULLIF(json_extract(result,'$.project_id'),'') AS owner,
+                        coalesce(NULLIF(json_extract(result,'$.revision_id'),''),
+                                 NULLIF(json_extract(result,'$.target_revision_id'),'')) AS revision,
+                        coalesce(NULLIF(json_extract(result,'$.path'),''),json_extract(result,'$.entry_path'),'') AS path
+                    FROM jobs WHERE result IS NOT NULL AND json_valid(result)
+                )
+                SELECT created_at,kind,status,path FROM candidates
+                WHERE (owner IS NOT NULL OR revision IS NOT NULL) AND (owner IS NULL OR owner=?)
+                  AND (revision IS NULL OR revision IN (SELECT value FROM json_each(?)))
+                ORDER BY created_at DESC,id DESC LIMIT 50
+            """, (project_id, json.dumps(revision_ids)))
+            return [dict(row) for row in rows]
 
     def save_manual(self, revision_id: str, project_name: str, markdown: str,
                     mode: str, usage: dict, limitations: list[str], parts: list[dict] | None = None) -> dict:

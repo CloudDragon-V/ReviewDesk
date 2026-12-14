@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 
+from .analysis import PYTHON_SUFFIXES, _shadowed_pyw
 from .context import source_lines
 from .models import SourceFile
 
@@ -112,9 +113,9 @@ class PythonAdapter:
     language = "python"
     label = "Python"
 
-    def analyze(self, sources: list[SourceFile]) -> dict:
+    def analyze(self, sources: list[SourceFile], *, _trees: dict[str, ast.Module] | None = None) -> dict:
         """Return modules, symbols, static calls, conditional steps and variable events."""
-        return _Analyzer().analyze(sources)
+        return _Analyzer().analyze(sources, _trees)
 
 
 class _Analyzer:
@@ -127,15 +128,15 @@ class _Analyzer:
         self.module_scopes: dict[str, list[_Scope]] = defaultdict(list)
         self.class_mutations: dict[int, set[str]] = {}
 
-    def analyze(self, sources: list[SourceFile]) -> dict:
+    def analyze(self, sources: list[SourceFile], trees: dict[str, ast.Module] | None = None) -> dict:
         seen: set[str] = set()
         for source in sources:
             path = str(source.path).replace("\\", "/")
             if path in seen:
                 raise ValueError(f"源文件路径重复：{path}")
             seen.add(path)
-            if not path.lower().endswith((".py", ".pyi")):
-                raise ValueError(f"Python 适配器仅接受 .py 或 .pyi 文件：{path}")
+            if not path.lower().endswith((*PYTHON_SUFFIXES, ".pyi")):
+                raise ValueError(f"Python 适配器仅接受 .py、.pyw 或 .pyi 文件：{path}")
             file = {"path": path, "purpose": "", "line_count": len(source_lines(source.content))}
             self.program["files"].append(file)
             try:
@@ -148,6 +149,9 @@ class _Analyzer:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore", SyntaxWarning)
                     compile(tree, path, "exec", dont_inherit=True)
+                if trees is not None:
+                    # Share only validated trees with the static checks in this same operation.
+                    trees[path] = tree
                 module = self._make_scope(tree, path, self._module_name(path), None)
                 file["purpose"] = module.symbol["purpose"]
                 self.module_scopes[module.module_name].append(module)
@@ -158,6 +162,10 @@ class _Analyzer:
                 file["purpose"] = "该文件未完成静态解析。"
                 file["parse_error"] = {"line": line, "message": reason}
                 self.program["limitations"].append(f"{path}:{line} 无法分析：{reason}。其余文件仍可查看。")
+        shadowed = _shadowed_pyw(seen)
+        if shadowed:
+            for name, scopes in self.module_scopes.items():
+                self.module_scopes[name] = [scope for scope in scopes if scope.path not in shadowed]
         for scope in self.scopes:
             self._describe(scope)
         return self.program

@@ -1,5 +1,6 @@
 """Real 1500-file import boundaries through filesystem, Git, HTTP and evidence."""
 
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -54,12 +55,54 @@ class FilesystemImportLimitTests(unittest.TestCase):
             git("add", ".")
             git("-c", "core.hooksPath=", "commit", "-qm", "1501-file limit fixture")
             commit = git("rev-parse", "HEAD")
-            sources, limitations, original_hashes = LocalGit(str(root)).sources(commit)
+            reader = LocalGit(str(root))
+            with patch.object(reader, "run", wraps=reader.run) as run:
+                sources, limitations, original_hashes = reader.sources(commit)
+            self.assertEqual([c.args[:2] for c in run.call_args_list],
+                             [("ls-tree", "-r"), ("cat-file", "--batch")])
             self.assertEqual(len(sources), 1500)
             self.assertEqual(set(original_hashes), {s.path for s in sources})
             self.assertIn("module_1499.py", original_hashes)
             self.assertNotIn("module_1500.py", original_hashes)
             self.assertTrue(any("有 1 项" in note for note in limitations), limitations)
+
+    def test_git_batch_rejects_malformed_or_mismatched_objects(self):
+        oid = b"a" * 40
+        header = oid + b" blob 4\n"
+        tree = b"100644 blob " + oid + b" 4\tmain.py\0"
+        with patch("reviewdesk.git_review.shutil.which", return_value="git"), patch.object(LocalGit, "run") as run:
+            reader = LocalGit(".")
+            for response in (b"", oid + b" missing\n", oid + b" tree 4\nx=1\n\n",
+                             b"b" * 40 + b" blob 4\nx=1\n\n", oid + b" blob 3\nx=1\n",
+                             header + b"x=1\n", header + b"x=1\n\nextra", header + b"x=1\n\n"):
+                with self.subTest(response=response), self.assertRaises(ValueError):
+                    run.side_effect = [tree, response]
+                    reader.sources("c" * 40)
+            for invalid in (b"a" * 39, b"x" * 40, b"a" * 64, b"a" * 20 + b"\n" + b"b" * 19):
+                run.reset_mock()
+                run.side_effect = [tree.replace(oid, invalid)]
+                with self.subTest(oid=invalid), self.assertRaises(ValueError):
+                    reader.sources("c" * 40)
+                run.assert_called_once()
+
+    @unittest.skipUnless(shutil.which("git"), "Git required for batch decoding")
+    def test_git_batch_preserves_capacity_after_undecodable_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            files = {"a.py": b"\xff" * 6, "b.py": b"x=2\n", "c.py": b"y=3\n",
+                     "d.py": b"z=4\n", "empty.py": b"", "large.py": b"#" * 12}
+            for name, raw in files.items():
+                (root / name).write_bytes(raw)
+            for args in (["init", "-q"], ["add", "."], ["commit", "-qm", "fixture"]):
+                subprocess.run(["git", "-C", str(root), "-c", "core.hooksPath=", "-c", "core.autocrlf=false",
+                                "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args],
+                               check=True, capture_output=True)
+            reader = LocalGit(str(root))
+            with patch.multiple("reviewdesk.git_review", MAX_TOTAL_BYTES=8, MAX_FILE_BYTES=6, MAX_FILES=3):
+                sources, limits, hashes = reader.sources(reader.commit("HEAD"))
+            self.assertEqual([s.path for s in sources], ["b.py", "c.py", "empty.py"])
+            self.assertEqual(hashes, {s.path: hashlib.sha256(files[s.path]).hexdigest() for s in sources})
+            self.assertTrue(any("有 3 项" in note for note in limits))
 
 
 class HTTPImportLimitTests(unittest.TestCase):

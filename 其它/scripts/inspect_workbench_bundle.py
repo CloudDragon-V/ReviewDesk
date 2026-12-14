@@ -58,15 +58,18 @@ def main() -> None:
     runtime_licenses = {item["name"] for item in inventory if item["ecosystem"] == "python"}
     npm_licenses = {item["name"] for item in inventory if item["ecosystem"] == "npm"}
     required_modules = {"reviewdesk.review_workflow", "reviewdesk.review_store", "reviewdesk.ruff_adapter",
+                        "reviewdesk.ty_adapter", "reviewdesk.generation_checks",
                         "reviewdesk.project_sources", "reviewdesk.knowledge", "reviewdesk.query_rewrite", "reviewdesk.web_api",
                         "reviewdesk.quality_dimensions", "reviewdesk.production_store", "reviewdesk.production_workflow", "reviewdesk.git_review",
                         "reviewdesk.benchmark_comparison", "reviewdesk.providers", "reviewdesk.openai_api", "reviewdesk.editor_workflow",
                         "reviewdesk.review_journal", "reviewdesk.lab_evidence", "reviewdesk.windows_trash",
                         "reviewdesk.editor_chat", "reviewdesk.chat_stream"}
     required_modules.update({"httpx", "httpcore", "certifi", "httpcore._backends.anyio"})
-    required_modules.update({"reviewdesk.intent_precompile", "reviewdesk.generation_workflow",
+    required_modules.update({"reviewdesk.intent_precompile", "reviewdesk.generation_workflow", "reviewdesk.source_write_guard",
                              "reviewdesk.execution_workflow", "reviewdesk.runtime_process"})
     ruff = bundle / "_internal" / "tools" / "ruff.exe"
+    ty = ruff.with_name("ty.exe")
+    installed_ty = OTHER / ".venv" / "Scripts" / "ty.exe"
     installed_ruff = OTHER / ".venv" / "Scripts" / "ruff.exe"
     runtime = bundle / '_internal' / 'python-runtime'
     runtime_manifest = json.loads((runtime / 'runtime-manifest.json').read_text(encoding='utf-8'))
@@ -91,10 +94,12 @@ def main() -> None:
         "fishing_media_hashes": fishing_media_hashes,
         "fishing_media_bundled_original": all(digest in bundled_web_hashes.values()
                                               for digest in fishing_media_hashes.values()),
+        "ty_binary_matches_installed": ty.is_file() and installed_ty.is_file()
+            and hashlib.sha256(ty.read_bytes()).digest() == hashlib.sha256(installed_ty.read_bytes()).digest(),
         "ruff_binary_matches_installed": ruff.is_file() and installed_ruff.is_file()
             and hashlib.sha256(ruff.read_bytes()).digest() == hashlib.sha256(installed_ruff.read_bytes()).digest(),
         "runtime_licenses_complete": set(PYTHON_RUNTIME).issubset(runtime_licenses)
-            and {"vue", "markdown-it", "@codemirror/view", "@codemirror/lang-python"}.issubset(npm_licenses)
+            and {"vue", "markdown-it", "@codemirror/view", "@codemirror/lang-python", "@codemirror/merge", "@codemirror/lint"}.issubset(npm_licenses)
             and all(item["files"] and all((bundle / "_internal" / "licenses" / name).is_file()
                                          for name in item["files"]) for item in inventory),
         "semantic_notes_bundled": "reviewdesk.semantic_notes" in pyz.toc,
@@ -112,7 +117,7 @@ def main() -> None:
     }
     required = ("all_current_modules_match", "semantic_notes_bundled", "manual_output_token_cap_16000",
                 "bundled_python", "qt_modules_absent", "foreign_icu_absent", "node_executable_absent",
-                "required_modules_bundled", "bundled_public_ca_matches", "frontend_matches_current_dist", "ruff_binary_matches_installed",
+                "required_modules_bundled", "bundled_public_ca_matches", "frontend_matches_current_dist", "ruff_binary_matches_installed", "ty_binary_matches_installed",
                 "runtime_licenses_complete", "standalone_runtime_matches", "standalone_runtime_isolated", "runtime_guides_match_source",
                 "generated_fishing_art_bundled_original", "fishing_media_bundled_original")
     if (not all(result[field] for field in required) or result["credential_hits"]

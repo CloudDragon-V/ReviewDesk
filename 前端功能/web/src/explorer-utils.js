@@ -1,5 +1,19 @@
 const pathOrder = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
 
+// Includes the two-pixel gap between file rows. Problem cards have variable height.
+export const fileRowHeight = 35
+
+/** Keep a few rows on either side of the viewport and preserve the full scroll range. */
+export function fileWindow(rows, scrollTop, height) {
+  const length = rows.length
+  if (length <= 80) return { rows, start: 0, before: 0, after: 0 }
+  const visible = Math.ceil(height / fileRowHeight)
+  const first = Math.max(0, Math.min(Math.floor(scrollTop / fileRowHeight), length - visible))
+  const start = Math.max(0, first - 8)
+  const end = Math.min(length, first + visible + 9)
+  return { rows: rows.slice(start, end), start, before: start * fileRowHeight, after: (length - end) * fileRowHeight }
+}
+
 /** Build a sorted folder tree while retaining each source's original API path. */
 export function buildExplorerTree(sources = []) {
   const root = { children: new Map() }
